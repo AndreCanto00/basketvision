@@ -13,12 +13,15 @@ Normative source: `BasketVision_AI_MVP_Spec.md` version 1.0 (2026-10-12).
 | 007 — Model and license inventory | Closed; superseded by D012 | 2026-10-12 | User selected official RF-DETR Medium (Apache-2.0) at the gate; C1 not acquired |
 | 008 — Model registry, adapter and cache | Completed; approved | 2026-10-12 | 102 tests pass; Medium weights MD5/SHA-256 verified; offline MPS smoke run on 351 frames of the full source |
 | 009 — Ball detector benchmark | Completed (label-free); approved; operating point applied (D015) | 2026-10-12 | 3 variants on 351 + 1,996 frames; crop + 704×1248 doubles ball presence around shots at 2× cost; no precision/recall without labels |
-| 010 — Hoop ROI per scene | Implemented; awaiting user ROI annotation | 2026-10-12 | 132 tests pass; app verified read-only on real data; render verified on real segment with a throwaway test ROI |
+| 010 — Hoop ROI per scene | Implemented; Claude draft ROIs awaiting user review | 2026-10-12 | 132 tests pass; app verified read-only on real data; render verified on real segment with a throwaway test ROI |
 
 ## Current checkpoint
 
-TASK 010 is implemented (record: `docs/TASKS/010-hoop-roi.md`) and waits for
-the user's annotation:
+TASK 010 is implemented (record: `docs/TASKS/010-hoop-roi.md`). At the user's
+request Claude prepared 20 draft ROIs for `segment_01` (annotator
+`claude-draft`; visible 43.1 s, not visible 8.5 s, unknown 8.4 s during fast
+pans) and a check video `artifacts/runs/hoop_check/segment_01_draft.mp4`.
+The user now reviews and corrects them:
 
 1. `uv run streamlit run apps/hoop_roi_app.py` — mark hoop keyframes for
    `segment_01` (box + left/right, or not visible) with validity intervals.

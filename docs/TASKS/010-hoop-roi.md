@@ -45,6 +45,30 @@ between keyframes, drift checks and re-initialization belong to TASK 011.
   It also showed that around 30 s the camera faces the **left** hoop, i.e.
   several keyframes per segment will be needed.
 
+## Draft ROIs prepared by Claude (2026-10-13)
+
+At the user's request, `data/annotations/hoop_rois.json` was pre-filled with
+20 draft entries for `segment_01` (annotator `claude-draft`, each note starts
+with `DRAFT`), to be corrected and approved by the user in the app:
+
+- Scene story from a 1 s contact sheet; rim boxes measured by eye on zoomed,
+  gridded frames at 4.0 s (left), 19.0 s (right) and 40.0 s (left).
+- A throwaway helper (session scratchpad, not committed) located the rim +
+  backboard-edge template in **every native frame** with normalized
+  cross-correlation; consecutive frames whose box stayed within 16 px were
+  grouped (≥ 0.2 s), using the median box + 6 px margin. Accepted scores:
+  ≥0.6 (left, start), ≥0.55 (right), ≥0.75 (left, 27–64 s); all accepted
+  clusters were spot-checked visually.
+- Fast pans (box moving faster than the grouping allows) are left
+  **unknown**; 6.5–12.0 s and 23.5–26.5 s are **not visible** (checked by
+  eye). Gaps < 0.15 s between same-side intervals were closed (e.g. 2 frames
+  at 18.61–18.68 s, the made-shot release).
+- Coverage of 4–64 s: visible 43.1 s, not visible 8.5 s, unknown 8.4 s.
+- Check video: `artifacts/runs/hoop_check/segment_01_draft.mp4`.
+
+Template matching worked well on this camera (scores ≈0.9–1.0 where the hoop
+is stable), which is useful evidence for TASK 011 propagation.
+
 ## Pending (Definition of Done)
 
 The ROIs themselves are a human annotation: the user marks keyframes in the
@@ -69,4 +93,5 @@ uv run basketvision hoop render --segment segment_01 \
 
 ## Status
 
-IMPLEMENTED — awaiting the user's ROI annotation and visual approval.
+IMPLEMENTED — draft ROIs prepared; awaiting the user's review/correction and
+visual approval.
