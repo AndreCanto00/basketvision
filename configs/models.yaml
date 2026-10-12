@@ -1,0 +1,37 @@
+# Detector registry (TASK 008). Changing `active_detector` or adding an entry
+# switches the model used by `basketvision models predict` without code changes.
+# Every threshold here is recorded verbatim in each run's detections.json.
+schema_version: "1.0"
+active_detector: rfdetr_medium_coco
+cache_dir: models/cache
+
+models:
+  rfdetr_medium_coco:
+    adapter: rfdetr
+    variant: RFDETRMedium
+    revision: "1.11.2"
+    package: rfdetr==1.11.2
+    approved: true
+    approval:
+      decision: D012
+      date: "2026-10-12"
+    license:
+      code: Apache-2.0
+      weights: Apache-2.0
+      commercial_use: permitted
+      notes: >-
+        Apache-designated RF-DETR-M checkpoint trained on COCO. COCO annotations
+        are CC BY 4.0; COCO source images keep their individual Flickr terms.
+    weights:
+      # Named differently from rfdetr's registered "rf-detr-medium.pth" so the
+      # library never manages downloads itself; this cache is authoritative.
+      filename: rfdetr-medium-coco.pth
+      url: https://storage.googleapis.com/rfdetr/medium_coco/checkpoint_best_regular.pth
+      md5: 7223f764a87b863f02eb8d52bf0ce2ee  # publisher registry, rfdetr 1.11.2
+      sha256: null  # pinned after the first verified download
+      size_bytes: 404992918
+    inference:
+      device_priority: [mps, cpu]
+      # Exploratory, recall-oriented floor for the smoke test; not tuned.
+      min_detection_confidence: 0.15
+      classes: ["sports ball", "person"]

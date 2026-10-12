@@ -8,6 +8,7 @@ from collections.abc import Sequence
 from pathlib import Path
 
 from basketvision import __version__
+from basketvision.config import DEFAULT_MODELS_CONFIG, Device, load_models_config
 from basketvision.errors import BasketVisionError
 from basketvision.utils.logging import configure_logging
 from basketvision.video.metadata import (
@@ -40,6 +41,109 @@ def _extract_command(args: argparse.Namespace) -> int:
     )
     print(manifest)
     return 0
+
+
+def _models_list_command(args: argparse.Namespace) -> int:
+    from basketvision.models.cache import cache_status
+
+    config = load_models_config(args.config)
+    for key, entry in sorted(config.models.items()):
+        marker = "*" if key == config.active_detector else " "
+        approval = "approved" if entry.approved else "NOT-APPROVED"
+        status = cache_status(config.cache_dir, key, entry)
+        print(
+            f"{marker} {key}\t{entry.adapter}:{entry.variant}@{entry.revision}\t"
+            f"{approval}\tweights={entry.license.weights}\tcache={status}"
+        )
+    return 0
+
+
+def _models_fetch_command(args: argparse.Namespace) -> int:
+    from basketvision.models.cache import fetch_weights
+
+    config = load_models_config(args.config)
+    key, entry = config.entry(args.model)
+    path = fetch_weights(
+        config.cache_dir, key, entry, accept_license=args.accept_license
+    )
+    print(path)
+    return 0
+
+
+def _models_predict_command(args: argparse.Namespace) -> int:
+    from basketvision.models.registry import build_detector
+    from basketvision.models.run import predict_frames
+
+    config = load_models_config(args.config)
+    device = Device(args.device) if args.device else None
+    detector = build_detector(config, args.model, device=device)
+    output = predict_frames(
+        detector,
+        args.frames_manifest,
+        args.out,
+        write_overlays=not args.no_overlays,
+    )
+    print(output)
+    return 0
+
+
+def _add_models_commands(commands: argparse._SubParsersAction) -> None:
+    models_parser = commands.add_parser("models", help="detector registry operations")
+    models_commands = models_parser.add_subparsers(dest="models_command", required=True)
+
+    def add_config(parser: argparse.ArgumentParser) -> None:
+        parser.add_argument(
+            "--config",
+            type=Path,
+            default=DEFAULT_MODELS_CONFIG,
+            help=f"models YAML (default: {DEFAULT_MODELS_CONFIG})",
+        )
+
+    list_parser = models_commands.add_parser(
+        "list", help="list configured detectors, approval and cache status"
+    )
+    add_config(list_parser)
+    list_parser.set_defaults(handler=_models_list_command)
+
+    fetch_parser = models_commands.add_parser(
+        "fetch", help="download approved weights over HTTPS and verify checksums"
+    )
+    fetch_parser.add_argument(
+        "model", nargs="?", help="model key (default: active_detector)"
+    )
+    add_config(fetch_parser)
+    fetch_parser.add_argument(
+        "--accept-license",
+        action="store_true",
+        help="confirm the recorded weights license before downloading",
+    )
+    fetch_parser.set_defaults(handler=_models_fetch_command)
+
+    predict_parser = models_commands.add_parser(
+        "predict", help="run a detector on frames from `video frames`"
+    )
+    predict_parser.add_argument(
+        "--frames-manifest",
+        type=Path,
+        required=True,
+        help="frames_manifest.json written by `basketvision video frames`",
+    )
+    predict_parser.add_argument(
+        "--out", type=Path, required=True, help="new output directory"
+    )
+    predict_parser.add_argument(
+        "--model", help="model key (default: active_detector)"
+    )
+    predict_parser.add_argument(
+        "--device",
+        choices=[device.value for device in Device],
+        help="force a device instead of the configured priority",
+    )
+    predict_parser.add_argument(
+        "--no-overlays", action="store_true", help="skip overlay JPEGs"
+    )
+    add_config(predict_parser)
+    predict_parser.set_defaults(handler=_models_predict_command)
 
 
 def build_parser() -> argparse.ArgumentParser:
@@ -120,6 +224,7 @@ def build_parser() -> argparse.ArgumentParser:
         ),
     )
     extract_parser.set_defaults(handler=_extract_command)
+    _add_models_commands(commands)
     return parser
 
 
