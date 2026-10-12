@@ -8,7 +8,36 @@ while preparing this inventory. The user selected RF-DETR as the model family
 and supplied the Roboflow Universe project below. Download remains disabled
 until the user explicitly accepts the per-asset terms summarized here.
 
-## Decision summary
+## Active model — D012 (updated 2026-10-12, TASK 008)
+
+At the TASK 007 gate the user selected the official RF-DETR **Medium**
+detection model. It replaces C1 below, which was never acquired.
+
+| Field | Value |
+|---|---|
+| Package | `rfdetr==1.11.2` (PyPI wheel SHA-256 `2f23589567123b59302f1cfa9d14d23630f9f583ee6f3468c5891e33fb103b2a`) |
+| Class / input | `RFDETRMedium`, 576×576, 33.7M parameters |
+| Weights URL | `https://storage.googleapis.com/rfdetr/medium_coco/checkpoint_best_regular.pth` |
+| Publisher MD5 | `7223f764a87b863f02eb8d52bf0ce2ee` (rfdetr 1.11.2 `model_weights.py`; matched the bucket `x-goog-hash` and the download) |
+| SHA-256 (computed) | `749ff6071828aaffac63e204c4f4135ed3d6cdae4d702e086c360edc3b5768c8` |
+| Size | 404,992,918 bytes |
+| Code license | Apache-2.0 |
+| Weights license | Apache-2.0 (README model table at tag 1.11.2: RF-DETR-N/S/M/L Apache 2.0; XL/2XL PML 1.0) |
+| Training data | COCO 2017: annotations CC BY 4.0; source images keep their individual Flickr terms |
+| Classes used | `sports ball` (COCO id 37), `person` (id 1); no `rim` class |
+| Published accuracy | COCO AP50 73.6, AP50:95 54.7 (publisher figures, not BasketVision evidence) |
+| Local runtime | PyTorch 2.14.1 on MPS (measured ≈45 ms/frame) with CPU fallback (≈130 ms/frame); no network at load |
+
+Sources: [README and license table at 1.11.2](https://github.com/roboflow/rf-detr/blob/1.11.2/README.md),
+[pinned weight registry](https://github.com/roboflow/rf-detr/blob/1.11.2/src/rfdetr/assets/model_weights.py),
+[PyPI 1.11.2](https://pypi.org/project/rfdetr/1.11.2/).
+
+Because the adapter accepts only Apache-designated variants
+(`RFDETRNano|Small|Medium|Large`), a PML-1.0 XL/2XL model cannot be enabled by
+configuration alone. The sections below are the TASK 007 inventory, kept for
+the record.
+
+## Decision summary (TASK 007, superseded by D012)
 
 The selected detector is C1 RF-DETR NAS. It exposes `ball`, `player`, `rim`,
 `referee`, and six other basketball classes, so one inference pass will provide

@@ -9,12 +9,15 @@ from __future__ import annotations
 import hashlib
 import json
 import os
+import ssl
 import tempfile
 import urllib.request
 from collections.abc import Callable
 from datetime import UTC, datetime
 from pathlib import Path
 from typing import BinaryIO
+
+import certifi
 
 from basketvision.config import ModelEntry
 from basketvision.errors import BasketVisionError
@@ -74,7 +77,10 @@ def verify_weights(cache_dir: Path, model_key: str, entry: ModelEntry) -> Path:
 
 
 def _default_opener(url: str) -> BinaryIO:
-    return urllib.request.urlopen(url, timeout=60)
+    # Verify TLS against certifi's CA bundle: uv-managed Python builds do not
+    # read the macOS keychain, and verification must never be disabled.
+    context = ssl.create_default_context(cafile=certifi.where())
+    return urllib.request.urlopen(url, timeout=60, context=context)
 
 
 def fetch_weights(

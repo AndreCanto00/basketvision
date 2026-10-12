@@ -195,3 +195,64 @@ inferred from event counts.
 Loading or importing rejects a different source ID/duration, selection mode, or
 segment snapshot. Saves and imports use a same-directory temporary file,
 flush/fsync, and atomic replacement.
+
+## `configs/models.yaml` — schema version 1.0
+
+Implemented by TASK 008 and validated by `basketvision.config.ModelsConfig`
+(Pydantic, unknown keys rejected, failure is a non-zero CLI exit).
+
+- `active_detector`: key of the model used when `--model` is omitted.
+- `cache_dir`: weight cache root (gitignored `models/cache`).
+- `models.<key>`:
+  - `adapter` (`rfdetr`), `variant` (for example `RFDETRMedium`), `revision`,
+    `package`.
+  - `approved` plus `approval: {decision: DNNN, date}`; unapproved models can
+    be neither fetched nor loaded.
+  - `license: {code, weights, commercial_use: permitted|restricted|unknown,
+    notes}`.
+  - `weights: {filename, url (https only), md5, sha256, size_bytes}`. Loading
+    requires a pinned `sha256`; `md5` is the publisher's value.
+  - `inference: {device_priority: [mps|cpu, ...], min_detection_confidence,
+    classes}`. CUDA is not an accepted device.
+
+Switching models means editing `active_detector` (or passing `--model`); no
+code change is required.
+
+## `provenance.json` — weight cache record
+
+Written next to the weights at
+`models/cache/<key>/<revision>/provenance.json` by `models fetch`: model key,
+variant, revision, package, URL, filename, size, MD5, SHA-256, license,
+approval, and UTC fetch time.
+
+## `detections.json` — schema version 1.0
+
+Written by:
+
+```bash
+uv run basketvision models predict \
+  --frames-manifest RUN/frames_manifest.json --out NEW_DIRECTORY
+```
+
+- `run`: `id` (output directory name), `created_at_utc`.
+- `model`: provenance — key, adapter, variant, revision, package, weights
+  filename and SHA-256, **actual** device used, threshold, kept classes.
+- `thresholds`: `min_detection_confidence` and
+  `score_is_calibrated_probability: false`.
+- `input`: frames-manifest path and SHA-256, its `source_video`, `sampling`.
+- `bbox_convention`: integer pixel `[x1, y1, x2, y2]`, top-left origin, in the
+  full source frame (ROI inference is mapped back before storage).
+- `resources`: `peak_rss_bytes`, `mps_driver_allocated_bytes` (or `null`).
+- `summary`: frame count; per class the detection count, frames with at least
+  one detection, max/median `detection_confidence` (or `null`); latency
+  mean/p50/p95/max in ms (model call incl. pre/post-processing, excluding JPEG
+  decode); wall time; throughput.
+- `frames[]`: `frame_id`, `frame_path`, `source_time_sec` and `pts_time_sec`
+  copied from the TASK 003 manifest, frame size, `latency_ms`,
+  `detections[]` (`class_id`, `class_name`, `detection_confidence`,
+  `bbox_xyxy`), and `overlay_path` when overlays are written.
+
+`detection_confidence` is the model score after the recorded floor; it is not
+a calibrated probability, a track quality, or an event score. The directory is
+built in a staging folder and published atomically; existing output is never
+overwritten.

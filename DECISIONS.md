@@ -152,7 +152,7 @@
 
 ## D011 — One domain RF-DETR for every detection; no YOLO
 
-- **Status:** Revised and technically selected; awaiting C1 terms approval
+- **Status:** Superseded by D012 on 2026-10-12 (C1 was never acquired)
 - **Date:** 2026-10-12
 - **Context:** TASK 007 requires at most three pretrained ball candidates with
   separately verified code, weight, data, and access terms. The target is an
@@ -180,3 +180,51 @@
   unavailable C1 access triggers a new decision gate—possibly the documented
   RF-DETR Small contingency or a separately licensed YOLO—not an automatic
   second model, download, or fine-tuning step.
+
+## D012 — Official RF-DETR Medium (COCO) as the active detector
+
+- **Status:** Accepted by the user
+- **Date:** 2026-10-12
+- **Context:** At the TASK 007 gate the user chose "RF-DETR detection, medium
+  size" instead of the Universe C1 model and asked to test it on the full
+  2:55 source. C1 would have required a Roboflow account, its Public-plan terms
+  are non-commercial, and its NAS-selected size (possibly a PML-1.0 XL/2XL) was
+  undisclosed.
+- **Decision:** Use `RFDETRMedium` from `rfdetr==1.11.2` with the official
+  COCO checkpoint
+  `https://storage.googleapis.com/rfdetr/medium_coco/checkpoint_best_regular.pth`
+  (publisher MD5 `7223f764a87b863f02eb8d52bf0ce2ee`, 404,992,918 bytes,
+  SHA-256 `749ff6071828aaffac63e204c4f4135ed3d6cdae4d702e086c360edc3b5768c8`).
+  Code and weights are Apache-2.0 per the pinned README license table. Keep
+  only the `sports ball` and `person` classes. C1 and YOLO are not acquired.
+- **Consequences:** No account, API key, or platform terms are needed and the
+  license is compatible with future commercial use (COCO image-rights caveat
+  remains). COCO has no `rim` class, so the manual per-scene hoop ROI (TASK
+  010–011) is the only hoop source. The COCO `sports ball` class is generic;
+  domain recall on this small, often-occluded ball is unmeasured until TASK
+  009. Fine-tuning remains out of scope without explicit approval.
+
+## D013 — Project-owned weight cache; rfdetr never downloads by itself
+
+- **Status:** Accepted through TASK 008 authorization
+- **Date:** 2026-10-12
+- **Context:** `RFDETRMedium()` silently downloads `rf-detr-medium.pth` into
+  `~/.roboflow/models` when the file is missing, which would bypass the
+  approval and checksum rules. The uv-managed Python build also does not read
+  the macOS keychain, so plain `urllib` HTTPS failed certificate verification.
+- **Decision:** `basketvision models fetch --accept-license` is the only
+  download path: HTTPS only, explicit consent, size + publisher MD5 + pinned
+  SHA-256, atomic publish under `models/cache/<key>/<revision>/`, and a
+  `provenance.json`. The cached filename (`rfdetr-medium-coco.pth`) is
+  deliberately not an rfdetr-registered asset name, so rfdetr finds an existing
+  file and never fetches anything; the adapter refuses registered names. Every
+  load re-hashes the file against the SHA-256 pinned in `configs/models.yaml`.
+  TLS is verified against the `certifi` CA bundle (never disabled). Runtime
+  dependencies added: `pyyaml`, `certifi`, `rfdetr==1.11.2` (brings PyTorch
+  2.14.1, torchvision, transformers, supervision). ML imports stay lazy, so the
+  CLI and tests without a model never load torch.
+- **Consequences:** Inference is reproducible and fully offline after one
+  fetch; construction and inference were verified with sockets blocked. The
+  local `.venv` grew from 332 MB to 1.2 GB. MPS is used when available;
+  the adapter warms up on MPS and rebuilds on CPU if an operation fails,
+  recording the actual device in every run.

@@ -1,6 +1,6 @@
 # Architecture
 
-## Implemented scope through TASK 007
+## Implemented scope through TASK 008
 
 The implemented system is deliberately limited to the bootstrap layer:
 
@@ -40,6 +40,14 @@ console script `basketvision`
         -> probe and verify each extracted MP4
         -> local/media-PTS/source time mapping
         -> atomic output directory + `segments_manifest.json`
+
+console script `basketvision`
+        -> `models list | fetch | predict`
+        -> `configs/models.yaml` (Pydantic, fail-fast)
+        -> verified cache `models/cache/<key>/<revision>/` (SHA-256 per load)
+        -> registry (lazy import) -> RF-DETR adapter (MPS, CPU fallback)
+        -> DetectorAdapter.predict(frame, roi?) on TASK 003 sampled frames
+        -> atomic `detections.json` + overlays
 ```
 
 The package uses a `src/` layout so imports in tests resolve from the installed
@@ -55,12 +63,15 @@ resolution, the environment, and the lockfile. Unit tests live separately under
   installed metadata flow with local FFmpeg/ffprobe.
 - `docs/TASKS/` contains records for tasks that have actually been executed.
 - `data/raw/` holds user-provided media and `artifacts/runs/` holds generated
-  reports; both remain gitignored. `models/cache/` is still absent.
+  reports; both remain gitignored, as does `models/cache/` (verified weights).
+- `configs/` holds versioned configuration (`models.yaml`).
+- Shared helpers live in `basketvision.utils`; every expected failure derives
+  from `basketvision.errors.BasketVisionError`.
 
 ## Deferred architecture
 
-Detection, tracking, event fusion, evaluation, and export are defined by the
-normative specification but are not implemented. Those components require their
+Ball benchmarking, hoop ROI, tracking, event fusion, evaluation, and export are
+defined by the normative specification but are not implemented. Those components require their
 respective approved tasks.
 
 ## Runtime constraints
@@ -114,3 +125,14 @@ only; video and frames stay local. Even though the domain model exposes `rim`,
 manual per-scene hoop
 initialization, later propagation, and explicit reinitialization remain
 normative until its real-video reliability is measured.
+
+TASK 008 replaces the C1 plan with the user-selected official `RFDETRMedium`
+COCO checkpoint (D012). Model code is behind `DetectorAdapter`; adapters
+receive RGB `uint8` frames (optionally an ROI crop) and return boxes already
+mapped to full-frame integer pixels. The registry imports adapter modules only
+when a model is built, so the CLI and model-free tests never import torch.
+Weights reach the adapter only from the verified project cache; the cached
+filename is chosen so that rfdetr cannot trigger its own download (D013). The
+adapter warms up on MPS and rebuilds on CPU if an MPS operation fails; the
+device actually used is recorded in each run. COCO provides no hoop class, so
+the manual per-scene hoop ROI remains the only hoop source.

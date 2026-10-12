@@ -1,14 +1,23 @@
 # Dependency and tool licenses
 
 Recorded from installed package metadata and local executable output on
-2026-10-12. This document covers dependencies introduced through TASK 003; model
-code and weight licenses remain out of scope until TASK 007.
+2026-10-12. This document covers dependencies introduced through TASK 008. Model weight
+licenses are recorded separately in `docs/MODEL_LICENSES.md`.
 
 | Component | Version | Role | Declared license | Commercial-use note |
 |---|---:|---|---|---|
 | Pillow | 12.3.0 | Runtime contact-sheet composition | MIT-CMU | Permissive; retain required notices when redistributing |
 | Pydantic | 2.14.1 | Runtime schema validation | MIT | Permissive |
 | Streamlit | 1.65.0 | Local segment-selection UI | Apache-2.0 | Permissive; retain license/notice requirements when redistributing |
+| PyYAML | 6.0.3 | Runtime configuration loading (TASK 008) | MIT | Permissive |
+| certifi | 2026.7.22 | CA bundle for verified HTTPS weight downloads | MPL-2.0 | File-level copyleft only if the bundle itself is modified |
+| rfdetr | 1.11.2 | RF-DETR detector runtime (TASK 008) | Apache-2.0 | Permissive; XL/2XL weights (PML-1.0) are not used |
+| PyTorch | 2.14.1 | rfdetr dependency; MPS/CPU inference | Apache-2.0 AND BSD-2/3-Clause AND MIT AND BSL-1.0 (declared) | Permissive set |
+| torchvision | 0.29.1 | rfdetr dependency | BSD | Permissive |
+| transformers | 5.19.0 | rfdetr dependency (DINOv2 backbone code; no hub download for Medium) | Apache-2.0 | Permissive |
+| supervision | 0.30.9 | rfdetr dependency (detection container) | MIT | Permissive |
+| NumPy | 2.4.6 | Frame arrays | BSD-3-Clause and others (declared) | Permissive |
+| ruff | 0.14.14 | Development lint | MIT | Development-only |
 | pytest | 8.4.2 | Development tests | MIT | Development-only, permissive |
 | iniconfig | 2.3.1 | pytest dependency | MIT | Development-only, permissive |
 | packaging | 26.3 | pytest dependency | Apache-2.0 OR BSD-2-Clause | Development-only, permissive choice |
@@ -18,6 +27,8 @@ code and weight licenses remain out of scope until TASK 007.
 
 Pillow's installed license text is located at
 `.venv/lib/python3.11/site-packages/pillow-12.3.0.dist-info/licenses/LICENSE`.
-No model weights, datasets, or external source repositories were added.
+Transitive packages of rfdetr not listed here (for example requests, tqdm,
+huggingface-hub) are recorded in `uv.lock`; the ones checked declare
+Apache-2.0, MIT, or MPL-2.0.
 Selenium was used transiently for the TASK 004 screenshot and was not added to
 `pyproject.toml` or `uv.lock`.

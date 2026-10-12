@@ -7,15 +7,14 @@ requirements and task boundaries live in
 
 ## Current scope
 
-Tasks 001–006 are complete and approved. TASK 007 selects one versioned,
-basketball-specific Universe RF-DETR model for ball, players, rim, and all
-remaining detections. YOLO is excluded; official RF-DETR Small is documented
-only as an inactive contingency. C1 awaits explicit terms and download approval.
-No model or ML framework has been downloaded. The repository provides metadata
-inspection, PTS-aware JPEG sampling,
-contact sheets, validated atomic segment storage, precise or stream-copy
-segment extraction, and source-time event annotation. It does not run
-inference, download models, or generate highlights.
+Tasks 001–006 are complete and approved; TASK 007 was closed by the user's
+choice of the official RF-DETR Medium detector, and TASK 008 (model registry,
+adapter, and verified weight cache) is complete and awaiting approval. The
+repository provides metadata inspection, PTS-aware JPEG sampling, contact
+sheets, validated atomic segment storage, precise or stream-copy segment
+extraction, source-time event annotation, and offline RF-DETR detection of
+`sports ball` and `person` on sampled frames. It does not yet track the ball,
+locate the hoop, detect events, or generate highlights.
 
 ## Requirements
 
@@ -27,9 +26,11 @@ inference, download models, or generate highlights.
 - FFmpeg/`ffprobe` available on `PATH` for video metadata inspection; `ffmpeg`
   is also used by the synthetic integration test.
 
-Streamlit and Pydantic are installed for TASK 004. OpenCV, PyTorch, RF-DETR,
-Roboflow Inference, and YAML support belong to later tasks and are intentionally
-not installed yet.
+Streamlit and Pydantic are installed for TASK 004. TASK 008 adds PyYAML,
+certifi, and `rfdetr==1.11.2`, which brings PyTorch (MPS on Apple Silicon, CPU
+fallback). The model weights (~405 MB) are not part of the install: fetch them
+once with `models fetch` (see below). OpenCV and Roboflow Inference are not
+used.
 
 ## Setup and verification
 
@@ -56,6 +57,11 @@ uv run basketvision video frames data/raw/game.mp4 --every-sec 30 \
 uv run basketvision video extract data/raw/game.mp4 \
   --segments data/annotations/segments.json --out data/segments/
 uv run streamlit run apps/annotation_app.py
+uv run basketvision models list
+uv run basketvision models fetch rfdetr_medium_coco --accept-license
+uv run basketvision models predict \
+  --frames-manifest artifacts/runs/frames/frames_manifest.json \
+  --out artifacts/runs/detections/
 ```
 
 The inspect command validates the local MP4, calculates its SHA-256, and writes
@@ -64,7 +70,13 @@ full-size JPEGs and `frames_manifest.json`, and builds a labeled contact sheet.
 These commands refuse to overwrite existing outputs. `video extract` defaults
 to precise H.264 re-encoding for decoded-frame-accurate boundaries. Its optional
 `--mode stream-copy` avoids re-encoding but is explicitly keyframe-limited.
-Other commands will be introduced only by their corresponding approved tasks.
+`models fetch` downloads approved weights over HTTPS only, after explicit
+license acceptance, verifies size/MD5/SHA-256, and records `provenance.json`
+under the gitignored `models/cache/`. `models predict` re-verifies the pinned
+SHA-256, runs fully offline on MPS (or CPU), and writes `detections.json` plus
+overlay JPEGs. The detector is chosen in `configs/models.yaml`
+(`active_detector`). Other commands will be introduced only by their
+corresponding approved tasks.
 
 The Streamlit app reads the existing metadata/contact sheet, keeps video loading
 opt-in, and atomically writes `data/annotations/segments.json`. Standard mode
@@ -94,8 +106,8 @@ import/export.
 - [`docs/DATA_CONTRACTS.md`](docs/DATA_CONTRACTS.md): implemented JSON contract.
 - [`docs/DEPENDENCY_LICENSES.md`](docs/DEPENDENCY_LICENSES.md): dependency and
   system-tool license record.
-- [`docs/MODEL_LICENSES.md`](docs/MODEL_LICENSES.md): TASK 007 RF-DETR model,
-  checkpoint, dataset, access/license, and Apple Silicon matrix.
+- [`docs/MODEL_LICENSES.md`](docs/MODEL_LICENSES.md): active RF-DETR Medium
+  record (D012) and the TASK 007 inventory.
 - [`docs/TASKS/001-project-bootstrap.md`](docs/TASKS/001-project-bootstrap.md):
   TASK 001 implementation record and acceptance evidence.
 - [`docs/TASKS/002-video-inspect.md`](docs/TASKS/002-video-inspect.md): TASK 002
@@ -110,3 +122,5 @@ import/export.
   TASK 006 implementation record and manual-annotation checkpoint.
 - [`docs/TASKS/007-model-inventory.md`](docs/TASKS/007-model-inventory.md): TASK
   007 research record and per-asset approval gate.
+- [`docs/TASKS/008-model-registry.md`](docs/TASKS/008-model-registry.md): TASK
+  008 registry/adapter/cache record and full-source smoke run.
