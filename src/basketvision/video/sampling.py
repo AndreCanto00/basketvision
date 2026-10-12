@@ -11,10 +11,11 @@ import subprocess
 import tempfile
 from dataclasses import dataclass
 from pathlib import Path
-from typing import Any
 
 from PIL import Image, ImageDraw, ImageFont
 
+from basketvision.utils.parsing import optional_float, optional_int
+from basketvision.utils.process import resolve_executable
 from basketvision.video.metadata import VideoInspectionError, inspect_video
 
 
@@ -32,31 +33,7 @@ class FramePoint:
     source_time_sec: float
 
 
-def _resolve_executable(executable: str) -> str:
-    resolved = shutil.which(executable)
-    if resolved is None:
-        raise FrameSamplingError(
-            f"Required executable '{executable}' was not found on PATH."
-        )
-    return resolved
 
-
-def _optional_float(value: object) -> float | None:
-    if value in (None, "", "N/A"):
-        return None
-    try:
-        return float(str(value))
-    except (TypeError, ValueError):
-        return None
-
-
-def _optional_int(value: object) -> int | None:
-    if value in (None, "", "N/A"):
-        return None
-    try:
-        return int(str(value))
-    except (TypeError, ValueError):
-        return None
 
 
 def _frame_timeline(
@@ -64,7 +41,7 @@ def _frame_timeline(
     *,
     ffprobe_executable: str,
 ) -> tuple[str, float, list[FramePoint]]:
-    ffprobe = _resolve_executable(ffprobe_executable)
+    ffprobe = resolve_executable(ffprobe_executable, FrameSamplingError)
     command = [
         ffprobe,
         "-v",
@@ -102,7 +79,9 @@ def _frame_timeline(
     try:
         payload = json.loads(completed.stdout)
     except json.JSONDecodeError as exc:
-        raise FrameSamplingError("ffprobe returned invalid frame-timeline JSON.") from exc
+        raise FrameSamplingError(
+            "ffprobe returned invalid frame-timeline JSON."
+        ) from exc
 
     streams = payload.get("streams", [])
     if not streams:
@@ -113,20 +92,20 @@ def _frame_timeline(
         raise FrameSamplingError("The video stream has no time base.")
 
     format_data = payload.get("format", {})
-    start_time_sec = _optional_float(stream.get("start_time"))
+    start_time_sec = optional_float(stream.get("start_time"))
     if start_time_sec is None:
-        start_time_sec = _optional_float(format_data.get("start_time"))
+        start_time_sec = optional_float(format_data.get("start_time"))
 
     raw_frames = payload.get("frames", [])
     timestamped: list[tuple[int, int | None, float]] = []
     for decode_index, frame in enumerate(raw_frames):
-        pts_time_sec = _optional_float(frame.get("best_effort_timestamp_time"))
+        pts_time_sec = optional_float(frame.get("best_effort_timestamp_time"))
         if pts_time_sec is None:
             continue
         timestamped.append(
             (
                 decode_index,
-                _optional_int(frame.get("best_effort_timestamp")),
+                optional_int(frame.get("best_effort_timestamp")),
                 pts_time_sec,
             )
         )
@@ -155,7 +134,9 @@ def _frame_timeline(
             )
         )
     if not points:
-        raise FrameSamplingError("No non-negative source-relative frame timestamp exists.")
+        raise FrameSamplingError(
+            "No non-negative source-relative frame timestamp exists."
+        )
     return str(time_base), start_time_sec, points
 
 
@@ -167,7 +148,9 @@ def select_frame_points(
 ) -> list[tuple[float, FramePoint]]:
     """Select the first observed frame at or after each regular target time."""
     if not math.isfinite(every_sec) or every_sec <= 0:
-        raise FrameSamplingError("--every-sec must be a finite number greater than zero.")
+        raise FrameSamplingError(
+            "--every-sec must be a finite number greater than zero."
+        )
     if not points:
         raise FrameSamplingError("Cannot sample an empty frame timeline.")
 
@@ -202,7 +185,7 @@ def _extract_frames(
     *,
     ffmpeg_executable: str,
 ) -> list[Path]:
-    ffmpeg = _resolve_executable(ffmpeg_executable)
+    ffmpeg = resolve_executable(ffmpeg_executable, FrameSamplingError)
     expression = "+".join(
         f"eq(n\\,{point.decode_index})" for _, point in selected
     )
@@ -252,7 +235,7 @@ def _extract_frames(
 
 
 def _format_timestamp(seconds: float) -> str:
-    total_milliseconds = int(round(seconds * 1000))
+    total_milliseconds = round(seconds * 1000)
     hours, remainder = divmod(total_milliseconds, 3_600_000)
     minutes, remainder = divmod(remainder, 60_000)
     whole_seconds, milliseconds = divmod(remainder, 1000)
@@ -323,7 +306,9 @@ def sample_frames(
             f"Output already exists; refusing to overwrite: '{destination}'."
         )
     if not math.isfinite(every_sec) or every_sec <= 0:
-        raise FrameSamplingError("--every-sec must be a finite number greater than zero.")
+        raise FrameSamplingError(
+            "--every-sec must be a finite number greater than zero."
+        )
 
     source_report = inspect_video(source, ffprobe_executable=ffprobe_executable)
     duration_sec = float(source_report["source_video"]["duration_sec"])

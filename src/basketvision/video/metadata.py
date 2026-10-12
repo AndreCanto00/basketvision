@@ -2,35 +2,22 @@
 
 from __future__ import annotations
 
-import hashlib
 import json
-import shutil
 import subprocess
 from collections.abc import Mapping
 from pathlib import Path
 from typing import Any
 
+from basketvision.errors import BasketVisionError
+from basketvision.utils.files import sha256_file
+from basketvision.utils.parsing import optional_float, optional_int
+from basketvision.utils.process import resolve_executable
 
-class VideoInspectionError(RuntimeError):
+
+class VideoInspectionError(BasketVisionError):
     """Raised when video metadata cannot be inspected safely."""
 
 
-def _optional_int(value: object) -> int | None:
-    if value in (None, "", "N/A"):
-        return None
-    try:
-        return int(str(value))
-    except (TypeError, ValueError):
-        return None
-
-
-def _optional_float(value: object) -> float | None:
-    if value in (None, "", "N/A"):
-        return None
-    try:
-        return float(str(value))
-    except (TypeError, ValueError):
-        return None
 
 
 def _rational(value: object) -> dict[str, int | float | str | None]:
@@ -61,48 +48,32 @@ def _rational(value: object) -> dict[str, int | float | str | None]:
 def _rotation_degrees(stream: Mapping[str, Any]) -> int | None:
     for side_data in stream.get("side_data_list", []):
         if isinstance(side_data, Mapping) and "rotation" in side_data:
-            rotation = _optional_float(side_data["rotation"])
+            rotation = optional_float(side_data["rotation"])
             if rotation is not None:
-                return int(round(rotation))
+                return round(rotation)
 
     tags = stream.get("tags", {})
     if isinstance(tags, Mapping):
-        rotation = _optional_float(tags.get("rotate"))
+        rotation = optional_float(tags.get("rotate"))
         if rotation is not None:
-            return int(round(rotation))
+            return round(rotation)
     return None
 
 
 def _timing(stream: Mapping[str, Any]) -> dict[str, int | float | str | None]:
     return {
         "time_base": stream.get("time_base"),
-        "start_pts": _optional_int(stream.get("start_pts")),
-        "start_time_sec": _optional_float(stream.get("start_time")),
-        "duration_ts": _optional_int(stream.get("duration_ts")),
-        "duration_sec": _optional_float(stream.get("duration")),
+        "start_pts": optional_int(stream.get("start_pts")),
+        "start_time_sec": optional_float(stream.get("start_time")),
+        "duration_ts": optional_int(stream.get("duration_ts")),
+        "duration_sec": optional_float(stream.get("duration")),
     }
 
 
-def _sha256(path: Path) -> str:
-    digest = hashlib.sha256()
-    with path.open("rb") as source:
-        for chunk in iter(lambda: source.read(1024 * 1024), b""):
-            digest.update(chunk)
-    return digest.hexdigest()
-
-
-def _resolve_executable(executable: str) -> str:
-    resolved = shutil.which(executable)
-    if resolved is None:
-        raise VideoInspectionError(
-            f"Required executable '{executable}' was not found on PATH. "
-            "Install FFmpeg/ffprobe and retry."
-        )
-    return resolved
 
 
 def _run_ffprobe(path: Path, executable: str) -> tuple[dict[str, Any], str]:
-    resolved = _resolve_executable(executable)
+    resolved = resolve_executable(executable, VideoInspectionError)
     command = [
         resolved,
         "-v",
@@ -174,8 +145,8 @@ def build_video_report(
     codec_name = video.get("codec_name")
     if codec_name in (None, "", "unknown"):
         raise VideoInspectionError("The video codec is missing or unsupported.")
-    width_px = _optional_int(video.get("width"))
-    height_px = _optional_int(video.get("height"))
+    width_px = optional_int(video.get("width"))
+    height_px = optional_int(video.get("height"))
     if not width_px or not height_px:
         raise VideoInspectionError("The video stream has no valid pixel dimensions.")
 
@@ -186,14 +157,14 @@ def build_video_report(
     ]
     audio_reports = [
         {
-            "stream_index": _optional_int(stream.get("index")),
+            "stream_index": optional_int(stream.get("index")),
             "codec_name": stream.get("codec_name"),
             "profile": stream.get("profile"),
             "sample_format": stream.get("sample_fmt"),
-            "sample_rate_hz": _optional_int(stream.get("sample_rate")),
-            "channels": _optional_int(stream.get("channels")),
+            "sample_rate_hz": optional_int(stream.get("sample_rate")),
+            "channels": optional_int(stream.get("channels")),
             "channel_layout": stream.get("channel_layout"),
-            "bit_rate_bps": _optional_int(stream.get("bit_rate")),
+            "bit_rate_bps": optional_int(stream.get("bit_rate")),
             "timing": _timing(stream),
         }
         for stream in audio_streams
@@ -208,9 +179,9 @@ def build_video_report(
         raise VideoInspectionError(
             f"The probed container is not MP4 (reported format: {format_name!r})."
         )
-    duration_sec = _optional_float(format_data.get("duration"))
+    duration_sec = optional_float(format_data.get("duration"))
     if duration_sec is None:
-        duration_sec = _optional_float(video.get("duration"))
+        duration_sec = optional_float(video.get("duration"))
     if duration_sec is None or duration_sec <= 0:
         raise VideoInspectionError("The video duration is missing or not positive.")
 
@@ -219,19 +190,19 @@ def build_video_report(
         format_tags = {}
 
     video_report = {
-        "stream_index": _optional_int(video.get("index")),
+        "stream_index": optional_int(video.get("index")),
         "codec_name": codec_name,
         "codec_long_name": video.get("codec_long_name"),
         "profile": video.get("profile"),
-        "level": _optional_int(video.get("level")),
+        "level": optional_int(video.get("level")),
         "pixel_format": video.get("pix_fmt"),
         "width_px": width_px,
         "height_px": height_px,
-        "coded_width_px": _optional_int(video.get("coded_width")),
-        "coded_height_px": _optional_int(video.get("coded_height")),
+        "coded_width_px": optional_int(video.get("coded_width")),
+        "coded_height_px": optional_int(video.get("coded_height")),
         "nominal_frame_rate": _rational(video.get("r_frame_rate")),
         "average_frame_rate": _rational(video.get("avg_frame_rate")),
-        "frame_count": _optional_int(video.get("nb_frames")),
+        "frame_count": optional_int(video.get("nb_frames")),
         "rotation_degrees": _rotation_degrees(video),
         "timing": _timing(video),
     }
@@ -252,9 +223,9 @@ def build_video_report(
                 "long_name": format_data.get("format_long_name"),
                 "major_brand": format_tags.get("major_brand"),
                 "compatible_brands": format_tags.get("compatible_brands"),
-                "start_time_sec": _optional_float(format_data.get("start_time")),
+                "start_time_sec": optional_float(format_data.get("start_time")),
                 "duration_sec": duration_sec,
-                "bit_rate_bps": _optional_int(format_data.get("bit_rate")),
+                "bit_rate_bps": optional_int(format_data.get("bit_rate")),
             },
             "video_stream": video_report,
             "has_audio": bool(audio_reports),
@@ -280,7 +251,7 @@ def inspect_video(
         )
 
     payload, version = _run_ffprobe(path, ffprobe_executable)
-    digest = _sha256(path)
+    digest = sha256_file(path)
     return build_video_report(
         payload,
         source_path=path,

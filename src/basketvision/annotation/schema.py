@@ -3,6 +3,7 @@
 from __future__ import annotations
 
 from enum import StrEnum
+from itertools import pairwise
 
 from pydantic import BaseModel, ConfigDict, Field, model_validator
 
@@ -106,7 +107,7 @@ class SegmentManifest(StrictModel):
                 raise ValueError(
                     f"segment '{segment.id}' ends after the source duration"
                 )
-        for previous, current in zip(ordered, ordered[1:]):
+        for previous, current in pairwise(ordered):
             if current.start_sec < previous.end_sec:
                 raise ValueError(
                     f"segments '{previous.id}' and '{current.id}' overlap"

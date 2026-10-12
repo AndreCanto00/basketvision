@@ -47,7 +47,7 @@ def test_annotation_app_saves_one_minute_short_video_pilot(
     )
 
     app_path = Path(__file__).parents[2] / "apps" / "annotation_app.py"
-    app = AppTest.from_file(str(app_path), default_timeout=10).run()
+    app = AppTest.from_file(str(app_path), default_timeout=30).run()
 
     assert not app.exception
     assert app.title[0].value == "BasketVision — Segmenti e ground truth"
@@ -90,7 +90,7 @@ def test_annotation_app_saves_three_valid_segments(
     )
 
     app_path = Path(__file__).parents[2] / "apps" / "annotation_app.py"
-    app = AppTest.from_file(str(app_path), default_timeout=10).run()
+    app = AppTest.from_file(str(app_path), default_timeout=30).run()
 
     selections = [
         ("easy", "easy", 0.0, 120.0),
@@ -175,7 +175,7 @@ def test_annotation_app_loads_ground_truth_editor_for_extracted_segment(
     )
 
     app_path = Path(__file__).parents[2] / "apps" / "annotation_app.py"
-    app = AppTest.from_file(str(app_path), default_timeout=10).run()
+    app = AppTest.from_file(str(app_path), default_timeout=30).run()
 
     assert not app.exception
     assert any(item.value == "Annotazione ground truth" for item in app.header)

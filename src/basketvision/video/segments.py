@@ -2,7 +2,6 @@
 
 from __future__ import annotations
 
-import hashlib
 import json
 import math
 import os
@@ -16,6 +15,8 @@ from pathlib import Path
 
 from basketvision.annotation.schema import SourceVideo
 from basketvision.annotation.storage import SegmentStorageError, load_manifest
+from basketvision.utils.files import sha256_file
+from basketvision.utils.process import resolve_executable
 from basketvision.video.metadata import VideoInspectionError, inspect_video
 
 PRECISE_DURATION_TOLERANCE_SEC = 0.1
@@ -68,21 +69,6 @@ class TimeMapping:
         return self.source_end_sec - self.source_start_sec
 
 
-def _resolve_executable(executable: str) -> str:
-    resolved = shutil.which(executable)
-    if resolved is None:
-        raise SegmentExtractionError(
-            f"Required executable '{executable}' was not found on PATH."
-        )
-    return resolved
-
-
-def _sha256(path: Path) -> str:
-    digest = hashlib.sha256()
-    with path.open("rb") as file_handle:
-        for chunk in iter(lambda: file_handle.read(1024 * 1024), b""):
-            digest.update(chunk)
-    return digest.hexdigest()
 
 
 def _ffmpeg_version(ffmpeg: str) -> str:
@@ -204,12 +190,21 @@ def _segment_record(
 ) -> dict[str, object]:
     output_source = output_report["source_video"]
     output_probe = output_report["probe"]
-    assert isinstance(output_source, dict)
-    assert isinstance(output_probe, dict)
-    video_stream = output_probe["video_stream"]
-    assert isinstance(video_stream, dict)
-    video_timing = video_stream["timing"]
-    assert isinstance(video_timing, dict)
+    video_stream = (
+        output_probe.get("video_stream") if isinstance(output_probe, dict) else None
+    )
+    video_timing = (
+        video_stream.get("timing") if isinstance(video_stream, dict) else None
+    )
+    if not (
+        isinstance(output_source, dict)
+        and isinstance(output_probe, dict)
+        and isinstance(video_stream, dict)
+        and isinstance(video_timing, dict)
+    ):
+        raise SegmentExtractionError(
+            f"The probe report for extracted segment '{segment_id}' is malformed."
+        )
     measured_duration_sec = float(output_source["duration_sec"])
     media_start_time_sec = float(video_timing["start_time_sec"] or 0.0)
     duration_error_sec = measured_duration_sec - mapping.duration_sec
@@ -311,7 +306,7 @@ def extract_segments(
             "The segment manifest is incomplete and cannot be extracted."
         )
 
-    ffmpeg = _resolve_executable(ffmpeg_executable)
+    ffmpeg = resolve_executable(ffmpeg_executable, SegmentExtractionError)
     ffmpeg_version = _ffmpeg_version(ffmpeg)
     destination.parent.mkdir(parents=True, exist_ok=True)
     staging = Path(
@@ -353,7 +348,7 @@ def extract_segments(
             "source_video": source_report["source_video"],
             "segment_selection": {
                 "path": manifest_path.as_posix(),
-                "sha256": _sha256(manifest_path),
+                "sha256": sha256_file(manifest_path),
                 "schema_version": manifest.schema_version,
                 "selection_mode": manifest.selection_mode.value,
             },

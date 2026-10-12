@@ -3,8 +3,6 @@
 from __future__ import annotations
 
 import json
-import os
-import tempfile
 from pathlib import Path
 
 from pydantic import ValidationError
@@ -18,9 +16,11 @@ from basketvision.annotation.schema import (
     SelectionMode,
     SourceVideo,
 )
+from basketvision.errors import BasketVisionError
+from basketvision.utils.files import atomic_write_text
 
 
-class SegmentStorageError(RuntimeError):
+class SegmentStorageError(BasketVisionError):
     """Raised when a segment manifest cannot be loaded or stored safely."""
 
 
@@ -78,26 +78,9 @@ def load_manifest(
 
 def save_manifest_atomic(manifest: SegmentManifest, path: str | Path) -> Path:
     destination = Path(path)
-    destination.parent.mkdir(parents=True, exist_ok=True)
-    serialized = manifest.model_dump_json(indent=2) + "\n"
-    temporary_path: Path | None = None
     try:
-        with tempfile.NamedTemporaryFile(
-            mode="w",
-            encoding="utf-8",
-            dir=destination.parent,
-            prefix=f".{destination.name}.",
-            suffix=".tmp",
-            delete=False,
-        ) as temporary:
-            temporary_path = Path(temporary.name)
-            temporary.write(serialized)
-            temporary.flush()
-            os.fsync(temporary.fileno())
-        os.replace(temporary_path, destination)
+        atomic_write_text(destination, manifest.model_dump_json(indent=2) + "\n")
     except OSError as exc:
-        if temporary_path is not None:
-            temporary_path.unlink(missing_ok=True)
         raise SegmentStorageError(
             f"Unable to save segment manifest to '{destination}': {exc}"
         ) from exc
@@ -183,26 +166,9 @@ def save_ground_truth_atomic(
     path: str | Path,
 ) -> Path:
     destination = Path(path)
-    destination.parent.mkdir(parents=True, exist_ok=True)
-    serialized = ground_truth.model_dump_json(indent=2) + "\n"
-    temporary_path: Path | None = None
     try:
-        with tempfile.NamedTemporaryFile(
-            mode="w",
-            encoding="utf-8",
-            dir=destination.parent,
-            prefix=f".{destination.name}.",
-            suffix=".tmp",
-            delete=False,
-        ) as temporary:
-            temporary_path = Path(temporary.name)
-            temporary.write(serialized)
-            temporary.flush()
-            os.fsync(temporary.fileno())
-        os.replace(temporary_path, destination)
+        atomic_write_text(destination, ground_truth.model_dump_json(indent=2) + "\n")
     except OSError as exc:
-        if temporary_path is not None:
-            temporary_path.unlink(missing_ok=True)
         raise GroundTruthStorageError(
             f"Unable to save ground truth to '{destination}': {exc}"
         ) from exc

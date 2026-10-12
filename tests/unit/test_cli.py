@@ -34,3 +34,14 @@ def test_logging_verbosity(verbosity: int, expected_level: int) -> None:
     configure_logging(verbosity)
     assert logging.getLogger().level == expected_level
 
+
+
+def test_cli_reports_domain_errors_without_traceback(
+    tmp_path, capsys
+) -> None:
+    exit_code = main(
+        ["video", "inspect", str(tmp_path / "missing.mp4"), "--out", str(tmp_path)]
+    )
+
+    assert exit_code == 2
+    assert "error: Input video does not exist" in capsys.readouterr().err

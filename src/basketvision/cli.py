@@ -8,9 +8,9 @@ from collections.abc import Sequence
 from pathlib import Path
 
 from basketvision import __version__
+from basketvision.errors import BasketVisionError
 from basketvision.utils.logging import configure_logging
 from basketvision.video.metadata import (
-    VideoInspectionError,
     inspect_video,
     write_video_report,
 )
@@ -134,7 +134,7 @@ def main(argv: Sequence[str] | None = None) -> int:
         return 0
     try:
         return int(handler(args))
-    except VideoInspectionError as exc:
+    except BasketVisionError as exc:
         print(f"error: {exc}", file=sys.stderr)
         return 2
 
