@@ -256,3 +256,22 @@ uv run basketvision models predict \
 a calibrated probability, a track quality, or an event score. The directory is
 built in a staging folder and published atomically; existing output is never
 overwritten.
+
+## `configs/benchmark.yaml` and `benchmark.json` — schema version 1.0
+
+Implemented by TASK 009 (`basketvision models benchmark`).
+
+The YAML (validated, unknown keys rejected) names the source video, ground
+truth, models config, `content_roi`, the coverage interval, the dense segment,
+the CPU-latency subset, overlay width, every analysis threshold, and the
+variants (`name`, optional `model`, `roi: content|null`, `input_shape`).
+
+`benchmark.json` records the config and its SHA-256, source identity, ground
+truth SHA-256, frame counts and native fps, wall time, peak RSS, the shot
+windows derived from ground truth, a `metrics_disclaimer`, and per variant:
+model provenance (including `input_shape` and device), MPS and CPU latency
+summaries, and for the coverage and dense passes: confidence bands,
+multi-ball excess, static clusters, and (dense) per-event shot-window coverage
+at native and emulated rates. `detections_by_variant.json` holds every ball
+box per frame (`decode_index`, `source_time_sec`, `balls`, `person_count`,
+`latency_ms`). All values are label-free proxies, not precision/recall.

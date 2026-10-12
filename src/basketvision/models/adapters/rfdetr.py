@@ -53,6 +53,7 @@ class RFDETRAdapter(DetectorAdapter):
         result = self._model.predict(
             frame,
             threshold=self.metadata.min_detection_confidence,
+            shape=self.metadata.input_shape,
             include_source_image=False,
         )
         names = result.data.get("class_name") if result.data else None

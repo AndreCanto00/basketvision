@@ -55,6 +55,14 @@ class InferenceSettings(StrictConfig):
     # operating point and not a calibrated probability.
     min_detection_confidence: float = Field(gt=0, lt=1)
     classes: list[str] = Field(min_length=1)
+    # Model input (height, width); None keeps the variant's native square size.
+    input_shape: tuple[int, int] | None = None
+
+    @model_validator(mode="after")
+    def input_shape_is_positive(self) -> InferenceSettings:
+        if self.input_shape is not None and min(self.input_shape) <= 0:
+            raise ValueError("input_shape must contain positive integers")
+        return self
 
 
 class ModelEntry(StrictConfig):

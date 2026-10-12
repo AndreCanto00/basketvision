@@ -36,7 +36,7 @@ class FramePoint:
 
 
 
-def _frame_timeline(
+def read_frame_timeline(
     input_path: Path,
     *,
     ffprobe_executable: str,
@@ -329,7 +329,7 @@ def sample_frames(
 
     source_report = inspect_video(source, ffprobe_executable=ffprobe_executable)
     duration_sec = float(source_report["source_video"]["duration_sec"])
-    time_base, stream_start_sec, points = _frame_timeline(
+    time_base, stream_start_sec, points = read_frame_timeline(
         source,
         ffprobe_executable=ffprobe_executable,
     )

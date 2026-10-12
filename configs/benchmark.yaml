@@ -1,0 +1,37 @@
+# TASK 009 label-free ball benchmark. Every value is recorded in benchmark.json.
+schema_version: "1.0"
+source_video: data/raw/game.mp4
+ground_truth: data/annotations/ground_truth.json
+models_config: configs/models.yaml
+
+# Game picture inside the 2204x1484 screen recording (x2/y2 exclusive).
+# Measured 2026-10-12 as the region with non-zero temporal pixel variance over
+# 51 frames sampled across the whole source; outside it are static borders.
+content_roi: {x1: 115, y1: 109, x2: 2089, y2: 1220}
+
+coverage_every_sec: 0.5       # whole-video pass (0.25 s hits a 0.45 s PTS gap)
+dense_segment_id: segment_01  # every native frame of this segment
+cpu_latency_frames: 20
+overlay_video_width_px: 1280
+
+analysis:
+  ball_class: sports ball
+  confidence_bands: [0.15, 0.3, 0.5, 0.7]
+  multi_ball_min_confidence: 0.3
+  window_min_confidence: 0.3
+  sampling_rates_fps: [10, 15, 30]
+  shot_window_pre_release_sec: 0.5
+  shot_window_post_anchor_sec: 1.0
+  # Static-object candidates: same place (IoU >= 0.5 with the previous box,
+  # centre drift <= 20 px) for >= 2 s, tolerating 1.5 s detection gaps, and
+  # present in >= 50% of the frames it spans (a dribble revisits positions).
+  static_min_iou: 0.5
+  static_max_gap_sec: 1.5
+  static_min_duration_sec: 2.0
+  static_max_center_shift_px: 20
+  static_min_fill_ratio: 0.5
+
+variants:
+  - {name: full_576, model: null, roi: null, input_shape: null}
+  - {name: crop_576, model: null, roi: content, input_shape: null}
+  - {name: crop_704x1248, model: null, roi: content, input_shape: [704, 1248]}

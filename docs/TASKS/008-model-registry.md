@@ -114,9 +114,11 @@ truth exists):
 
 - 19.02 s (`frame_0038`, annotated made shot, rim crossing 19.0 s): ball in
   flight near the top of the frame detected at 0.86 — plausible true positive.
-- 78.02 s (`frame_0156`): two stationary false positives (0.42, 0.37) on the
-  railing fixtures at the bottom left. The same pattern (paired boxes around
-  y≈1150–1220) recurs across many frames, e.g. 76–80 s and 135–142 s.
+- 78.02 s (`frame_0156`): two stationary false positives (0.42, 0.37) at the
+  bottom left. The same pattern (paired boxes around y≈1150–1220) recurs
+  across many frames, e.g. 76–80 s and 135–142 s. *Correction (TASK 009):*
+  zoomed crops show these are reddish marks on the parquet near the bottom
+  edge of the picture, not the railing fixtures as first described.
 - 43.52 s (`frame_0087`, near the annotated missed shot): the only
   `sports ball` box (0.30) is on a window frame — false positive.
 - The game picture occupies only about 1970×1110 px of the 2204×1484 screen
@@ -137,9 +139,9 @@ ball boxes before any precision/recall is reported.
 ## Limits and open issues
 
 - Only one source video (175 s) and two annotated events; no ball boxes.
-- Static false positives on railing fixtures suggest that a crop of the game
-  area and/or a higher confidence floor or temporal consistency are needed; to
-  be measured in TASK 009, not tuned here.
+- Static false positives on floor marks (see the TASK 009 correction above)
+  suggest that a crop of the game area and/or a higher confidence floor or
+  temporal consistency are needed; to be measured in TASK 009, not tuned here.
 - `rfdetr` emits deprecation/user warnings (e.g. `torch.jit.script`,
   unoptimized inference); they are harmless and left visible.
 - Inference is not yet `optimize_for_inference`-compiled; latency is the plain

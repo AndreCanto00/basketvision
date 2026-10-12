@@ -80,8 +80,13 @@ def build_detector(
     model_key: str | None = None,
     *,
     device: Device | None = None,
+    input_shape: tuple[int, int] | None = None,
 ) -> DetectorAdapter:
-    """Verify cached weights and construct the configured adapter."""
+    """Verify cached weights and construct the configured adapter.
+
+    ``input_shape`` overrides the configured model input size for one build
+    (used by benchmark variants) without changing the weights or cache entry.
+    """
     key, entry = config.entry(model_key)
     path = verify_weights(config.cache_dir, key, entry)
     resolved = resolve_device(entry.inference.device_priority, requested=device)
@@ -96,5 +101,6 @@ def build_detector(
         device=resolved.value,
         min_detection_confidence=entry.inference.min_detection_confidence,
         classes=tuple(entry.inference.classes),
+        input_shape=input_shape or entry.inference.input_shape,
     )
     return _factory(entry.adapter)(path, metadata, entry)

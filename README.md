@@ -8,8 +8,9 @@ requirements and task boundaries live in
 ## Current scope
 
 Tasks 001–006 are complete and approved; TASK 007 was closed by the user's
-choice of the official RF-DETR Medium detector, and TASK 008 (model registry,
-adapter, and verified weight cache) is complete and awaiting approval. The
+choice of the official RF-DETR Medium detector, TASK 008 (model registry,
+adapter, and verified weight cache) is approved, and TASK 009 (label-free ball
+benchmark) is complete and awaiting approval of its recommendation. The
 repository provides metadata inspection, PTS-aware JPEG sampling, contact
 sheets, validated atomic segment storage, precise or stream-copy segment
 extraction, source-time event annotation, and offline RF-DETR detection of
@@ -62,6 +63,7 @@ uv run basketvision models fetch rfdetr_medium_coco --accept-license
 uv run basketvision models predict \
   --frames-manifest artifacts/runs/frames/frames_manifest.json \
   --out artifacts/runs/detections/
+uv run basketvision models benchmark --out artifacts/benchmarks/task_009/
 ```
 
 The inspect command validates the local MP4, calculates its SHA-256, and writes
@@ -76,7 +78,9 @@ under the gitignored `models/cache/`. `models predict` re-verifies the pinned
 SHA-256, runs fully offline on MPS (or CPU), and writes `detections.json` plus
 overlay JPEGs. The detector is chosen in `configs/models.yaml`
 (`active_detector`). Other commands will be introduced only by their
-corresponding approved tasks.
+corresponding approved tasks. `models benchmark` (config
+`configs/benchmark.yaml`) compares crop/input-size variants of the detector
+without ball labels and writes a report, overlay MP4s, and crop sheets.
 
 The Streamlit app reads the existing metadata/contact sheet, keeps video loading
 opt-in, and atomically writes `data/annotations/segments.json`. Standard mode
@@ -124,3 +128,5 @@ import/export.
   007 research record and per-asset approval gate.
 - [`docs/TASKS/008-model-registry.md`](docs/TASKS/008-model-registry.md): TASK
   008 registry/adapter/cache record and full-source smoke run.
+- [`docs/TASKS/009-ball-benchmark.md`](docs/TASKS/009-ball-benchmark.md): TASK
+  009 label-free ball benchmark, results and recommendation.

@@ -87,6 +87,13 @@ def _models_predict_command(args: argparse.Namespace) -> int:
     return 0
 
 
+def _models_benchmark_command(args: argparse.Namespace) -> int:
+    from basketvision.models.benchmark import run_benchmark
+
+    print(run_benchmark(args.config, args.out))
+    return 0
+
+
 def _add_models_commands(commands: argparse._SubParsersAction) -> None:
     models_parser = commands.add_parser("models", help="detector registry operations")
     models_commands = models_parser.add_subparsers(dest="models_command", required=True)
@@ -144,6 +151,21 @@ def _add_models_commands(commands: argparse._SubParsersAction) -> None:
     )
     add_config(predict_parser)
     predict_parser.set_defaults(handler=_models_predict_command)
+
+    benchmark_parser = models_commands.add_parser(
+        "benchmark",
+        help="label-free ball benchmark of detector variants (TASK 009)",
+    )
+    benchmark_parser.add_argument(
+        "--config",
+        type=Path,
+        default=Path("configs/benchmark.yaml"),
+        help="benchmark YAML (default: configs/benchmark.yaml)",
+    )
+    benchmark_parser.add_argument(
+        "--out", type=Path, required=True, help="new output directory"
+    )
+    benchmark_parser.set_defaults(handler=_models_benchmark_command)
 
 
 def build_parser() -> argparse.ArgumentParser:

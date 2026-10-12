@@ -228,3 +228,20 @@
   local `.venv` grew from 332 MB to 1.2 GB. MPS is used when available;
   the adapter warms up on MPS and rebuilds on CPU if an operation fails,
   recording the actual device in every run.
+
+## D014 — Label-free ball benchmark until ball boxes exist
+
+- **Status:** Accepted by the user (TASK 009 approved "without annotating")
+- **Date:** 2026-10-12
+- **Context:** The spec forbids invented detection metrics when no ball boxes
+  are labelled; the user wanted results before any manual annotation.
+- **Decision:** Report only label-free proxies (confidence bands, multi-ball
+  k−1 lower bound, static-object clusters, shot-window coverage around the
+  annotated events, emulated sampling rates), cost, and visual evidence
+  (overlay videos, zoomed crop sheets). Every output carries an explicit
+  disclaimer. The recommendation from these proxies is proposed, not applied
+  to `configs/models.yaml`, until the user approves it.
+- **Consequences:** Results are available immediately and support choosing the
+  crop, input size, confidence bands, and sampling rate, but cannot quantify
+  precision or recall; a small labelled sample remains necessary before any
+  performance claim.

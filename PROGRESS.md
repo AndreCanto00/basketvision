@@ -11,26 +11,25 @@ Normative source: `BasketVision_AI_MVP_Spec.md` version 1.0 (2026-10-12).
 | 005 — Segment extraction | Completed; approved | 2026-10-12 | Precise 60.000 s MP4, duration error 0.000 s, mapping and full decode verified |
 | 006 — Manual ground-truth annotation | Completed; approved | 2026-10-12 | 2/2 real events reviewed; pilot segment complete; 63 tests pass |
 | 007 — Model and license inventory | Closed; superseded by D012 | 2026-10-12 | User selected official RF-DETR Medium (Apache-2.0) at the gate; C1 not acquired |
-| 008 — Model registry, adapter and cache | Completed; awaiting approval | 2026-10-12 | 102 tests pass; Medium weights MD5/SHA-256 verified; offline MPS smoke run on 351 frames of the full source |
+| 008 — Model registry, adapter and cache | Completed; approved | 2026-10-12 | 102 tests pass; Medium weights MD5/SHA-256 verified; offline MPS smoke run on 351 frames of the full source |
+| 009 — Ball detector benchmark | Completed (label-free); recommendation awaiting approval | 2026-10-12 | 3 variants on 351 + 1,996 frames; crop + 704×1248 doubles ball presence around shots at 2× cost; no precision/recall without labels |
 
 ## Current checkpoint
 
-TASK 008 is complete (record: `docs/TASKS/008-model-registry.md`):
+TASK 009 is complete without manual ball boxes, as the user requested
+(record: `docs/TASKS/009-ball-benchmark.md`, report:
+`artifacts/benchmarks/task_009_label_free/benchmark_report.md`):
 
-- Git repository initialised; baseline commit of the approved TASK 001–007
-  state, then 008-pre (shared utilities, CLI errors, lint), 008a (registry,
-  adapter contract, verified cache) and 008b (RF-DETR Medium adapter).
-- Active detector: official `RFDETRMedium` COCO checkpoint from
-  `rfdetr==1.11.2`, Apache-2.0 code and weights (D012). Weights are fetched
-  only by `models fetch --accept-license`, verified by size/MD5/SHA-256, and
-  loaded offline (D013).
-- A TASK 003 sampler defect (flat FFmpeg `select` expression failing above
-  ~100–150 frames) was found while sampling the full source and fixed with a
-  regression test.
-- Smoke run on the full 2:55 source at 0.5 s (351 frames, MPS): mean 46 ms per
-  frame, `sports ball` in 229/351 frames (median confidence 0.24), a plausible
-  true positive on the annotated made shot at 19.0 s, and recurring static
-  false positives on railing fixtures. Qualitative only — no ball boxes exist.
+- `models benchmark` compares `full_576`, `crop_576` (game picture only) and
+  `crop_704x1248` on the whole source at 2 fps and on every native frame of
+  `segment_01`, with overlay videos and zoomed crop sheets.
+- Cropping costs nothing and removes player-UI and most floor-mark false
+  positives; 704×1248 raises ball presence around the annotated shots (made:
+  66 % of frames, longest gap 0.38 s) at ≈95 ms/frame on MPS, but adds static
+  (bench object) and multi-ball false positives.
+- Visual spot checks: ≥0.5 confidence boxes look like the ball; 0.3–0.5 about
+  half; <0.3 mostly not. 15 fps keeps gaps close to 30 fps.
+- All figures are label-free proxies; no precision/recall is claimed.
 
-Next proposed step (not started): TASK 009 ball-detector benchmark, which
-first needs a small manually labelled set of ball boxes.
+Awaiting approval of the recommendation (crop, 704×1248 input, ≥0.5 confident
+and 0.3–0.5 candidate, 15 fps). Next per spec: TASK 010 hoop ROI per scene.

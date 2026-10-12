@@ -1,6 +1,6 @@
 # Architecture
 
-## Implemented scope through TASK 008
+## Implemented scope through TASK 009
 
 The implemented system is deliberately limited to the bootstrap layer:
 
@@ -48,6 +48,13 @@ console script `basketvision`
         -> registry (lazy import) -> RF-DETR adapter (MPS, CPU fallback)
         -> DetectorAdapter.predict(frame, roi?) on TASK 003 sampled frames
         -> atomic `detections.json` + overlays
+
+console script `basketvision`
+        -> `models benchmark` (`configs/benchmark.yaml`)
+        -> PTS timeline -> streamed RGB frames (one FFmpeg decode per pass)
+        -> every variant (ROI crop / input shape) per frame
+        -> label-free analysis (bands, multi-ball, static, shot windows)
+        -> overlay MP4s, crop sheets, `benchmark.json`, Markdown report
 ```
 
 The package uses a `src/` layout so imports in tests resolve from the installed
@@ -136,3 +143,10 @@ filename is chosen so that rfdetr cannot trigger its own download (D013). The
 adapter warms up on MPS and rebuilds on CPU if an MPS operation fails; the
 device actually used is recorded in each run. COCO provides no hoop class, so
 the manual per-scene hoop ROI remains the only hoop source.
+
+TASK 009 adds `video/decode.py`, which streams exactly the requested frames
+(PTS timeline + balanced FFmpeg select expression) as RGB arrays without
+writing images, and `models/benchmark.py` + `models/analysis.py`. Benchmark
+variants reuse the same verified weights and differ only in ROI and model input
+shape. Analysis functions are pure and label-free; they never report precision
+or recall.
