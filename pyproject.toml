@@ -1,0 +1,30 @@
+[build-system]
+requires = ["uv_build>=0.9.4,<0.10.0"]
+build-backend = "uv_build"
+
+[project]
+name = "basketvision"
+version = "0.1.0"
+description = "Local proof of concept for auditable basketball event detection."
+readme = "README.md"
+requires-python = ">=3.11"
+dependencies = [
+    "pillow>=11.3,<13",
+    "pydantic>=2.11,<3",
+    "streamlit>=1.50,<2",
+]
+
+[project.scripts]
+basketvision = "basketvision.cli:main"
+
+[dependency-groups]
+dev = [
+    "pytest>=8.3,<9",
+]
+
+[tool.pytest.ini_options]
+addopts = "--strict-config --strict-markers"
+testpaths = ["tests"]
+
+[tool.uv]
+package = true

@@ -1,0 +1,112 @@
+# BasketVision AI
+
+BasketVision is a local, offline-first proof of concept for detecting auditable
+basketball events and eventually exporting reviewable clips. The normative
+requirements and task boundaries live in
+[`BasketVision_AI_MVP_Spec.md`](BasketVision_AI_MVP_Spec.md).
+
+## Current scope
+
+Tasks 001–006 are complete and approved. TASK 007 selects one versioned,
+basketball-specific Universe RF-DETR model for ball, players, rim, and all
+remaining detections. YOLO is excluded; official RF-DETR Small is documented
+only as an inactive contingency. C1 awaits explicit terms and download approval.
+No model or ML framework has been downloaded. The repository provides metadata
+inspection, PTS-aware JPEG sampling,
+contact sheets, validated atomic segment storage, precise or stream-copy
+segment extraction, and source-time event annotation. It does not run
+inference, download models, or generate highlights.
+
+## Requirements
+
+- macOS on Apple Silicon is the target development environment.
+- Python 3.11 or newer (the repository selects Python 3.11 through
+  `.python-version`).
+- A recent [`uv`](https://docs.astral.sh/uv/) release (the lockfile was created
+  and verified with uv 0.9.4).
+- FFmpeg/`ffprobe` available on `PATH` for video metadata inspection; `ffmpeg`
+  is also used by the synthetic integration test.
+
+Streamlit and Pydantic are installed for TASK 004. OpenCV, PyTorch, RF-DETR,
+Roboflow Inference, and YAML support belong to later tasks and are intentionally
+not installed yet.
+
+## Setup and verification
+
+From the repository root:
+
+```bash
+uv sync --locked
+uv run basketvision --help
+uv run pytest -q
+```
+
+`uv sync --locked` creates a local `.venv` and installs the project plus its
+locked development dependencies. Generated environments, inputs, model caches,
+and run artifacts are excluded by `.gitignore`.
+
+## CLI
+
+```bash
+uv run basketvision --help
+uv run basketvision --version
+uv run basketvision video inspect data/raw/game.mp4 --out artifacts/runs/probe/
+uv run basketvision video frames data/raw/game.mp4 --every-sec 30 \
+  --out artifacts/runs/frames/
+uv run basketvision video extract data/raw/game.mp4 \
+  --segments data/annotations/segments.json --out data/segments/
+uv run streamlit run apps/annotation_app.py
+```
+
+The inspect command validates the local MP4, calculates its SHA-256, and writes
+`video_report.json`. The frames command selects observed frames by PTS, writes
+full-size JPEGs and `frames_manifest.json`, and builds a labeled contact sheet.
+These commands refuse to overwrite existing outputs. `video extract` defaults
+to precise H.264 re-encoding for decoded-frame-accurate boundaries. Its optional
+`--mode stream-copy` avoids re-encoding but is explicitly keyframe-limited.
+Other commands will be introduced only by their corresponding approved tasks.
+
+The Streamlit app reads the existing metadata/contact sheet, keeps video loading
+opt-in, and atomically writes `data/annotations/segments.json`. Standard mode
+requires three non-overlapping 2–5 minute segments. For the current 2:55 source,
+the user approved an explicit short-video pilot mode requiring one 1–5 minute
+segment. This pilot cannot support comparison across difficulty classes or
+claims of generalization.
+
+After segment extraction, the same app annotates `made`, `missed`, and
+`uncertain` shots into `data/annotations/ground_truth.json`. Unknown release or
+rim-crossing timestamps remain blank/JSON `null`. The segment player and its
+scrubbable timeline are always visible. Annotation fields accept the local time
+shown by the player and convert it to source time automatically. A numeric
+cursor, ±0.1 s / approximate 30 fps stepping, and an opt-in FFmpeg frame preview
+support timestamp refinement. The required event anchor is presented as the
+"momento principale" and selected automatically from an observed passage through
+the basket; otherwise the annotator declares a visible reference near the rim
+and explains it in the notes. The release remains a separate timestamp.
+Every annotation and segment completion action is saved atomically, with JSON
+import/export.
+
+## Project records
+
+- [`ARCHITECTURE.md`](ARCHITECTURE.md): current architecture and boundaries.
+- [`DECISIONS.md`](DECISIONS.md): accepted technical decisions.
+- [`PROGRESS.md`](PROGRESS.md): task-by-task implementation status.
+- [`docs/DATA_CONTRACTS.md`](docs/DATA_CONTRACTS.md): implemented JSON contract.
+- [`docs/DEPENDENCY_LICENSES.md`](docs/DEPENDENCY_LICENSES.md): dependency and
+  system-tool license record.
+- [`docs/MODEL_LICENSES.md`](docs/MODEL_LICENSES.md): TASK 007 RF-DETR model,
+  checkpoint, dataset, access/license, and Apple Silicon matrix.
+- [`docs/TASKS/001-project-bootstrap.md`](docs/TASKS/001-project-bootstrap.md):
+  TASK 001 implementation record and acceptance evidence.
+- [`docs/TASKS/002-video-inspect.md`](docs/TASKS/002-video-inspect.md): TASK 002
+  implementation record and acceptance evidence.
+- [`docs/TASKS/003-frame-sampler.md`](docs/TASKS/003-frame-sampler.md): TASK 003
+  implementation record and acceptance evidence.
+- [`docs/TASKS/004-segment-selector.md`](docs/TASKS/004-segment-selector.md):
+  TASK 004 implementation and approved pilot-selection record.
+- [`docs/TASKS/005-segment-extraction.md`](docs/TASKS/005-segment-extraction.md):
+  TASK 005 implementation and extraction evidence.
+- [`docs/TASKS/006-ground-truth-annotation.md`](docs/TASKS/006-ground-truth-annotation.md):
+  TASK 006 implementation record and manual-annotation checkpoint.
+- [`docs/TASKS/007-model-inventory.md`](docs/TASKS/007-model-inventory.md): TASK
+  007 research record and per-asset approval gate.

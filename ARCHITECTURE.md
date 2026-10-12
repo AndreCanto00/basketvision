@@ -1,0 +1,116 @@
+# Architecture
+
+## Implemented scope through TASK 007
+
+The implemented system is deliberately limited to the bootstrap layer:
+
+```text
+console script `basketvision`
+        -> basketvision.cli.main
+        -> `video inspect`
+        -> input validation
+        -> ffprobe subprocess (metadata only)
+        -> SHA-256 streaming checksum
+        -> exclusive `video_report.json` write
+
+console script `basketvision`
+        -> `video frames`
+        -> ffprobe decoded-frame PTS timeline
+        -> first observed frame at/after each target
+        -> FFmpeg full-size JPEG extraction
+        -> Pillow timestamp labels/contact sheet
+        -> `frames_manifest.json`
+
+Streamlit `apps/annotation_app.py`
+        -> cached TASK 002/003 artifacts
+        -> opt-in local video player
+        -> explicit standard / short-video-pilot policy
+        -> Pydantic segment validation
+        -> atomic `segments.json` replacement
+        -> extracted-segment/source validation
+        -> always-visible scrubbable player + local-time numeric cursor
+        -> local-to-source conversion + opt-in FFmpeg frame preview
+        -> Pydantic ground-truth validation
+        -> atomic `ground_truth.json` autosave and import/export
+
+console script `basketvision`
+        -> `video extract`
+        -> validate source identity + complete segment manifest
+        -> precise H.264 re-encode (default) or keyframe-limited stream copy
+        -> probe and verify each extracted MP4
+        -> local/media-PTS/source time mapping
+        -> atomic output directory + `segments_manifest.json`
+```
+
+The package uses a `src/` layout so imports in tests resolve from the installed
+project rather than accidentally from the repository root. `uv` owns dependency
+resolution, the environment, and the lockfile. Unit tests live separately under
+`tests/unit/`.
+
+## Repository boundaries
+
+- `src/basketvision/` contains importable application code.
+- `tests/unit/` contains fast tests without video, network, or model assets.
+- `tests/integration/` creates a temporary synthetic MP4 and verifies the
+  installed metadata flow with local FFmpeg/ffprobe.
+- `docs/TASKS/` contains records for tasks that have actually been executed.
+- `data/raw/` holds user-provided media and `artifacts/runs/` holds generated
+  reports; both remain gitignored. `models/cache/` is still absent.
+
+## Deferred architecture
+
+Detection, tracking, event fusion, evaluation, and export are defined by the
+normative specification but are not implemented. Those components require their
+respective approved tasks.
+
+## Runtime constraints
+
+The target is Python 3.11+ on Apple Silicon. Future compute code must support MPS
+when compatible and a documented CPU fallback; the bootstrap has no compute
+framework dependency and makes no CUDA assumption. TASK 002 invokes system
+`ffprobe` through an argument-list subprocess, captures structured JSON, and
+never derives timestamps from frame indices. TASK 003 decodes the video in
+display order, selects by the probed PTS timeline, and writes through a temporary
+directory before atomically publishing the output directory.
+
+TASK 004 reads existing lightweight artifacts on rerun. It does not invoke
+ffprobe, FFmpeg, or full-video decoding during form interaction. Segment files
+are schema-validated and published with a same-directory temporary file plus
+`os.replace`. Standard selection remains three 120–300 second segments, one per
+difficulty. The user-approved short-video pilot is a separate manifest mode
+with exactly one 60–300 second segment and cannot be interpreted as a
+three-class evaluation.
+
+TASK 005 validates the input bytes against the selected source ID and refuses
+incomplete manifests or existing output directories. Precise mode uses FFmpeg
+with accurate input seeking and H.264/AAC re-encoding, preserves original pixel
+dimensions, and enforces output-duration error within 0.1 seconds. Stream-copy
+mode is opt-in and records that its boundaries are keyframe-limited. Because an
+MP4 video stream may begin at a nonzero PTS after encoding, the extraction
+manifest stores both normalized local time and `media_pts_origin_sec` instead of
+assuming that container PTS starts at zero.
+
+TASK 006 keeps every annotation timestamp on the original source timeline and
+links it to a selected segment. Nullable release/crossing fields remain `null`;
+only `anchor_sec` is required. Ground truth snapshots the approved segments and
+is rejected if source identity, duration, selection mode, or segment definitions
+change. Atomic writes protect every event/review action. Completion is an
+explicit human assertion per segment and additionally requires every stored
+event to be marked reviewed.
+
+TASK 007 adds documentation only. Following the user's routing decision, it
+selects versioned Universe RF-DETR NAS model
+`basketball-player-detection-3-ycjdo/18` as the single detector for `ball`,
+players, `rim`, referees, and its remaining basketball classes. YOLO is excluded
+because C1 already exposes the required ball class. Official Apache-2.0
+`RFDETRSmall` is an inactive contingency, not a planned second model. C1 remains
+behind its terms/download approval gate. No inference adapter, framework
+dependency, credential, weight, cache, or model output exists yet.
+
+The deferred primary runtime is local `inference-models`: provider metadata
+must confirm a native Core ML package before it is selected, with CPU as the
+fallback. The initial authenticated fetch may retrieve model metadata/files
+only; video and frames stay local. Even though the domain model exposes `rim`,
+manual per-scene hoop
+initialization, later propagation, and explicit reinitialization remain
+normative until its real-video reliability is measured.

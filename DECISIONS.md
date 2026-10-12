@@ -1,0 +1,182 @@
+# Decision log
+
+## D001 — Minimal standard-library CLI for bootstrap
+
+- **Status:** Accepted
+- **Date:** 2026-10-12
+- **Context:** TASK 001 requires an installable `basketvision --help` entrypoint
+  and basic logging, while all domain commands belong to later tasks.
+- **Decision:** Use `argparse` and `logging` from the Python standard library.
+  Expose the console script through PEP 621 project metadata. Do not add a CLI
+  framework or domain dependencies during bootstrap.
+- **Consequences:** The initial runtime dependency set is empty. Subcommands can
+  be added incrementally without committing the project to an external CLI API.
+
+## D002 — `uv`-managed Python 3.11 environment and `src/` packaging
+
+- **Status:** Accepted
+- **Date:** 2026-10-12
+- **Context:** The normative baseline requires Python 3.11+, `uv`, a lockfile,
+  and `src/` packaging.
+- **Decision:** Select the Python 3.11 line via `.python-version`, use `uv_build`
+  as the build backend, and lock `pytest` as a development dependency.
+- **Consequences:** `uv sync --locked` provides a reproducible local environment;
+  contributors need `uv` and access to the locked Python packages when they are
+  not already cached.
+
+## D003 — ffprobe is the metadata authority
+
+- **Status:** Accepted
+- **Date:** 2026-10-12
+- **Context:** TASK 002 needs container/stream metadata, including time-base and
+  PTS-related fields, without starting frame analysis or adding a media library.
+- **Decision:** Invoke the system `ffprobe` executable with a fixed argument list
+  and consume its JSON output. Preserve rational frame-rate values in raw,
+  numerator, denominator, and floating forms. Preserve unavailable metadata as
+  `null`; do not infer timestamps from nominal FPS.
+- **Consequences:** FFmpeg/ffprobe is now a system prerequisite. The runtime
+  Python dependency set remains empty, and variable-rate evidence stays visible
+  to later tasks.
+
+## D004 — Normalize the supplied QuickTime recording by stream-copy remux
+
+- **Status:** Accepted for the TASK 002 local input
+- **Date:** 2026-10-12
+- **Context:** macOS produced `data/raw/video_raw.mov`, while the normative input
+  contract requires an MP4. Its only media stream was already H.264 and MP4
+  compatible.
+- **Decision:** Create `data/raw/game.mp4` with FFmpeg stream copy (`-c copy`),
+  retaining the original MOV and performing no video re-encoding.
+- **Consequences:** Encoded frames are not recompressed, but container timing
+  metadata can be rescaled by the remux. The inspected MP4 report is therefore
+  authoritative for subsequent source-relative timestamps.
+
+## D005 — PTS timeline is authoritative for sampled frames
+
+- **Status:** Accepted
+- **Date:** 2026-10-12
+- **Context:** The real recording has nominal 60 fps but average 33.736 fps, so
+  frame-index arithmetic would produce incorrect source times.
+- **Decision:** Probe every decoded frame's `best_effort_timestamp`, normalize it
+  by stream start, and select the first observed frame at or after each regular
+  source-time target. Store target time, observed time, PTS, time base, decode
+  index, and selection offset in the manifest.
+- **Consequences:** Sampling is correct for VFR sources and auditable, at the
+  cost of one complete ffprobe timeline pass plus one FFmpeg decode pass.
+
+## D006 — Pillow for contact-sheet labels
+
+- **Status:** Accepted
+- **Date:** 2026-10-12
+- **Context:** The installed FFmpeg 8.1.1 build exposes `tile` but not
+  `drawtext`; TASK 003 requires a JPEG contact sheet with timestamp labels.
+- **Decision:** Use locked Pillow 12.3.0 only for thumbnail layout, label
+  rendering, and final JPEG composition. FFmpeg remains responsible for source
+  frame decoding.
+- **Consequences:** One small runtime dependency is added. Its installed package
+  metadata declares `MIT-CMU`; details are recorded in
+  `docs/DEPENDENCY_LICENSES.md`.
+
+## D007 — Multi-rate inference policy; no nominal 60 fps analysis
+
+- **Status:** Accepted by the user
+- **Date:** 2026-10-12
+- **Context:** The screen recording declares nominal 60 fps but contains 33.51
+  observed frames/s in a measured minute. Default `mpdecimate` retained 1661 of
+  2011 frames, or 27.68 visually distinct frames/s, as a heuristic estimate.
+- **Decision:** Preserve native PTS without CFR conversion. Future coarse
+  inference starts at 15 fps; candidate windows may be refined up to the native
+  effective cadence, capped at 30 fps. Do not analyse at 60 fps unless a later
+  measured benchmark demonstrates added recall. Benchmark 10, 15, and
+  30/native fps before fixing the production inference rate.
+- **Consequences:** Compute is not spent on screen-capture duplicates, while
+  direct rim-crossing evidence can still use higher temporal resolution locally.
+  The `mpdecimate` result is an estimate, not proof of the original YouTube FPS.
+
+## D008 — Explicit one-segment mode for the short source
+
+- **Status:** Accepted by the user
+- **Date:** 2026-10-12
+- **Context:** The available source is 175.181 seconds. It cannot contain three
+  non-overlapping segments of even 60 seconds, and no longer recording is
+  currently available. The user approved continuing with one valid segment of
+  at least one minute.
+- **Decision:** Preserve the normative `standard` mode with three 120–300 second
+  segments, one per difficulty. Add an explicit `short_video_pilot` manifest
+  mode with exactly one 60–300 second segment carrying a user-selected
+  difficulty. Use the pilot automatically only when starting a manifest for a
+  source shorter than the six-minute minimum for standard mode.
+- **Consequences:** The current source can support a limited end-to-end pilot,
+  but it provides no easy/medium/hard comparison and no evidence of
+  generalization. The selection mode is serialized in schema version 1.1 so
+  downstream tasks cannot silently confuse pilot and standard evidence.
+
+## D009 — Precise extraction by default; stream copy remains explicit
+
+- **Status:** Accepted through TASK 005 authorization
+- **Date:** 2026-10-12
+- **Context:** Stream copy preserves encoded packets but an arbitrary requested
+  start may fall between keyframes. Treating such an output as frame-accurate
+  would make segment-local event timestamps unreliable.
+- **Decision:** Default `video extract` to decoded-frame-accurate H.264
+  re-encoding (`libx264`, CRF 18, original dimensions, VFR passthrough) and AAC
+  audio when present. Enforce absolute duration error at or below 0.1 seconds.
+  Provide opt-in `stream-copy`, but label its boundary accuracy
+  `keyframe_limited_stream_copy` and do not apply the precise-duration claim.
+  Record normalized local time, source origin, and actual media PTS origin.
+- **Consequences:** Default outputs are not bit-for-bit lossless and extraction
+  consumes compute, but their boundaries and time conversion are auditable.
+  Stream copy remains available when no re-encoding is preferred and keyframe
+  limitations are acceptable.
+
+## D010 — Source-time ground truth with explicit human completion
+
+- **Status:** Accepted through TASK 006 authorization
+- **Date:** 2026-10-12
+- **Context:** Browser video controls are not frame-accurate, optional event
+  timestamps must never be invented, and software cannot infer when a human has
+  finished reviewing every visible shot.
+- **Decision:** Store all ground-truth timestamps relative to the original MP4.
+  Keep release and rim-crossing nullable, require an anchor, and require notes
+  for `uncertain` or non-evaluable scenes. Treat player seeking as approximate;
+  keep the segment player and timeline always visible, accept its local times in
+  the annotation form, and convert those values to source time before storage.
+  Also provide a numeric cursor, approximate 30 fps stepping consistent with
+  D007, and an opt-in FFmpeg-rendered frame. Ground truth becomes complete only
+  after every stored event is reviewed and each selected segment has an
+  explicit human completion review.
+- **Consequences:** Annotation remains auditable without pretending the browser
+  player is frame-perfect. A segment may legitimately have zero event records,
+  but only a named reviewer can affirm that its review is complete. The current
+  one-segment pilot still cannot support three-difficulty conclusions.
+
+## D011 — One domain RF-DETR for every detection; no YOLO
+
+- **Status:** Revised and technically selected; awaiting C1 terms approval
+- **Date:** 2026-10-12
+- **Context:** TASK 007 requires at most three pretrained ball candidates with
+  separately verified code, weight, data, and access terms. The target is an
+  Apple Silicon Mac and the future product may be commercial. After the initial
+  inventory, the user selected RF-DETR and supplied the Roboflow Universe
+  project `basketball-player-detection-3-ycjdo`.
+- **Decision:** Use versioned Universe model
+  `basketball-player-detection-3-ycjdo/18` as the single detector for ball,
+  players, rim, referees, and its other declared classes. Its domain label is
+  `ball`, which satisfies the intended `sports ball` role. Do not add or
+  download YOLO. Keep official Apache-2.0 `RFDETRSmall` documented only as an
+  inactive contingency if C1 cannot be acquired or benchmarked; it is not part
+  of the planned download. Acquire C1 only through pinned `inference-models`
+  after CC BY attribution and Roboflow plan/access terms are approved. Prefer a
+  provider-confirmed native Core ML package and require CPU fallback.
+- **Consequences:** A single inference pass produces every relevant detection,
+  avoiding duplicate compute, cross-model confidence calibration, and YOLO's
+  AGPL/Enterprise decision. TASK 009 will benchmark C1's `ball` output rather
+  than compare detector families. Provider metadata
+  and local SHA-256 values must be captured during TASK 008 because Universe
+  does not publish the package digest. A Roboflow API key may be used only from
+  the environment for the initial model-package fetch; video and frames remain
+  local. `rim` and event-like labels are proposals, never proof of a made shot.
+  Manual per-scene hoop ROI remains the fallback. Insufficient ball recall or
+  unavailable C1 access triggers a new decision gate—possibly the documented
+  RF-DETR Small contingency or a separately licensed YOLO—not an automatic
+  second model, download, or fine-tuning step.
