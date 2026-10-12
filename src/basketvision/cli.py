@@ -95,6 +95,56 @@ def _models_benchmark_command(args: argparse.Namespace) -> int:
     return 0
 
 
+def _hoop_render_command(args: argparse.Namespace) -> int:
+    from pydantic import ValidationError
+
+    from basketvision.annotation.hoop import HoopRoiManifest, HoopRoiStorageError
+    from basketvision.annotation.hoop_render import render_hoop_check
+    from basketvision.annotation.storage import load_manifest
+
+    try:
+        rois = HoopRoiManifest.model_validate_json(
+            args.rois.read_text(encoding="utf-8")
+        )
+    except (OSError, ValidationError) as exc:
+        raise HoopRoiStorageError(f"Unable to load hoop ROIs: {exc}") from exc
+    selection = load_manifest(args.segments, rois.source_video)
+    print(
+        render_hoop_check(
+            rois, selection, args.segment, args.out, width_px=args.width
+        )
+    )
+    return 0
+
+
+def _add_hoop_commands(commands: argparse._SubParsersAction) -> None:
+    hoop_parser = commands.add_parser("hoop", help="manual hoop ROI operations")
+    hoop_commands = hoop_parser.add_subparsers(dest="hoop_command", required=True)
+    render_parser = hoop_commands.add_parser(
+        "render", help="overlay video of hoop ROIs over one segment"
+    )
+    render_parser.add_argument(
+        "--rois",
+        type=Path,
+        default=Path("data/annotations/hoop_rois.json"),
+        help="hoop ROI manifest (default: data/annotations/hoop_rois.json)",
+    )
+    render_parser.add_argument(
+        "--segments",
+        type=Path,
+        default=Path("data/annotations/segments.json"),
+        help="segment selection (default: data/annotations/segments.json)",
+    )
+    render_parser.add_argument("--segment", required=True, help="segment ID")
+    render_parser.add_argument(
+        "--out", type=Path, required=True, help="new MP4 output path"
+    )
+    render_parser.add_argument(
+        "--width", type=int, default=1280, help="output width in pixels"
+    )
+    render_parser.set_defaults(handler=_hoop_render_command)
+
+
 def _parse_roi(value: str):
     from basketvision.models.base import Roi
 
@@ -266,6 +316,7 @@ def build_parser() -> argparse.ArgumentParser:
     )
     extract_parser.set_defaults(handler=_extract_command)
     _add_models_commands(commands)
+    _add_hoop_commands(commands)
     return parser
 
 

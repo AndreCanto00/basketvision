@@ -12,7 +12,6 @@ import json
 import os
 import shutil
 import statistics
-import subprocess
 import tempfile
 import time
 from datetime import UTC, datetime
@@ -33,9 +32,9 @@ from basketvision.models.base import DetectorAdapter, Roi
 from basketvision.models.registry import build_detector
 from basketvision.models.run import _peak_rss_bytes
 from basketvision.utils.files import sha256_file
-from basketvision.utils.process import resolve_executable
 from basketvision.video.decode import iter_frames
 from basketvision.video.metadata import inspect_video
+from basketvision.video.overlay import OverlayWriter, even_size
 from basketvision.video.sampling import (
     FramePoint,
     read_frame_timeline,
@@ -113,40 +112,6 @@ def load_benchmark_config(path: str | Path) -> BenchmarkConfig:
 
 def _font(size: int) -> ImageFont.ImageFont:
     return ImageFont.load_default(size=size)
-
-
-class _OverlayWriter:
-    """Pipe RGB frames into an H.264 MP4 (debug visualization only)."""
-
-    def __init__(self, path: Path, width: int, height: int, fps: float) -> None:
-        ffmpeg = resolve_executable("ffmpeg", BenchmarkError)
-        self.width, self.height = width, height
-        self.process = subprocess.Popen(
-            [
-                ffmpeg, "-hide_banner", "-loglevel", "error", "-y",
-                "-f", "rawvideo", "-pix_fmt", "rgb24",
-                "-s", f"{width}x{height}", "-r", f"{fps:.6f}", "-i", "pipe:0",
-                "-c:v", "libx264", "-preset", "veryfast", "-crf", "23",
-                "-pix_fmt", "yuv420p", "-movflags", "+faststart", str(path),
-            ],
-            stdin=subprocess.PIPE,
-            stderr=subprocess.PIPE,
-        )  # fmt: skip
-
-    def write(self, image: Image.Image) -> None:
-        assert self.process.stdin is not None
-        self.process.stdin.write(image.tobytes())
-
-    def close(self) -> None:
-        assert self.process.stdin is not None and self.process.stderr is not None
-        self.process.stdin.close()
-        error = self.process.stderr.read().decode("utf-8", errors="replace")
-        if self.process.wait() != 0:
-            raise BenchmarkError(f"Overlay encoding failed: {error.strip()}")
-
-
-def _even(value: float) -> int:
-    return max(2, round(value / 2) * 2)
 
 
 def _overlay_frame(
@@ -500,13 +465,13 @@ def run_benchmark(config_path: str | Path, output_directory: str | Path) -> Path
         # Pass 2: every native frame of the dense segment, with overlay videos.
         dense: dict[str, list[dict[str, Any]]] = {v.name: [] for v in config.variants}
         scale = (config.overlay_video_width_px or width) / width
-        video_size = (_even(width * scale), _even(height * scale))
+        video_size = (even_size(width * scale), even_size(height * scale))
         scale = video_size[0] / width
         native_fps = (len(dense_points) - 1) / (
             dense_points[-1].source_time_sec - dense_points[0].source_time_sec
         )
         writers = {
-            v.name: _OverlayWriter(
+            v.name: OverlayWriter(
                 staging / "videos" / f"{v.name}_{config.dense_segment_id}.mp4",
                 *video_size,
                 native_fps,

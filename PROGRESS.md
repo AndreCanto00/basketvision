@@ -13,19 +13,18 @@ Normative source: `BasketVision_AI_MVP_Spec.md` version 1.0 (2026-10-12).
 | 007 — Model and license inventory | Closed; superseded by D012 | 2026-10-12 | User selected official RF-DETR Medium (Apache-2.0) at the gate; C1 not acquired |
 | 008 — Model registry, adapter and cache | Completed; approved | 2026-10-12 | 102 tests pass; Medium weights MD5/SHA-256 verified; offline MPS smoke run on 351 frames of the full source |
 | 009 — Ball detector benchmark | Completed (label-free); approved; operating point applied (D015) | 2026-10-12 | 3 variants on 351 + 1,996 frames; crop + 704×1248 doubles ball presence around shots at 2× cost; no precision/recall without labels |
+| 010 — Hoop ROI per scene | Implemented; awaiting user ROI annotation | 2026-10-12 | 132 tests pass; app verified read-only on real data; render verified on real segment with a throwaway test ROI |
 
 ## Current checkpoint
 
-TASK 009 is approved and its recommendation is applied (D015):
+TASK 010 is implemented (record: `docs/TASKS/010-hoop-roi.md`) and waits for
+the user's annotation:
 
-- `configs/models.yaml`: input 704×1248, floor 0.3, confident ≥0.5.
-- `models predict --roi 115,109,2089,1220` crops to the game picture; boxes
-  stay in full-frame coordinates. Verified on the 351 whole-source frames:
-  ball ≥0.3 in 199 frames (57 %), ≈98 ms per frame on MPS.
-- `configs/benchmark.yaml` keeps its own 0.15 floor and explicit 576×576
-  variants; explicit 576×576 was checked to match the previous default
-  exactly on 4/4 frames.
-- 119 tests pass.
+1. `uv run streamlit run apps/hoop_roi_app.py` — mark hoop keyframes for
+   `segment_01` (box + left/right, or not visible) with validity intervals.
+2. `uv run basketvision hoop render --segment segment_01 --out
+   artifacts/runs/hoop_check/segment_01.mp4` — review the overlay.
 
-Next proposed step (not started): TASK 010 — per-scene hoop ROI in
-Streamlit, needed because the COCO model has no rim class.
+The camera follows play, so expect several keyframes (the right hoop is in
+view around 19 s, the left one around 30 s). Unannotated time stays unknown.
+Next after approval: TASK 011 hoop propagation and drift checks.

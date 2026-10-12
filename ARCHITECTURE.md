@@ -1,6 +1,6 @@
 # Architecture
 
-## Implemented scope through TASK 009
+## Implemented scope through TASK 010
 
 The implemented system is deliberately limited to the bootstrap layer:
 
@@ -55,6 +55,14 @@ console script `basketvision`
         -> every variant (ROI crop / input shape) per frame
         -> label-free analysis (bands, multi-ball, static, shot windows)
         -> overlay MP4s, crop sheets, `benchmark.json`, Markdown report
+
+Streamlit `apps/hoop_roi_app.py`
+        -> accurate-seek source frame + coordinate grid + zoom
+        -> Pydantic hoop ROI intervals (visible/side/box | not_visible)
+        -> atomic `hoop_rois.json`; outside intervals = unknown
+
+console script `basketvision`
+        -> `hoop render` -> PTS-mapped segment frames -> ROI overlay MP4
 ```
 
 The package uses a `src/` layout so imports in tests resolve from the installed
@@ -150,3 +158,9 @@ writing images, and `models/benchmark.py` + `models/analysis.py`. Benchmark
 variants reuse the same verified weights and differ only in ROI and model input
 shape. Analysis functions are pure and label-free; they never report precision
 or recall.
+
+TASK 010 adds `annotation/hoop.py` (interval contract, lookup, coverage,
+atomic storage), `annotation/hoop_render.py`, and `video/overlay.py` (shared
+debug-MP4 writer). Hoop ROIs are human annotations on the source timeline;
+time without an interval is unknown so later stages can never treat a missing
+hoop as a located one (D016).

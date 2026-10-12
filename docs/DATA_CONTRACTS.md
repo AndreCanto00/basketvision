@@ -278,3 +278,23 @@ multi-ball excess, static clusters, and (dense) per-event shot-window coverage
 at native and emulated rates. `detections_by_variant.json` holds every ball
 box per frame (`decode_index`, `source_time_sec`, `balls`, `person_count`,
 `latency_ms`). All values are label-free proxies, not precision/recall.
+
+## `hoop_rois.json` — schema version 1.0
+
+Implemented by TASK 010 (`apps/hoop_roi_app.py`), stored at
+`data/annotations/hoop_rois.json` (gitignored).
+
+- `source_video`: `{id, path, duration_sec}`; must match the video report.
+- `frame_width_px`, `frame_height_px`: source frame size; must match.
+- `entries[]`:
+  - `id` (`hoop_0001`, …), `keyframe_sec` (time of the observed frame),
+    `valid_from_sec` ≤ `keyframe_sec` ≤ `valid_to_sec` (half-open interval
+    `[from, to)`, positive length, within the source duration);
+  - `status`: `visible` or `not_visible`;
+  - `side`: `left` | `right` (required when visible, otherwise `null`);
+  - `box`: `{x1, y1, x2, y2}` integer source pixels, x2/y2 exclusive, at least
+    8 px each side, inside the frame (required when visible, forbidden when
+    not visible);
+  - `annotator`, `notes`.
+- Entries never overlap. Any time not covered by an entry means the hoop
+  position is **unknown**.

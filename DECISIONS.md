@@ -272,3 +272,22 @@
   own floor (0.15) and explicit 576×576 variants so that TASK 009 remains
   reproducible. These are visual-spot-check choices, not tuned or calibrated
   thresholds; they must be re-checked once ball boxes are labelled.
+
+## D016 — Hoop ROIs as interval annotations in a separate Streamlit app
+
+- **Status:** Accepted through TASK 010 authorization
+- **Date:** 2026-10-12
+- **Context:** The COCO detector has no rim class (D012); the spec requires a
+  manually initialized per-scene hoop ROI with validity intervals, left/right
+  handling, and an explicit not-visible state.
+- **Decision:** Store ROIs as source-time interval annotations in
+  `data/annotations/hoop_rois.json` (Pydantic, atomic writes, identity checks)
+  next to the ground truth, rather than in versioned `configs/`, because they
+  are human annotations of one specific video. Time outside every interval is
+  unknown, never presumed. Edit them in a separate app
+  (`apps/hoop_roi_app.py`) to keep the TASK 004–006 app manageable, with
+  numeric box entry, a coordinate grid, and prefill from the previous keyframe
+  instead of a third-party drawing component.
+- **Consequences:** No new dependency; annotations stay out of Git; boxes are
+  constant inside an interval until TASK 011 propagation. A visual check video
+  (`hoop render`) is the acceptance evidence.

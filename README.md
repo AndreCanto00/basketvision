@@ -10,7 +10,8 @@ requirements and task boundaries live in
 Tasks 001–006 are complete and approved; TASK 007 was closed by the user's
 choice of the official RF-DETR Medium detector, TASK 008 (model registry,
 adapter, and verified weight cache) is approved, and TASK 009 (label-free ball
-benchmark) is complete and awaiting approval of its recommendation. The
+benchmark) is approved, and TASK 010 (per-scene hoop ROI) is implemented and
+waiting for the user's ROI annotation. The
 repository provides metadata inspection, PTS-aware JPEG sampling, contact
 sheets, validated atomic segment storage, precise or stream-copy segment
 extraction, source-time event annotation, and offline RF-DETR detection of
@@ -65,6 +66,9 @@ uv run basketvision models predict \
   --roi 115,109,2089,1220 \
   --out artifacts/runs/detections/
 uv run basketvision models benchmark --out artifacts/benchmarks/task_009/
+uv run streamlit run apps/hoop_roi_app.py
+uv run basketvision hoop render --segment segment_01 \
+  --out artifacts/runs/hoop_check/segment_01.mp4
 ```
 
 The inspect command validates the local MP4, calculates its SHA-256, and writes
@@ -84,6 +88,9 @@ in `configs/models.yaml`. Other commands will be introduced only by their
 corresponding approved tasks. `models benchmark` (config
 `configs/benchmark.yaml`) compares crop/input-size variants of the detector
 without ball labels and writes a report, overlay MP4s, and crop sheets.
+`apps/hoop_roi_app.py` records the hoop rectangle per scene (or "not visible")
+with explicit validity intervals in `data/annotations/hoop_rois.json`;
+`hoop render` draws them over a segment for visual review.
 
 The Streamlit app reads the existing metadata/contact sheet, keeps video loading
 opt-in, and atomically writes `data/annotations/segments.json`. Standard mode
@@ -133,3 +140,5 @@ import/export.
   008 registry/adapter/cache record and full-source smoke run.
 - [`docs/TASKS/009-ball-benchmark.md`](docs/TASKS/009-ball-benchmark.md): TASK
   009 label-free ball benchmark, results and recommendation.
+- [`docs/TASKS/010-hoop-roi.md`](docs/TASKS/010-hoop-roi.md): TASK 010 hoop
+  ROI annotation tool and check video.
