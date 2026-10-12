@@ -178,6 +178,23 @@ def select_frame_points(
     return selected
 
 
+def frame_selection_expression(frame_indices: list[int]) -> str:
+    """Build an FFmpeg ``select`` expression matching exactly these frame numbers.
+
+    The terms are summed as a balanced tree: FFmpeg's expression parser recurses
+    once per ``+`` in a flat chain and fails beyond roughly 100 terms, whereas a
+    balanced tree keeps nesting depth logarithmic in the number of frames.
+    """
+    if not frame_indices:
+        raise FrameSamplingError("At least one frame must be selected.")
+    if len(frame_indices) == 1:
+        return f"eq(n\\,{frame_indices[0]})"
+    middle = len(frame_indices) // 2
+    left = frame_selection_expression(frame_indices[:middle])
+    right = frame_selection_expression(frame_indices[middle:])
+    return f"({left}+{right})"
+
+
 def _extract_frames(
     input_path: Path,
     selected: list[tuple[float, FramePoint]],
@@ -186,8 +203,8 @@ def _extract_frames(
     ffmpeg_executable: str,
 ) -> list[Path]:
     ffmpeg = resolve_executable(ffmpeg_executable, FrameSamplingError)
-    expression = "+".join(
-        f"eq(n\\,{point.decode_index})" for _, point in selected
+    expression = frame_selection_expression(
+        [point.decode_index for _, point in selected]
     )
     output_pattern = staging_directory / "frame_%04d.jpg"
     command = [

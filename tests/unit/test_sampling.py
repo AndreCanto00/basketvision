@@ -1,10 +1,13 @@
 from __future__ import annotations
 
+import re
+
 import pytest
 
 from basketvision.video.sampling import (
     FramePoint,
     FrameSamplingError,
+    frame_selection_expression,
     select_frame_points,
 )
 
@@ -44,3 +47,19 @@ def test_rejects_interval_that_maps_two_targets_to_one_observed_frame() -> None:
 
     with pytest.raises(FrameSamplingError, match="multiple targets"):
         select_frame_points(points, duration_sec=1.0, every_sec=0.25)
+
+
+def test_frame_selection_expression_is_balanced_and_complete() -> None:
+    indices = list(range(0, 3000, 3))
+    expression = frame_selection_expression(indices)
+
+    depth = maximum = 0
+    for character in expression:
+        depth += {"(": 1, ")": -1}.get(character, 0)
+        maximum = max(maximum, depth)
+    assert depth == 0
+    assert maximum <= 12  # eq() parentheses + ceil(log2(1000)) = 11
+    assert [int(term) for term in re.findall(r"eq\(n\\,(\d+)\)", expression)] == (
+        indices
+    )
+    assert frame_selection_expression([7]) == "eq(n\\,7)"

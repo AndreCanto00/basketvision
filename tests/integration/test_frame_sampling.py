@@ -54,17 +54,20 @@ def test_samples_vfr_frames_with_pts_mapping_and_contact_sheet(
 ) -> None:
     output = tmp_path / "sampled"
 
-    assert main(
-        [
-            "video",
-            "frames",
-            str(synthetic_vfr_mp4),
-            "--every-sec",
-            "0.75",
-            "--out",
-            str(output),
-        ]
-    ) == 0
+    assert (
+        main(
+            [
+                "video",
+                "frames",
+                str(synthetic_vfr_mp4),
+                "--every-sec",
+                "0.75",
+                "--out",
+                str(output),
+            ]
+        )
+        == 0
+    )
 
     manifest = json.loads((output / "frames_manifest.json").read_text())
     assert manifest["schema_version"] == "1.0"
@@ -114,3 +117,52 @@ def test_frames_command_refuses_existing_output(
     assert result == 2
     assert "refusing to overwrite" in capsys.readouterr().err
 
+
+def test_samples_more_frames_than_a_flat_ffmpeg_expression_allows(
+    tmp_path: Path,
+) -> None:
+    ffmpeg = shutil.which("ffmpeg")
+    if ffmpeg is None:
+        pytest.skip("ffmpeg is required to generate the synthetic fixture")
+    source = tmp_path / "many_frames.mp4"
+    subprocess.run(
+        [
+            ffmpeg,
+            "-hide_banner",
+            "-loglevel",
+            "error",
+            "-f",
+            "lavfi",
+            "-i",
+            "testsrc2=size=64x48:rate=50:duration=4",
+            "-c:v",
+            "libx264",
+            "-pix_fmt",
+            "yuv420p",
+            str(source),
+        ],
+        check=True,
+        capture_output=True,
+        text=True,
+        timeout=30,
+    )
+    output = tmp_path / "sampled"
+
+    assert (
+        main(
+            [
+                "video",
+                "frames",
+                str(source),
+                "--every-sec",
+                "0.025",
+                "--out",
+                str(output),
+            ]
+        )
+        == 0
+    )
+
+    manifest = json.loads((output / "frames_manifest.json").read_text(encoding="utf-8"))
+    assert manifest["sampling"]["frame_count"] == 160
+    assert len(list(output.glob("frame_*.jpg"))) == 160
