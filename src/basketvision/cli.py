@@ -82,6 +82,7 @@ def _models_predict_command(args: argparse.Namespace) -> int:
         args.frames_manifest,
         args.out,
         write_overlays=not args.no_overlays,
+        roi=args.roi,
     )
     print(output)
     return 0
@@ -92,6 +93,18 @@ def _models_benchmark_command(args: argparse.Namespace) -> int:
 
     print(run_benchmark(args.config, args.out))
     return 0
+
+
+def _parse_roi(value: str):
+    from basketvision.models.base import Roi
+
+    try:
+        x1, y1, x2, y2 = (int(part) for part in value.split(","))
+        return Roi(x1=x1, y1=y1, x2=x2, y2=y2)
+    except ValueError as exc:
+        raise argparse.ArgumentTypeError(
+            f"expected X1,Y1,X2,Y2 integers with a positive area, got '{value}'"
+        ) from exc
 
 
 def _add_models_commands(commands: argparse._SubParsersAction) -> None:
@@ -148,6 +161,12 @@ def _add_models_commands(commands: argparse._SubParsersAction) -> None:
     )
     predict_parser.add_argument(
         "--no-overlays", action="store_true", help="skip overlay JPEGs"
+    )
+    predict_parser.add_argument(
+        "--roi",
+        type=_parse_roi,
+        help="crop X1,Y1,X2,Y2 in source pixels before inference "
+        "(boxes stay in full-frame coordinates)",
     )
     add_config(predict_parser)
     predict_parser.set_defaults(handler=_models_predict_command)

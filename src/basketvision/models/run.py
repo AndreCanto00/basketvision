@@ -18,7 +18,7 @@ import numpy as np
 from PIL import Image, ImageDraw, ImageFont
 
 from basketvision.errors import BasketVisionError
-from basketvision.models.base import DetectorAdapter, PredictionResult
+from basketvision.models.base import DetectorAdapter, PredictionResult, Roi
 from basketvision.utils.files import sha256_file
 
 _CLASS_COLOURS = {"sports ball": (255, 140, 0), "person": (80, 170, 255)}
@@ -133,6 +133,7 @@ def predict_frames(
     output_directory: str | Path,
     *,
     write_overlays: bool = True,
+    roi: Roi | None = None,
 ) -> Path:
     """Predict every frame of a TASK 003 manifest into a new output directory."""
     manifest_path = Path(frames_manifest_path)
@@ -164,7 +165,7 @@ def predict_frames(
                 raise PredictionRunError(
                     f"Unable to read frame '{frame_path}': {exc}"
                 ) from exc
-            result = detector.predict(np.asarray(image))
+            result = detector.predict(np.asarray(image), roi=roi)
             latencies.append(result.latency_ms)
             record = {
                 "frame_id": frame["id"],
@@ -196,6 +197,9 @@ def predict_frames(
             "model": metadata.model_dump(mode="json"),
             "thresholds": {
                 "min_detection_confidence": metadata.min_detection_confidence,
+                "confident_detection_confidence": (
+                    metadata.confident_detection_confidence
+                ),
                 "score_is_calibrated_probability": False,
             },
             "input": {
@@ -205,6 +209,7 @@ def predict_frames(
                 "sampling": manifest.get("sampling"),
             },
             "bbox_convention": "pixel xyxy, top-left origin, source frame size",
+            "roi": roi.model_dump() if roi else None,
             "resources": {
                 "peak_rss_bytes": _peak_rss_bytes(),
                 "mps_driver_allocated_bytes": _mps_allocated_bytes(metadata.device),

@@ -12,24 +12,20 @@ Normative source: `BasketVision_AI_MVP_Spec.md` version 1.0 (2026-10-12).
 | 006 — Manual ground-truth annotation | Completed; approved | 2026-10-12 | 2/2 real events reviewed; pilot segment complete; 63 tests pass |
 | 007 — Model and license inventory | Closed; superseded by D012 | 2026-10-12 | User selected official RF-DETR Medium (Apache-2.0) at the gate; C1 not acquired |
 | 008 — Model registry, adapter and cache | Completed; approved | 2026-10-12 | 102 tests pass; Medium weights MD5/SHA-256 verified; offline MPS smoke run on 351 frames of the full source |
-| 009 — Ball detector benchmark | Completed (label-free); recommendation awaiting approval | 2026-10-12 | 3 variants on 351 + 1,996 frames; crop + 704×1248 doubles ball presence around shots at 2× cost; no precision/recall without labels |
+| 009 — Ball detector benchmark | Completed (label-free); approved; operating point applied (D015) | 2026-10-12 | 3 variants on 351 + 1,996 frames; crop + 704×1248 doubles ball presence around shots at 2× cost; no precision/recall without labels |
 
 ## Current checkpoint
 
-TASK 009 is complete without manual ball boxes, as the user requested
-(record: `docs/TASKS/009-ball-benchmark.md`, report:
-`artifacts/benchmarks/task_009_label_free/benchmark_report.md`):
+TASK 009 is approved and its recommendation is applied (D015):
 
-- `models benchmark` compares `full_576`, `crop_576` (game picture only) and
-  `crop_704x1248` on the whole source at 2 fps and on every native frame of
-  `segment_01`, with overlay videos and zoomed crop sheets.
-- Cropping costs nothing and removes player-UI and most floor-mark false
-  positives; 704×1248 raises ball presence around the annotated shots (made:
-  66 % of frames, longest gap 0.38 s) at ≈95 ms/frame on MPS, but adds static
-  (bench object) and multi-ball false positives.
-- Visual spot checks: ≥0.5 confidence boxes look like the ball; 0.3–0.5 about
-  half; <0.3 mostly not. 15 fps keeps gaps close to 30 fps.
-- All figures are label-free proxies; no precision/recall is claimed.
+- `configs/models.yaml`: input 704×1248, floor 0.3, confident ≥0.5.
+- `models predict --roi 115,109,2089,1220` crops to the game picture; boxes
+  stay in full-frame coordinates. Verified on the 351 whole-source frames:
+  ball ≥0.3 in 199 frames (57 %), ≈98 ms per frame on MPS.
+- `configs/benchmark.yaml` keeps its own 0.15 floor and explicit 576×576
+  variants; explicit 576×576 was checked to match the previous default
+  exactly on 4/4 frames.
+- 119 tests pass.
 
-Awaiting approval of the recommendation (crop, 704×1248 input, ≥0.5 confident
-and 0.3–0.5 candidate, 15 fps). Next per spec: TASK 010 hoop ROI per scene.
+Next proposed step (not started): TASK 010 — per-scene hoop ROI in
+Streamlit, needed because the COCO model has no rim class.

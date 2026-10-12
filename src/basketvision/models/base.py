@@ -69,6 +69,7 @@ class ModelMetadata(_Frozen):
     min_detection_confidence: float
     classes: tuple[str, ...]
     input_shape: tuple[int, int] | None = None
+    confident_detection_confidence: float | None = None
 
 
 class RawDetection(_Frozen):

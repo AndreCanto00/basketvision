@@ -82,6 +82,9 @@ class BenchmarkConfig(StrictConfig):
     coverage_every_sec: float = Field(gt=0)
     dense_segment_id: str
     cpu_latency_frames: int = Field(ge=0)
+    # Floor used for the benchmark only, so that low bands stay observable
+    # independently of the production floor in models.yaml.
+    min_detection_confidence: float | None = Field(default=None, gt=0, lt=1)
     overlay_video_width_px: int | None = Field(default=None, gt=0)
     analysis: AnalysisConfig
     variants: list[VariantConfig] = Field(min_length=1)
@@ -438,7 +441,10 @@ def run_benchmark(config_path: str | Path, output_directory: str | Path) -> Path
     variant_rois: dict[str, Roi | None] = {}
     for variant in config.variants:
         detectors[variant.name] = build_detector(
-            models_config, variant.model, input_shape=variant.input_shape
+            models_config,
+            variant.model,
+            input_shape=variant.input_shape,
+            min_detection_confidence=config.min_detection_confidence,
         )
         variant_rois[variant.name] = roi if variant.roi == "content" else None
 
@@ -572,6 +578,7 @@ def run_benchmark(config_path: str | Path, output_directory: str | Path) -> Path
                 variant.model,
                 device=Device.CPU,
                 input_shape=variant.input_shape,
+                min_detection_confidence=config.min_detection_confidence,
             )
             values = [
                 cpu_detector.predict(

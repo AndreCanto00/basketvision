@@ -12,6 +12,9 @@ content_roi: {x1: 115, y1: 109, x2: 2089, y2: 1220}
 coverage_every_sec: 0.5       # whole-video pass (0.25 s hits a 0.45 s PTS gap)
 dense_segment_id: segment_01  # every native frame of this segment
 cpu_latency_frames: 20
+# Benchmark-only floor so low confidence bands stay visible; the production
+# floor in models.yaml is 0.3 (D015).
+min_detection_confidence: 0.15
 overlay_video_width_px: 1280
 
 analysis:
@@ -32,6 +35,8 @@ analysis:
   static_min_fill_ratio: 0.5
 
 variants:
-  - {name: full_576, model: null, roi: null, input_shape: null}
-  - {name: crop_576, model: null, roi: content, input_shape: null}
+  # Explicit 576x576 (RF-DETR Medium's native size): models.yaml now defaults
+  # to 704x1248, so `null` would no longer mean the native size.
+  - {name: full_576, model: null, roi: null, input_shape: [576, 576]}
+  - {name: crop_576, model: null, roi: content, input_shape: [576, 576]}
   - {name: crop_704x1248, model: null, roi: content, input_shape: [704, 1248]}

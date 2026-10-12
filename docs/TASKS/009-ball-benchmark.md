@@ -150,6 +150,16 @@ approves a choice.
 - Overlay MP4 timing is nominal (constant rate); each frame's header carries
   the real PTS time.
 
+## Approval and application
+
+The user confirmed the recommendation on 2026-10-12 (D015):
+`configs/models.yaml` now uses input 704×1248, floor 0.3 and confident ≥0.5;
+`models predict --roi` applies the game-area crop. `configs/benchmark.yaml`
+pins its own 0.15 floor and explicit 576×576 variants, verified to reproduce
+the previous native-size results exactly (4/4 frames). A verification run
+(`artifacts/runs/task_009_approved_predict/`) found a ball ≥0.3 in 199/351
+whole-source frames at ≈98 ms per frame on MPS.
+
 ## Status
 
-COMPLETED (label-free) — awaiting user approval of the recommendation.
+COMPLETED and APPROVED.

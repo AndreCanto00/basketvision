@@ -32,6 +32,13 @@ models:
       size_bytes: 404992918
     inference:
       device_priority: [mps, cpu]
-      # Exploratory, recall-oriented floor for the smoke test; not tuned.
-      min_detection_confidence: 0.15
+      # Operating point approved after the TASK 009 label-free benchmark (D015):
+      # <0.3 mostly non-balls; 0.3-0.5 candidates needing temporal
+      # confirmation; >=0.5 confident. Visual spot checks, not calibrated.
+      min_detection_confidence: 0.3
+      confident_detection_confidence: 0.5
       classes: ["sports ball", "person"]
+      # 704x1248 (~16:9) on the game-area crop roughly halved the longest
+      # ball gaps around annotated shots vs 576x576, at ~95 ms/frame on MPS.
+      # Use together with the content ROI (see D015 / `models predict --roi`).
+      input_shape: [704, 1248]

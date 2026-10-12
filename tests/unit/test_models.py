@@ -493,6 +493,7 @@ def test_predict_frames_writes_provenance_and_detections(tmp_path: Path) -> None
     assert payload["model"]["weights_sha256"] == WEIGHTS_SHA256
     assert payload["thresholds"] == {
         "min_detection_confidence": 0.3,
+        "confident_detection_confidence": None,
         "score_is_calibrated_probability": False,
     }
     assert [f["source_time_sec"] for f in payload["frames"]] == [0.0, 0.5, 1.0]
@@ -533,3 +534,63 @@ def test_cli_models_list_and_fetch_consent(
 
     assert main(["models", "fetch", "--config", str(config)]) == 2
     assert "--accept-license" in capsys.readouterr().err
+
+
+# --- approved operating point (D015) --------------------------------------------
+
+
+def test_repository_config_applies_the_approved_operating_point() -> None:
+    _, entry = load_models_config(REPO_CONFIG).entry()
+
+    assert entry.inference.min_detection_confidence == 0.3
+    assert entry.inference.confident_detection_confidence == 0.5
+    assert entry.inference.input_shape == (704, 1248)
+
+
+def test_confident_threshold_cannot_be_below_the_floor(tmp_path: Path) -> None:
+    entry = _entry()
+    entry["inference"] = {**entry["inference"], "confident_detection_confidence": 0.2}
+
+    with pytest.raises(ConfigError, match="must not be below"):
+        load_models_config(_write_config(tmp_path, {"m": entry}, "m"))
+
+
+def test_build_detector_overrides_floor_and_shape_for_one_build(
+    tmp_path: Path, fake_adapter_registered: list[FakeAdapter]
+) -> None:
+    config = load_models_config(_write_config(tmp_path, {"m": _entry()}, "m"))
+    key, entry = config.entry()
+    fetch_weights(
+        config.cache_dir, key, entry, accept_license=True, opener=_opener(WEIGHTS)
+    )
+
+    default = build_detector(config)
+    tuned = build_detector(config, min_detection_confidence=0.1, input_shape=(64, 96))
+
+    assert default.metadata.min_detection_confidence == 0.3
+    assert default.metadata.input_shape is None
+    assert tuned.metadata.min_detection_confidence == 0.1
+    assert tuned.metadata.input_shape == (64, 96)
+
+
+def test_predict_frames_applies_and_records_roi(tmp_path: Path) -> None:
+    adapter = FakeAdapter(_metadata(), [_raw("sports ball", 0.8, (1, 1, 4, 4))])
+    roi = Roi(x1=10, y1=5, x2=30, y2=20)
+
+    output = predict_frames(
+        adapter, _frames_manifest(tmp_path), tmp_path / "run", roi=roi
+    )
+
+    payload = json.loads(output.read_text())
+    assert payload["roi"] == {"x1": 10, "y1": 5, "x2": 30, "y2": 20}
+    assert adapter.inputs[0].shape == (15, 20, 3)
+    assert payload["frames"][0]["detections"][0]["bbox_xyxy"] == [11, 6, 14, 9]
+
+
+def test_cli_rejects_malformed_roi(capsys: pytest.CaptureFixture[str]) -> None:
+    with pytest.raises(SystemExit) as exc_info:
+        main(["models", "predict", "--frames-manifest", "x", "--out", "y",
+              "--roi", "5,5,1,1"])  # fmt: skip
+
+    assert exc_info.value.code == 2
+    assert "positive area" in capsys.readouterr().err

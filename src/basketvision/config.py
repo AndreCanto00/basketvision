@@ -55,6 +55,10 @@ class InferenceSettings(StrictConfig):
     # operating point and not a calibrated probability.
     min_detection_confidence: float = Field(gt=0, lt=1)
     classes: list[str] = Field(min_length=1)
+    # Boxes at or above this score count as confident ball evidence; those
+    # between the floor and this value are candidates needing temporal
+    # confirmation (D015). Recorded with every run; not a probability.
+    confident_detection_confidence: float | None = Field(default=None, gt=0, lt=1)
     # Model input (height, width); None keeps the variant's native square size.
     input_shape: tuple[int, int] | None = None
 
@@ -62,6 +66,14 @@ class InferenceSettings(StrictConfig):
     def input_shape_is_positive(self) -> InferenceSettings:
         if self.input_shape is not None and min(self.input_shape) <= 0:
             raise ValueError("input_shape must contain positive integers")
+        if (
+            self.confident_detection_confidence is not None
+            and self.confident_detection_confidence < self.min_detection_confidence
+        ):
+            raise ValueError(
+                "confident_detection_confidence must not be below "
+                "min_detection_confidence"
+            )
         return self
 
 

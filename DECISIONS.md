@@ -245,3 +245,30 @@
   crop, input size, confidence bands, and sampling rate, but cannot quantify
   precision or recall; a small labelled sample remains necessary before any
   performance claim.
+
+## D015 — Approved ball-detection operating point after TASK 009
+
+- **Status:** Accepted by the user
+- **Date:** 2026-10-12
+- **Context:** The label-free TASK 009 benchmark (D014) compared full frame,
+  game-area crop, and crop at 704×1248 input, plus confidence bands and
+  sampling rates; the user confirmed its recommendation.
+- **Decision:**
+  - Run the ball detector on the game-area crop only
+    (`content_roi` x 115–2089, y 109–1220 for this source), never on the
+    screen-recording borders.
+  - Model input 704×1248 (`input_shape` in `configs/models.yaml`).
+  - Detection floor 0.3; boxes ≥0.5 are confident evidence, 0.3–0.5 are
+    candidates that need temporal confirmation
+    (`confident_detection_confidence`).
+  - Coarse inference at 15 fps (consistent with D007), refining only where
+    later tasks need it.
+- **Consequences:** ≈95 ms per frame on MPS (≈4 min for the 175 s source at
+  15 fps). More ball presence and shorter gaps around shots, but more static
+  (bench object, floor marks) and multi-ball false positives, which TASK 012
+  tracking must suppress. The crop and the 15 fps rate are applied by
+  `models predict --roi` today and must be read from the inference
+  configuration when TASK 012 introduces it. `configs/benchmark.yaml` pins its
+  own floor (0.15) and explicit 576×576 variants so that TASK 009 remains
+  reproducible. These are visual-spot-check choices, not tuned or calibrated
+  thresholds; they must be re-checked once ball boxes are labelled.

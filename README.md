@@ -62,6 +62,7 @@ uv run basketvision models list
 uv run basketvision models fetch rfdetr_medium_coco --accept-license
 uv run basketvision models predict \
   --frames-manifest artifacts/runs/frames/frames_manifest.json \
+  --roi 115,109,2089,1220 \
   --out artifacts/runs/detections/
 uv run basketvision models benchmark --out artifacts/benchmarks/task_009/
 ```
@@ -76,8 +77,10 @@ to precise H.264 re-encoding for decoded-frame-accurate boundaries. Its optional
 license acceptance, verifies size/MD5/SHA-256, and records `provenance.json`
 under the gitignored `models/cache/`. `models predict` re-verifies the pinned
 SHA-256, runs fully offline on MPS (or CPU), and writes `detections.json` plus
-overlay JPEGs. The detector is chosen in `configs/models.yaml`
-(`active_detector`). Other commands will be introduced only by their
+overlay JPEGs; `--roi X1,Y1,X2,Y2` restricts inference to the game picture
+(D015) while boxes stay in full-frame coordinates. The detector and its
+approved operating point (704×1248 input, floor 0.3, confident ≥0.5) are set
+in `configs/models.yaml`. Other commands will be introduced only by their
 corresponding approved tasks. `models benchmark` (config
 `configs/benchmark.yaml`) compares crop/input-size variants of the detector
 without ball labels and writes a report, overlay MP4s, and crop sheets.

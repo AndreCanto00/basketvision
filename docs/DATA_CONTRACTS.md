@@ -213,7 +213,9 @@ Implemented by TASK 008 and validated by `basketvision.config.ModelsConfig`
   - `weights: {filename, url (https only), md5, sha256, size_bytes}`. Loading
     requires a pinned `sha256`; `md5` is the publisher's value.
   - `inference: {device_priority: [mps|cpu, ...], min_detection_confidence,
-    classes}`. CUDA is not an accepted device.
+    confident_detection_confidence?, classes, input_shape?}`. CUDA is not an
+    accepted device. `confident_detection_confidence` must not be below the
+    floor; `input_shape` is the model input `[height, width]`.
 
 Switching models means editing `active_detector` (or passing `--model`); no
 code change is required.
@@ -237,8 +239,9 @@ uv run basketvision models predict \
 - `run`: `id` (output directory name), `created_at_utc`.
 - `model`: provenance — key, adapter, variant, revision, package, weights
   filename and SHA-256, **actual** device used, threshold, kept classes.
-- `thresholds`: `min_detection_confidence` and
-  `score_is_calibrated_probability: false`.
+- `thresholds`: `min_detection_confidence`, `confident_detection_confidence`
+  (or `null`), and `score_is_calibrated_probability: false`.
+- `roi`: the inference crop `{x1, y1, x2, y2}` or `null`.
 - `input`: frames-manifest path and SHA-256, its `source_video`, `sampling`.
 - `bbox_convention`: integer pixel `[x1, y1, x2, y2]`, top-left origin, in the
   full source frame (ROI inference is mapped back before storage).
@@ -263,7 +266,7 @@ Implemented by TASK 009 (`basketvision models benchmark`).
 
 The YAML (validated, unknown keys rejected) names the source video, ground
 truth, models config, `content_roi`, the coverage interval, the dense segment,
-the CPU-latency subset, overlay width, every analysis threshold, and the
+the CPU-latency subset, an optional benchmark-only `min_detection_confidence`, overlay width, every analysis threshold, and the
 variants (`name`, optional `model`, `roi: content|null`, `input_shape`).
 
 `benchmark.json` records the config and its SHA-256, source identity, ground
