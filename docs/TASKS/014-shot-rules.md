@@ -60,10 +60,10 @@ key moment, (b) margin of the deciding measurement from its threshold
 
 | Candidate | Decision | Score | Deciding measurements | User label |
 |---|---|---:|---|---|
-| cand_0001 | made | 0.88 | crossing |dx| 0.09 (≤ 0.5), exit max |dx| 0.28 (≤ 0.6), no bounce; crossing 19.52 s | made |
+| cand_0001 | made | 0.88 | crossing abs(dx) 0.09 (≤ 0.5), exit max abs(dx) 0.28 (≤ 0.6), no bounce; crossing 19.52 s | made |
 | cand_0002 | not_a_shot | – | highest ball dy +2.28 | not a shot |
 | cand_0003 | not_a_shot | – | highest ball dy +1.95 | not a shot |
-| cand_0004 | missed | 0.69 | bounce 1.16 w, crossing |dx| 0.73 (> 0.5), exit |dx| 1.07 | missed |
+| cand_0004 | missed | 0.69 | bounce 1.16 w, crossing abs(dx) 0.73 (> 0.5), exit abs(dx) 1.07 | missed |
 | cand_0005 | not_a_shot | – | highest ball dy +2.31 | not a shot |
 
 - 5 of 5 agree, 0 uncertain. The thresholds were chosen looking at these
