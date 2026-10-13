@@ -63,4 +63,4 @@ segment; the full video can be processed as one 175 s range.
 
 ## Status
 
-IMPLEMENTED — awaiting the user's review and approval.
+COMPLETED — approved by the user on 2026-10-13 ("ho verificato l'artifact e funziona").

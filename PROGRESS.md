@@ -22,11 +22,13 @@ Normative source: `BasketVision_AI_MVP_Spec.md` version 1.0 (2026-10-12).
 | 016 — Metrics and matching | Completed; baseline approved | 2026-10-13 | 215 tests pass; segment_01 baseline: made TP 1 / FP 0 / FN 0, time error +0.52 s; missed→missed; n=1 made shot, not an estimate |
 | 017 — Clip generator | Completed; approved | 2026-10-13 | 220 tests pass; clips now 5 s before / 2 s after (D024): made ev_0001 14.52–21.52 s, frame-aligned, anchor at 4.97 s; debug missed clip; checks passed |
 | 018 — Montage generator | Completed; approved | 2026-10-13 | 226 tests pass; highlights.mp4 = ev_0001 (14.52–21.52 s), 6.98 s, original resolution; merging/audio/empty case covered by tests; built in 3.9 s |
-| 019 — Debug overlay and review UI | Implemented; awaiting user review | 2026-10-13 | 233 tests pass; debug_segment_01.mp4 (1,996 frames) checked at anchors and a rejected candidate; review app works on the real run; reviewed_events.json separate, bound by SHA-256 |
+| 019 — Debug overlay and review UI | Completed; approved | 2026-10-13 | 233 tests pass; debug_segment_01.mp4 (1,996 frames) checked at anchors and a rejected candidate; review app works on the real run; reviewed_events.json separate, bound by SHA-256 |
+| 020 — Comparative report and decision gate | Report delivered; awaiting the user's decision (mandatory gate) | 2026-10-13 | `docs/TASKS/020-decision-report.md`; recommends B (label the rest of the 2:55 video, widen the pilot segment to 0–175 s) then TASK 021 on the whole video |
 
 ## Current checkpoint
 
-TASK 019 is implemented (record: `docs/TASKS/019-review-ui.md`, D026). The
-user reviews `artifacts/exports/task_019_debug/debug_segment_01.mp4` and the
-review app. Next (user request): run on the whole 2:55 video, which first
-needs hoop keyframes for 0–175 s (Claude draft, user correction).
+TASK 020 decision report delivered (`docs/TASKS/020-decision-report.md`).
+**Mandatory human gate:** the user chooses a direction; the report recommends
+B — widen the pilot segment to 0–175.18 s, Claude drafts hoop keyframes for
+the new time, the user annotates the remaining shots, then TASK 021 runs the
+whole video. Nothing starts before the decision.

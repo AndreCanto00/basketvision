@@ -16,8 +16,8 @@ approved, TASK 013 (shot candidates) is implemented and reviewed, and TASK 014 (
 classification rules) is approved, TASK 015 (event fusion) is
 approved, TASK 016 (metrics and matching)
 is approved, TASK 017 (clip generator) is
-approved, TASK 018 (montage) is approved, and
-TASK 019 (debug overlay and review UI) is implemented and awaiting review. The
+approved, TASK 018 (montage) is approved, TASK 019 (debug overlay and review UI) is approved, and the TASK 020 decision
+report awaits the user's decision. The
 repository provides metadata inspection, PTS-aware JPEG sampling, contact
 sheets, validated atomic segment storage, precise or stream-copy segment
 extraction, source-time event annotation, and offline RF-DETR detection of
@@ -234,3 +234,5 @@ import/export.
   TASK 018 highlights montage and results.
 - [`docs/TASKS/019-review-ui.md`](docs/TASKS/019-review-ui.md): TASK 019 debug
   overlay video and review app.
+- [`docs/TASKS/020-decision-report.md`](docs/TASKS/020-decision-report.md):
+  TASK 020 comparative report, options A–E and recommendation (decision gate).
