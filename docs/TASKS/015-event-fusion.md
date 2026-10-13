@@ -75,5 +75,4 @@ filter, de-duplication, ordering; team, player and points stay `null`.
 
 ## Status
 
-IMPLEMENTED — awaiting the user's review of `events.json` / `report.md` and
-approval.
+COMPLETED — approved by the user on 2026-10-13 ("si procedi").

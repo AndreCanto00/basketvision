@@ -402,3 +402,18 @@
 - **Consequences:** Downstream tasks (metrics, clips, montage) read one
   validated file; nothing in it is a guessed timestamp.
 
+## D022 — Optimal 1:1 event matching on anchors, complete segments only
+
+- **Status:** Accepted through TASK 016 authorization
+- **Date:** 2026-10-13
+- **Context:** The spec asks for 1:1 matching of made events with a
+  configurable tolerance (default 3 s), no double matches, documented edge
+  cases, and null for zero denominators.
+- **Decision:** Compare `anchor_sec` on both sides; assign pairs within
+  tolerance with the Hungarian algorithm (SciPy), maximizing matches first and
+  then minimizing total absolute error; evaluate only segments whose review is
+  completed; treat predicted made shots on annotated uncertain/not-evaluable
+  events as ignored; report undefined ratios as null with an explanation.
+- **Consequences:** New direct dependency SciPy (BSD-3-Clause, already
+  installed via rfdetr). Results are a baseline without pass/fail thresholds.
+

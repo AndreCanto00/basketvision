@@ -216,6 +216,39 @@ def _events_fuse_command(args: argparse.Namespace) -> int:
     return 0
 
 
+def _evaluate_command(args: argparse.Namespace) -> int:
+    from basketvision.evaluation.run import run_evaluation
+
+    print(run_evaluation(args.pred, args.gt, args.out, config_path=args.config))
+    return 0
+
+
+def _add_evaluate_command(commands: argparse._SubParsersAction) -> None:
+    parser = commands.add_parser(
+        "evaluate", help="match events.json against the ground truth (TASK 016)"
+    )
+    parser.add_argument("--pred", type=Path, required=True, help="events.json")
+    parser.add_argument(
+        "--gt",
+        type=Path,
+        default=Path("data/annotations/ground_truth.json"),
+        help="ground truth (default: data/annotations/ground_truth.json)",
+    )
+    parser.add_argument(
+        "--config",
+        type=Path,
+        default=Path("configs/evaluation.yaml"),
+        help="evaluation configuration (default: configs/evaluation.yaml)",
+    )
+    parser.add_argument(
+        "--out",
+        type=Path,
+        required=True,
+        help="new evaluation.json path (evaluation.md is written next to it)",
+    )
+    parser.set_defaults(handler=_evaluate_command)
+
+
 def _add_events_commands(commands: argparse._SubParsersAction) -> None:
     events_parser = commands.add_parser("events", help="final event files")
     events_commands = events_parser.add_subparsers(dest="events_command", required=True)
@@ -596,6 +629,7 @@ def build_parser() -> argparse.ArgumentParser:
     _add_ball_commands(commands)
     _add_shots_commands(commands)
     _add_events_commands(commands)
+    _add_evaluate_command(commands)
     return parser
 
 

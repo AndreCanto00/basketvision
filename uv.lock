@@ -145,6 +145,8 @@ dependencies = [
     { name = "pydantic" },
     { name = "pyyaml" },
     { name = "rfdetr" },
+    { name = "scipy", version = "1.17.1", source = { registry = "https://pypi.org/simple" }, marker = "python_full_version < '3.12'" },
+    { name = "scipy", version = "1.18.1", source = { registry = "https://pypi.org/simple" }, marker = "python_full_version >= '3.12'" },
     { name = "streamlit" },
 ]
 
@@ -162,6 +164,7 @@ requires-dist = [
     { name = "pydantic", specifier = ">=2.11,<3" },
     { name = "pyyaml", specifier = ">=6.0.2,<7" },
     { name = "rfdetr", specifier = "==1.11.2" },
+    { name = "scipy", specifier = ">=1.13,<2" },
     { name = "streamlit", specifier = ">=1.50,<2" },
 ]
 

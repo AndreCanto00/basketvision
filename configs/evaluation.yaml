@@ -1,0 +1,7 @@
+# TASK 016 evaluation. Every value is recorded in evaluation.json.
+schema_version: "1.0"
+
+# 1:1 matching tolerance between a predicted and an annotated event, compared
+# on anchor_sec (the annotation's anchor is its rim crossing when annotated).
+# Spec default (experimental): 3 s. No pass/fail threshold: this is a baseline.
+match_tolerance_sec: 3.0

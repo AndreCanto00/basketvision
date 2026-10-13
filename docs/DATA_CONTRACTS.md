@@ -456,3 +456,26 @@ Written by `basketvision events fuse` (TASK 015), validated by
   `segment_id`, `reason` (`not_a_shot` | `anchor_outside_segment`) and the
   rule reasons.
 
+## `evaluation.json` — schema version 1.0
+
+Written by `basketvision evaluate` (TASK 016) with `evaluation.md` next to it.
+
+- `config` (`match_tolerance_sec`), `inputs` (prediction and ground-truth
+  paths with SHA-256, prediction run ID, source video ID),
+  `matching_strategy` (text), `time_reference`.
+- `result`:
+  - `evaluated_segments`, `not_evaluated_segments`,
+    `predictions_outside_evaluated_segments`;
+  - `made`: `annotated_made`, `predicted_made`, `tp`, `fp`, `fn`,
+    `precision` / `recall` / `f1` / `fp_per_minute` as
+    `{value, explanation}` (`value` null when undefined),
+    `evaluated_minutes`, `ignored_predictions`, `time_error_sec`
+    (`n`, `mean_signed`, `mean_absolute`, `median_absolute`,
+    `max_absolute`, `explanation`), `matches`, `false_positives`,
+    `false_negatives` (all with timestamps);
+  - `per_segment[]` and `per_difficulty` (`easy`/`medium`/`hard`, with
+    `segments` and an explanation when empty), same made fields;
+  - `confusion`: `table` (annotated `made`/`missed`/`uncertain`/
+    `not_evaluable`/`none` × predicted `made`/`missed`/`uncertain`/`none`)
+    and `rows` with timestamps.
+

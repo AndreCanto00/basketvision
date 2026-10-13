@@ -98,6 +98,12 @@ console script `basketvision`
         -> declared anchors, evidence, provenance, segment filter,
            same-hoop de-duplication, ordering, clip windows
         -> validated `events.json`, `discarded_candidates.json`, report
+
+console script `basketvision`
+        -> `evaluate` (`configs/evaluation.yaml`)
+        -> complete segments only -> optimal 1:1 matching on anchors
+        -> made TP/FP/FN, P/R/F1, FP/min, time error, confusion
+        -> `evaluation.json`, `evaluation.md`
 ```
 
 The package uses a `src/` layout so imports in tests resolve from the installed
@@ -116,13 +122,13 @@ resolution, the environment, and the lockfile. Unit tests live separately under
   reports; both remain gitignored, as does `models/cache/` (verified weights).
 - `configs/` holds versioned configuration (`models.yaml`, `benchmark.yaml`,
   `hoop_tracking.yaml`, `ball_tracking.yaml`, `shot_candidates.yaml`, `shot_rules.yaml`,
-  `event_fusion.yaml`).
+  `event_fusion.yaml`, `evaluation.yaml`).
 - Shared helpers live in `basketvision.utils`; every expected failure derives
   from `basketvision.errors.BasketVisionError`.
 
 ## Deferred architecture
 
-Evaluation, clip export and montage are
+Clip export and montage are
 defined by the normative specification but are not implemented. Those components require their
 respective approved tasks.
 
@@ -227,3 +233,6 @@ the same track files (SHA-256) and reuses the TASK 013 clip renderer (D020).
 TASK 015 adds `events/schema.py` (the `events.json` contract), `events/fusion.py`
 (pure anchoring, filtering, de-duplication) and `events/fusion_run.py`
 (D021).
+
+TASK 016 adds the `evaluation` package: `evaluation/metrics.py` (pure
+matching and metrics) and `evaluation/run.py` (D022).

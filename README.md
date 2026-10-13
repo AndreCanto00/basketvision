@@ -13,16 +13,17 @@ adapter, and verified weight cache) is approved, and TASK 009 (label-free ball
 benchmark) is approved, TASK 010 (per-scene hoop ROI) is approved, and
 TASK 011 (hoop propagation) is approved, and TASK 012 (ball tracking) is
 approved, TASK 013 (shot candidates) is implemented and reviewed, and TASK 014 (shot
-classification rules) is approved, and TASK 015 (event fusion) is implemented
-and awaiting review. The
+classification rules) is approved, TASK 015 (event fusion) is
+approved, and TASK 016 (metrics and matching) is implemented and awaiting
+review. The
 repository provides metadata inspection, PTS-aware JPEG sampling, contact
 sheets, validated atomic segment storage, precise or stream-copy segment
 extraction, source-time event annotation, and offline RF-DETR detection of
 `sports ball` and `person` on sampled frames, manual per-scene hoop ROIs and
 their frame-by-frame propagation, and camera-compensated ball tracking, and
 recall-oriented shot candidate windows classified by explicit rules as made,
-missed, uncertain or not a shot, fused into a validated `events.json`. It does
-not yet compute evaluation metrics or export clips and highlights.
+missed, uncertain or not a shot, fused into a validated `events.json` and evaluated against the annotations. It
+does not yet export clips or highlights.
 
 ## Requirements
 
@@ -94,6 +95,9 @@ uv run basketvision shots classify \
 uv run basketvision events fuse \
   --shots artifacts/runs/shots/segment_01/shots.json \
   --out artifacts/runs/events/run_001/
+uv run basketvision evaluate --pred artifacts/runs/events/run_001/events.json \
+  --gt data/annotations/ground_truth.json \
+  --out artifacts/runs/events/run_001/evaluation.json
 ```
 
 The inspect command validates the local MP4, calculates its SHA-256, and writes
@@ -136,6 +140,9 @@ codes and a declared heuristic score per candidate, a report and debug clips.
 `shots.json` into a validated `events.json`: observed timestamps only (others
 `null`), a declared anchor, evidence boxes, provenance with SHA-256,
 de-duplication and clip windows; discarded candidates go to a separate file.
+`evaluate` (config `configs/evaluation.yaml`) matches predicted and annotated
+events 1:1 within a tolerance and writes precision/recall/F1, FP per minute,
+time errors and a confusion summary to `evaluation.json` and `evaluation.md`.
 
 The Streamlit app reads the existing metadata/contact sheet, keeps video loading
 opt-in, and atomically writes `data/annotations/segments.json`. Standard mode
@@ -197,3 +204,5 @@ import/export.
   made/missed rules, scores and results.
 - [`docs/TASKS/015-event-fusion.md`](docs/TASKS/015-event-fusion.md): TASK 015
   `events.json` schema, fusion and results.
+- [`docs/TASKS/016-metrics-matching.md`](docs/TASKS/016-metrics-matching.md):
+  TASK 016 matching strategy, metrics and baseline.
