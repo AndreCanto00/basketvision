@@ -481,3 +481,32 @@
 - **Consequences:** A new pipeline run invalidates earlier reviews by design;
   carrying reviews across runs would need an explicit migration step.
 
+## D027 — TASK 020 gate: basketball detector comparison first; teams and players later
+
+- **Status:** Accepted by the user on 2026-10-13
+- **Context:** The TASK 020 report recommended B (more labelling). The user
+  pointed to Roboflow's basketball articles (player identification; shot
+  evaluator) and, after the summary, approved downloading the 10-class
+  basketball RF-DETR (Universe `basketball-player-detection-3-ycjdo/18`, C1 of
+  TASK 007) and comparing it with the current pipeline, then labelling (B)
+  and rule tuning (A). The user also stated that **teams and players** are
+  wanted later.
+- **Decision:**
+  - Next task (020A): acquire C1 under CC BY 4.0 attribution and Roboflow
+    Public Plan terms (internal, non-commercial use), API key from the
+    environment only; compare on the whole 2:55 video: `rim` vs the approved
+    hoop track (measurable), ball in-flight coverage on the annotated shots
+    (label-free proxies), `player-jump-shot` vs the annotated releases.
+  - `inference-models` 0.39.3 conflicts with the project environment
+    (`transformers<5.16` vs 5.19 required by `rfdetr` 1.11.2) and pulls heavy
+    extras; it is run in an isolated environment outside the project
+    dependencies, and its detections are converted into the project's
+    detection format.
+  - Team and player identification (team classification, jersey numbers),
+    excluded by spec §0, is a future scope extension requested by the user; it
+    is not started now, and `team_id` / `player_id` / `points` stay null until
+    a dedicated task defines how they are produced and evaluated.
+- **Consequences:** The spec's exclusion of individual player recognition is
+  lifted for a later phase by the user's decision; any jersey-number or team
+  output will need its own annotations and evaluation.
+

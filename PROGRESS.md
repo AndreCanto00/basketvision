@@ -23,12 +23,12 @@ Normative source: `BasketVision_AI_MVP_Spec.md` version 1.0 (2026-10-12).
 | 017 — Clip generator | Completed; approved | 2026-10-13 | 220 tests pass; clips now 5 s before / 2 s after (D024): made ev_0001 14.52–21.52 s, frame-aligned, anchor at 4.97 s; debug missed clip; checks passed |
 | 018 — Montage generator | Completed; approved | 2026-10-13 | 226 tests pass; highlights.mp4 = ev_0001 (14.52–21.52 s), 6.98 s, original resolution; merging/audio/empty case covered by tests; built in 3.9 s |
 | 019 — Debug overlay and review UI | Completed; approved | 2026-10-13 | 233 tests pass; debug_segment_01.mp4 (1,996 frames) checked at anchors and a rejected candidate; review app works on the real run; reviewed_events.json separate, bound by SHA-256 |
-| 020 — Comparative report and decision gate | Report delivered; awaiting the user's decision (mandatory gate) | 2026-10-13 | `docs/TASKS/020-decision-report.md`; recommends B (label the rest of the 2:55 video, widen the pilot segment to 0–175 s) then TASK 021 on the whole video |
+| 020 — Comparative report and decision gate | Completed; gate passed (D027) | 2026-10-13 | `docs/TASKS/020-decision-report.md`; recommends B (label the rest of the 2:55 video, widen the pilot segment to 0–175 s) then TASK 021 on the whole video |
 
 ## Current checkpoint
 
-TASK 020 decision report delivered (`docs/TASKS/020-decision-report.md`).
-**Mandatory human gate:** the user chooses a direction; the report recommends
-B — widen the pilot segment to 0–175.18 s, Claude drafts hoop keyframes for
-the new time, the user annotates the remaining shots, then TASK 021 runs the
-whole video. Nothing starts before the decision.
+TASK 020 gate passed (D027): next is task 020A — acquire the 10-class
+basketball RF-DETR (C1, CC BY 4.0 + Roboflow terms) in an isolated environment
+and compare rim, ball and jump-shot detections with the current pipeline on
+the whole 2:55 video. Waiting for the user's Roboflow API key (macOS
+Keychain, never in files). Teams and players: later scope extension.

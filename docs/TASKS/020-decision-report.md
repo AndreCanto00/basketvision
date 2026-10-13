@@ -197,3 +197,14 @@ number that would justify C or E.
 
 Decision requested from the user: approve direction **B** (steps 1–4), or
 choose another option from §8. Nothing beyond this report starts before that.
+
+## User decision — 2026-10-13 (D027)
+
+After reading Roboflow's articles on basketball player identification and on a
+shot evaluator, the user approved: acquiring the 10-class basketball RF-DETR
+(C1) and comparing it with the current detector and the manual hoop on the
+whole video (task 020A), then labelling (B) and rule tuning (A) with ideas from
+the shot evaluator (fall speed after the rim, rim bounces, trajectory toward
+the rim, release from pose). Teams and players are wanted later, as a scope
+extension. Status: **gate passed**.
+
