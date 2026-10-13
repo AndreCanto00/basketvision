@@ -37,7 +37,7 @@ Nine shots from one video are an anecdote, not an accuracy estimate — see
 git clone <repository> basketvision && cd basketvision
 uv sync --locked
 uv run basketvision --help
-uv run pytest -q          # 295 tests, about 30 s
+uv run pytest -q          # 307 tests, about 30 s
 ```
 
 ## Inputs that are not in Git
@@ -51,7 +51,9 @@ provided locally:
 | `data/annotations/segments.json` | the segment(s) to process | `apps/annotation_app.py` (selection), or copy |
 | `data/annotations/hoop_rois.json` | rim keyframes | `apps/hoop_roi_app.py`, or copy |
 | `data/annotations/ground_truth.json` | annotated shots (optional, for metrics) | `apps/annotation_app.py`, or copy |
-| `data/annotations/roster.json` | the two teams, jersey colours, optional numbers/names (teams/players extension, not used by `run` yet) | `apps/annotation_app.py`, "Roster delle squadre" |
+| `data/annotations/roster.json` | the two teams and jersey colours (teams/players extension) | `apps/annotation_app.py`, "Roster delle squadre" |
+| `data/annotations/team_crop_labels.json` (+ directory) | ≈ 300 labelled player crops for team evaluation | `players sample-crops`, then `apps/team_crops_app.py` |
+| `data/annotations/shooter_drafts.json` | Claude's draft shooter per shot (not ground truth) | written in TASK 025 |
 | `models/cache/` | verified model weights | `basketvision models fetch` (below) |
 
 ## Models
@@ -163,6 +165,7 @@ Example outputs (text only, no video) from the pilot run are in
 | `export montage --events …` | `montage.yaml` | `highlights.mp4` |
 | `export debug-video --events …` | — | annotated video of every frame |
 | `players probe` | `player_probe.yaml` | label-free player / referee / jersey-number statistics and crop sheets (TASK 024) |
+| `players sample-crops --probe …` | — | player crops and an empty `team_crop_labels.json` (TASK 025) |
 
 Other commands: `video inspect | frames | extract`, `models list | fetch |
 predict | benchmark`, `hoop render`. Run any command with `--help`.
@@ -208,7 +211,7 @@ Full records: [`docs/MODEL_LICENSES.md`](docs/MODEL_LICENSES.md),
 ## Project records
 
 - [`ARCHITECTURE.md`](ARCHITECTURE.md) — modules and boundaries.
-- [`DECISIONS.md`](DECISIONS.md) — accepted decisions (D001–D034).
+- [`DECISIONS.md`](DECISIONS.md) — accepted decisions (D001–D035).
 - [`PROGRESS.md`](PROGRESS.md) — status of every task and future work.
 - [`docs/DATA_CONTRACTS.md`](docs/DATA_CONTRACTS.md) — JSON contracts.
 - [`docs/TASKS/`](docs/TASKS/) — one record per task with its evidence;

@@ -49,6 +49,7 @@ from basketvision.annotation.storage import (
     upsert_segment,
     upsert_segment_review,
 )
+from basketvision.annotation.teams import TeamLabelStorageError, load_shooter_drafts
 
 DEFAULT_REPORT = "artifacts/runs/task_002_probe/video_report.json"
 DEFAULT_FRAMES = "artifacts/runs/task_003_frames"
@@ -56,6 +57,8 @@ DEFAULT_SEGMENTS = "data/annotations/segments.json"
 DEFAULT_EXTRACTED_SEGMENTS = "data/segments"
 DEFAULT_GROUND_TRUTH = "data/annotations/ground_truth.json"
 DEFAULT_ROSTER = "data/annotations/roster.json"
+DEFAULT_SHOOTER_DRAFTS = "data/annotations/shooter_drafts.json"
+NOT_OBSERVABLE = "(non osservabile)"
 
 
 @st.cache_data(show_spinner=False)
@@ -199,6 +202,8 @@ def _ground_truth_ui(
     selection: SegmentManifest,
     extracted_directory: Path,
     ground_truth_path: Path,
+    roster_path: Path,
+    drafts_path: Path,
 ) -> None:
     st.divider()
     st.header("Annotazione ground truth")
@@ -213,7 +218,9 @@ def _ground_truth_ui(
     try:
         clips = _load_extracted_clips(extracted_directory, selection)
         ground_truth = load_ground_truth(ground_truth_path, selection)
-    except GroundTruthStorageError as exc:
+        roster = load_roster(roster_path, selection.source_video)
+        drafts = load_shooter_drafts(drafts_path, selection.source_video)
+    except (GroundTruthStorageError, RosterStorageError, TeamLabelStorageError) as exc:
         st.warning(str(exc))
         return
 
@@ -334,6 +341,12 @@ def _ground_truth_ui(
                     ),
                     "osservabilità": item.observability.value,
                     "revisionato": item.reviewed,
+                    "tiratore": (
+                        "da annotare"
+                        if not item.shooter_reviewed
+                        else f"{item.shooter_team_id or '–'} "
+                        f"#{item.shooter_jersey_number or '–'}"
+                    ),
                 }
                 for item in segment_annotations
             ],
@@ -471,6 +484,44 @@ def _ground_truth_ui(
             "Annotazione revisionata",
             value=existing_event.reviewed if existing_event else False,
         )
+        st.markdown("**Tiratore** (estensione squadre e giocatori)")
+        draft = None if drafts is None or existing_event is None else drafts.draft(
+            existing_event.event_id
+        )
+        if draft is not None:
+            times = ", ".join(f"{t:.2f}" for t in draft.evidence_times_sec)
+            st.info(
+                f"Bozza di Claude, da verificare: squadra "
+                f"{draft.team_id or 'non osservabile'}, numero "
+                f"{draft.jersey_number or 'non osservabile'}. {draft.notes} "
+                f"(istanti: {times} s)"
+            )
+        shooter_done = existing_event is not None and existing_event.shooter_reviewed
+        team_options = [NOT_OBSERVABLE] + [team.team_id for team in roster.teams]
+        if shooter_done:
+            default_team = existing_event.shooter_team_id
+            default_number = existing_event.shooter_jersey_number
+        else:
+            default_team = None if draft is None else draft.team_id
+            default_number = None if draft is None else draft.jersey_number
+        shooter_team = st.selectbox(
+            "Squadra del tiratore",
+            team_options,
+            index=team_options.index(default_team)
+            if default_team in team_options
+            else 0,
+            format_func=lambda value: value
+            if value == NOT_OBSERVABLE or roster.team(value) is None
+            else f"{roster.team(value).name} ({roster.team(value).jersey_colors})",
+        )
+        shooter_number_text = st.text_input(
+            "Numero di maglia del tiratore (vuoto se non leggibile)",
+            value=default_number or "",
+        )
+        shooter_reviewed = st.checkbox(
+            "Tiratore revisionato (senza spunta squadra e numero non vengono salvati)",
+            value=shooter_done,
+        )
         annotation_submitted = st.form_submit_button(
             "Salva annotazione",
             type="primary",
@@ -527,8 +578,22 @@ def _ground_truth_ui(
                 notes=annotation_notes,
                 reviewed=reviewed,
                 observability=observability,
+                shooter_reviewed=shooter_reviewed,
+                shooter_team_id=(
+                    None
+                    if not shooter_reviewed or shooter_team == NOT_OBSERVABLE
+                    else shooter_team
+                ),
+                shooter_jersey_number=(
+                    shooter_number_text.strip() or None if shooter_reviewed else None
+                ),
             )
-            updated = upsert_annotation(ground_truth, annotation)
+            base = (
+                ground_truth.upgraded()
+                if annotation.shooter_reviewed and ground_truth.schema_version == "1.0"
+                else ground_truth
+            )
+            updated = upsert_annotation(base, annotation)
             save_ground_truth_atomic(updated, ground_truth_path)
             st.success(f"Annotazione '{annotation.event_id}' salvata automaticamente.")
             st.rerun()
@@ -877,7 +942,13 @@ def main() -> None:
         st.rerun()
 
     if manifest.is_complete:
-        _ground_truth_ui(manifest, extracted_directory, ground_truth_path)
+        _ground_truth_ui(
+            manifest,
+            extracted_directory,
+            ground_truth_path,
+            roster_path,
+            Path(os.getenv("BASKETVISION_SHOOTER_DRAFTS_PATH", DEFAULT_SHOOTER_DRAFTS)),
+        )
     else:
         st.info("Completa la selezione dei segmenti prima di annotare la ground truth.")
 

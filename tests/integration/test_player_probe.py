@@ -156,3 +156,33 @@ def test_players_probe_writes_statistics_and_sheets(project, tmp_path: Path) -> 
     assert "## shot_windows" in report and "| event_0001 | made |" in report
 
     assert main(argv) == 2  # never overwrites
+
+
+def test_sample_crops_writes_crops_and_empty_labels(project, tmp_path: Path) -> None:
+    probe = tmp_path / "probe"
+    assert (
+        main(
+            ["players", "probe", "--input", str(project["video"]),
+             "--config", str(project["config"]), "--device", "cpu",
+             "--out", str(probe)]
+        )
+        == 0
+    )  # fmt: skip
+    labels = tmp_path / "annotations" / "team_crop_labels.json"
+    argv = [
+        "players", "sample-crops", "--probe", str(probe / "player_probe.json"),
+        "--input", str(project["video"]), "--labels", str(labels), "--count", "8",
+    ]  # fmt: skip
+    assert main(argv) == 0
+
+    saved = json.loads(labels.read_text())
+    assert saved["sampling"]["per_set"] == {"whole_video_1fps": 4, "shot_windows": 4}
+    assert {c["detector_class"] for c in saved["crops"]} <= {
+        "player", "player-in-possession", "referee"
+    }  # fmt: skip
+    for crop in saved["crops"]:
+        assert crop["label"] is None and crop["draft_label"] is None
+        with Image.open(labels.parent / crop["image"]) as image:
+            _, y1, _, y2 = crop["box_xyxy"]
+            assert image.height >= y2 - y1
+    assert main(argv) == 2  # never overwrites

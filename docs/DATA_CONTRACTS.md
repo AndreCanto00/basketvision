@@ -626,6 +626,43 @@ new directory. Label-free: no field is precision, recall or reading accuracy.
 - `frame_records[]`: `decode_index`, `source_time_sec`, `sets`,
   `shot_event_id`, `latency_ms`, `detections[]`.
 
+## `team_crop_labels.json` — schema version 1.0
+
+Created by `basketvision players sample-crops` (TASK 025) from a
+`player_probe.json`, with the crop images in the directory named after the
+file (`data/annotations/team_crop_labels/`, gitignored); edited in
+`apps/team_crops_app.py`. Implemented by `basketvision.annotation.teams`.
+
+- `source_video`; `sampling`: probe path and SHA-256, method, classes
+  (`player*`, `referee`), `min_confidence` (0.3), crops per probe set (half
+  from the 1 fps sample, half from the shot windows, evenly spaced in time),
+  crop margin.
+- `crops[]`: `crop_id` (`crop_NNNN`), `image` (relative path), `decode_index`,
+  `source_time_sec`, `sample_set`, `box_xyxy` (source px), `detector_class`,
+  `detection_confidence`; `draft_label` + `draft_annotator` (both or
+  neither; Claude's visual draft, D035); `label`, `annotator`, `reviewed`
+  (the human label; set only together, when reviewed). The draft is never
+  overwritten by a review.
+- Labels: a roster `team_id`, `referee`, `other` (bench, staff, public, not a
+  person) or `not_evaluable` (blurred, occluded, two teams in one box). The
+  label describes the main person of the box. Roster team IDs must not clash
+  with these names; `check_against_roster` lists unknown labels.
+- `review`: `reviewer`, `completed`, `notes`; `completed` requires every crop
+  reviewed. The file is ground truth only when complete.
+
+## `shooter_drafts.json` — schema version 1.0
+
+Claude's draft of the shooter per annotated shot (TASK 025, D035), at
+`data/annotations/shooter_drafts.json` (gitignored). Read-only input of the
+annotation app, which shows it next to each shot and pre-fills the shooter
+fields; only values the user saves with "Tiratore revisionato" reach
+`ground_truth.json` 1.1.
+
+- `source_video`, `annotator`, `method`;
+- `drafts[]`: `event_id`, `team_id` (roster) or `null`, `jersey_number` or
+  `null` (not legible), `evidence_times_sec[]` (frames looked at), `notes`
+  (what was seen).
+
 ## Draft contracts of the teams/players extension (not implemented)
 
 Recorded in TASK 023 as the agreed shape; each is implemented, with its
@@ -641,12 +678,6 @@ refined there with a recorded decision.
   per track the estimated `team_id` with a heuristic `team_score` and the
   method (TASK 027), and `number_reads[]` (`decode_index`, `text`,
   `score`, `reader`) (TASK 028). Unknown values stay `null`.
-- **Crop labels for team evaluation** (TASK 025), e.g.
-  `data/annotations/team_crop_labels.json` (gitignored): `source_video`,
-  roster SHA-256, sampling description, `crops[]` with `crop_id`,
-  `decode_index`, `source_time_sec`, `box`, `label` (a roster `team_id` |
-  `referee` | `other` | `not_evaluable`), `annotator`, plus a completion
-  review like the ground truth.
 - **Shooter corrections in `reviewed_events.json`** (TASK 030): a correction
   may carry `shooter_team_id` and `shooter_jersey_number` (roster-checked,
   `null` = not observable), still bound to `events.json` by SHA-256; the

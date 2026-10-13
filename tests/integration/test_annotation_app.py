@@ -171,6 +171,10 @@ def test_annotation_app_loads_ground_truth_editor_for_extracted_segment(
         "BASKETVISION_GROUND_TRUTH_PATH",
         str(ground_truth_path),
     )
+    monkeypatch.setenv("BASKETVISION_ROSTER_PATH", str(tmp_path / "roster.json"))
+    monkeypatch.setenv(
+        "BASKETVISION_SHOOTER_DRAFTS_PATH", str(tmp_path / "shooter_drafts.json")
+    )
 
     app_path = Path(__file__).parents[2] / "apps" / "annotation_app.py"
     app = AppTest.from_file(str(app_path), default_timeout=30).run()
@@ -206,7 +210,7 @@ def test_annotation_app_loads_ground_truth_editor_for_extracted_segment(
         }
     ]
 
-    app.checkbox[1].check()
+    app.checkbox[2].check()  # [1] is "Tiratore revisionato"
     app.button[6].click()
     app.run()
 
@@ -272,3 +276,90 @@ def test_annotation_app_edits_the_roster(tmp_path: Path, monkeypatch) -> None:
     app.run()
     assert any("line 1" in item.value for item in app.error)
     assert roster_path.read_text(encoding="utf-8") == before
+
+
+def test_annotation_app_saves_reviewed_shooter_from_draft(
+    tmp_path: Path, monkeypatch
+) -> None:
+    report = tmp_path / "video_report.json"
+    _write_report(report, duration_sec=175.0)
+    source = {"id": "test-source", "path": str(tmp_path / "video.mp4"),
+              "duration_sec": 175.0}  # fmt: skip
+    segment = {"id": "segment_01", "start_sec": 4.0, "end_sec": 64.0,
+               "difficulty": "easy", "notes": ""}  # fmt: skip
+    annotations = tmp_path / "annotations"
+    annotations.mkdir()
+    (annotations / "segments.json").write_text(
+        json.dumps({"schema_version": "1.1", "selection_mode": "short_video_pilot",
+                    "source_video": source, "segments": [segment]})
+    )  # fmt: skip
+    extracted = tmp_path / "extracted"
+    extracted.mkdir()
+    (extracted / "segment_01.mp4").write_bytes(b"test-placeholder")
+    (extracted / "segments_manifest.json").write_text(
+        json.dumps({"source_video": {"id": "test-source"},
+                    "segments": [{"id": "segment_01", "source_start_sec": 4.0,
+                                  "source_end_sec": 64.0,
+                                  "output": {"path": "segment_01.mp4"}}]})
+    )  # fmt: skip
+    ground_truth = annotations / "ground_truth.json"
+    ground_truth.write_text(
+        json.dumps({
+            "schema_version": "1.0", "selection_mode": "short_video_pilot",
+            "source_video": source, "segments": [segment],
+            "annotations": [{
+                "event_id": "event_0001", "segment_id": "segment_01",
+                "label": "made", "shot_release_sec": 9.0, "rim_crossing_sec": 10.0,
+                "anchor_sec": 10.0, "annotator": "user", "notes": "",
+                "reviewed": True, "observability": "evaluable"}],
+            "segment_reviews": [],
+        })
+    )  # fmt: skip
+    (annotations / "roster.json").write_text(
+        json.dumps({"source_video": source, "teams": [
+            {"team_id": "team_a", "name": "Squadra A", "jersey_colors": "bianca"},
+            {"team_id": "team_b", "name": "Squadra B", "jersey_colors": "blu"}]})
+    )  # fmt: skip
+    (annotations / "shooter_drafts.json").write_text(
+        json.dumps({"source_video": source, "annotator": "claude", "method": "visual",
+                    "drafts": [{"event_id": "event_0001", "team_id": "team_b",
+                                "jersey_number": "4", "evidence_times_sec": [9.5],
+                                "notes": "Blu #4"}]})
+    )  # fmt: skip
+    for name, value in {
+        "VIDEO_REPORT": report, "FRAMES_DIR": tmp_path / "frames",
+        "SEGMENTS_PATH": annotations / "segments.json",
+        "EXTRACTED_SEGMENTS_DIR": extracted, "GROUND_TRUTH_PATH": ground_truth,
+        "ROSTER_PATH": annotations / "roster.json",
+        "SHOOTER_DRAFTS_PATH": annotations / "shooter_drafts.json",
+    }.items():  # fmt: skip
+        monkeypatch.setenv(f"BASKETVISION_{name}", str(value))
+
+    app_path = Path(__file__).parents[2] / "apps" / "annotation_app.py"
+    app = AppTest.from_file(str(app_path), default_timeout=30).run()
+    app.selectbox(key="gt_selected_event").select("event_0001")
+    app.run()
+    assert any("Bozza di Claude" in item.value for item in app.info)
+    shooter_team = next(s for s in app.selectbox if s.label == "Squadra del tiratore")
+    assert shooter_team.value == "team_b"
+
+    def save() -> None:
+        next(b for b in app.button if b.label == "Salva annotazione").click()
+        app.run()
+
+    # Without the review tick the draft is not saved and the file stays 1.0.
+    save()
+    saved = json.loads(ground_truth.read_text())
+    assert saved["schema_version"] == "1.0" and "shooter_team_id" not in str(saved)
+
+    next(c for c in app.checkbox if c.label.startswith("Tiratore revisionato")).check()
+    save()
+    saved = json.loads(ground_truth.read_text())
+    assert saved["schema_version"] == "1.1"
+    (annotation,) = saved["annotations"]
+    assert annotation["shooter_reviewed"] is True
+    assert (annotation["shooter_team_id"], annotation["shooter_jersey_number"]) == (
+        "team_b",
+        "4",
+    )
+    assert (annotation["anchor_sec"], annotation["shot_release_sec"]) == (10.0, 9.0)

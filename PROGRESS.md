@@ -30,21 +30,21 @@ Normative source: `BasketVision_AI_MVP_Spec.md` version 1.0 (2026-10-12).
 
 | 022 — Packaging and handoff | Completed; approved | 2026-10-13 | 248 tests pass; `basketvision run` + Roboflow `models fetch`; clean-checkout run reproduces TASK 021 exactly (9/9 events, made 4/0/0) in 42.5 min; README, CLAUDE.md, extension plan |
 | 023 — Contracts, roster and schema 1.1 | Completed; approved (with its three assumptions) | 2026-10-13 | 284 tests pass; `roster.json` 1.0 + editor in the annotation app; ground truth 1.1 and `events.json` 1.1 (shooter); all real 1.0 files reload byte-identical; scope extension D033 |
-| 024 — Player and jersey-number probe | Completed (label-free); awaiting the GATE decision | 2026-10-13 | 295 tests pass; 1,467 frames, 56 ms/frame; 11 `player*` boxes per frame (p50); number boxes 14–119 px high, p50 30 px, 76–77% ≥ 24 px, 93–98% inside a player box; numbers ≥ ~25 px legible by eye; two clearly distinct jerseys |
+| 024 — Player and jersey-number probe | Completed (label-free); approved; GATE: team + number (D035) | 2026-10-13 | 295 tests pass; 1,467 frames, 56 ms/frame; 11 `player*` boxes per frame (p50); number boxes 14–119 px high, p50 30 px, 76–77% ≥ 24 px, 93–98% inside a player box; numbers ≥ ~25 px legible by eye; two clearly distinct jerseys |
+| 025 — Ground truth for teams and shooters | Tools and Claude drafts ready; waiting for the user's review | 2026-10-13 | 307 tests pass; roster Squadra A/B; 300 crops drafted (A 106, B 89, referee 43, other 27, not evaluable 35); 9 shooter drafts (A 4, B 5; number legible 7/9) |
 
 ## Current checkpoint
 
-MVP complete through TASK 022. Teams/players extension
-(`docs/SPEC_EXTENSION_TEAMS_PLAYERS.md`): TASK 023 approved; TASK 024 done
-(`docs/TASKS/024-player-number-probe.md`), waiting for the user's GATE
-decision: team only, or team + jersey number. Then TASK 025 (ground truth for
-teams and shooters).
+Teams/players extension: TASK 024 approved, scope team + number (D035).
+TASK 025 (`docs/TASKS/025-team-shooter-ground-truth.md`): roster, crops and
+Claude's drafts are ready; the user reviews the 9 shooters in
+`apps/annotation_app.py` and the 300 crops in `apps/team_crops_app.py`, then
+marks both reviews complete. Next: TASK 026 (player tracking).
 
 ## Future tasks
 
 | Task | Title | Gate |
 |---|---|---|
-| 025 | Ground truth for teams and shooters | STOP |
 | 026 | Player tracking | STOP |
 | 027 | Team classification (colour vs SigLIP + UMAP + K-means) | GATE |
 | 028 | Jersey-number recognition, zero-shot (if approved at 024) | GATE |

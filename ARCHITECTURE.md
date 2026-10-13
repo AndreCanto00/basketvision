@@ -303,3 +303,9 @@ detector, one for the crops, contact sheets, report), behind
 `basketvision players probe`. The detector is the cached v13 built with a
 per-run class override (D034); nothing in the ball pipeline changes.
 
+TASK 025 adds `annotation/teams.py` (crop labels and shooter drafts:
+contracts, storage, roster checks), `players/crops.py` (crop sampling from a
+probe, `players sample-crops`), `apps/team_crops_app.py` and the shooter
+fields of the annotation app. Drafts and human labels are separate fields
+or files, so a draft never becomes ground truth without a review (D035).
+

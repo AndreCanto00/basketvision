@@ -43,11 +43,12 @@ checkpoint" says where work stands), and the record of the last task in
 
 ```bash
 uv sync --locked
-uv run pytest -q                      # 295 tests, ~30 s
+uv run pytest -q                      # 307 tests, ~30 s
 uv run ruff check src tests apps && uv run ruff format --check src tests
 uv run basketvision run --out artifacts/runs/<name>   # whole pipeline, resumable
 uv run streamlit run apps/annotation_app.py           # segments, ground truth, roster
 uv run streamlit run apps/hoop_roi_app.py             # rim keyframes
+uv run streamlit run apps/team_crops_app.py           # team labels of player crops
 BASKETVISION_EVENTS_PATH=<events.json> uv run streamlit run apps/review_app.py
 ```
 
@@ -59,6 +60,11 @@ BASKETVISION_EVENTS_PATH=<events.json> uv run streamlit run apps/review_app.py
 - `data/annotations/hoop_rois.json` — 40 rim keyframes (user-approved).
 - `data/annotations/ground_truth.json` — 9 shots (4 made, 5 missed), whole seconds,
   review complete. Backups in `data/annotations/backup_20261013_before_whole_video/`.
+- `data/annotations/roster.json` — Squadra A (`team_a`, white/red) and Squadra B
+  (`team_b`, dark blue/yellow), no players (the user has no roster, D035).
+- `data/annotations/team_crop_labels.json` + `team_crop_labels/` — 300 crops with
+  Claude's draft labels; `shooter_drafts.json` — Claude's shooter drafts. Drafts
+  are not ground truth until the user reviews them in the apps.
 - `models/cache/` — `rfdetr_medium_coco` and `basketball_rfdetr_v13` (default),
   verified by SHA-256; refetch with `basketvision models fetch <key> --accept-license`.
 - Reference results: `artifacts/runs/task_021_*` and `artifacts/exports/task_021_*`.

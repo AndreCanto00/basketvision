@@ -666,3 +666,29 @@
 - **Consequences:** No new model, library or download. Results are
   label-free counts, sizes and contact sheets for the user's gate decision.
 
+## D035 — TASK 024 gate: team + jersey number; Claude drafts, the user reviews
+
+- **Status:** Accepted by the user on 2026-10-13 ("Approvo TASK 024, scelgo
+  (b)"; then "Bozza mia + tua revisione")
+- **Context:** TASK 024 found two clearly distinct jerseys and number boxes
+  mostly 21–51 px high, legible by eye from ≈ 25 px. TASK 025 asks for the
+  shooter's team and number on the 9 shots and ≈ 300 labelled player crops.
+  The user asked why the annotation has to be theirs.
+- **Decision:**
+  1. Scope: team (core output) + jersey number (best effort, `null` unless
+     confirmed). TASK 028 stays in the plan.
+  2. Ground truth stays a human assertion (D010), independent of the methods
+     it will measure. Claude prepares **drafts** by looking at the frames
+     (not with the colour/embedding methods of TASK 027): shooter team/number
+     per shot and a label per crop. Drafts live in separate fields/files
+     marked with their author; a value becomes ground truth only when the
+     user saves it in the app and marks the review complete.
+  3. The user has no roster: at the user's instruction ("La squadra possiamo
+     fare squadra A e squadra B a tua scelta") Claude wrote it with
+     `team_a` "Squadra A" (white jersey, red numbers) and `team_b` "Squadra
+     B" (dark blue jersey, yellow numbers), no players or names. Player names
+     stay `null`; numbers come only from the video.
+- **Consequences:** Faster annotation, at the risk of anchoring the reviewer
+  on the draft; the files record which values were drafted and who reviewed
+  them, so this stays auditable.
+

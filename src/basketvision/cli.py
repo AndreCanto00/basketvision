@@ -190,6 +190,21 @@ def _players_probe_command(args: argparse.Namespace) -> int:
     return 0
 
 
+def _players_sample_crops_command(args: argparse.Namespace) -> int:
+    from basketvision.players.crops import write_team_crops
+
+    print(
+        write_team_crops(
+            args.probe,
+            args.input,
+            args.labels,
+            count=args.count,
+            min_confidence=args.min_confidence,
+        )
+    )
+    return 0
+
+
 def _ball_track_command(args: argparse.Namespace) -> int:
     from basketvision.tracking.ball_track_run import run_ball_track
 
@@ -585,6 +600,28 @@ def _add_players_commands(commands: argparse._SubParsersAction) -> None:
         "--out", type=Path, required=True, help="new output directory"
     )
     probe_parser.set_defaults(handler=_players_probe_command)
+    crops_parser = players_commands.add_parser(
+        "sample-crops",
+        help="sample player crops from a probe for team labelling (TASK 025)",
+    )
+    crops_parser.add_argument(
+        "--probe", type=Path, required=True, help="player_probe.json (TASK 024)"
+    )
+    crops_parser.add_argument(
+        "--input",
+        type=Path,
+        default=Path("data/raw/game.mp4"),
+        help="source video (default: data/raw/game.mp4)",
+    )
+    crops_parser.add_argument(
+        "--labels",
+        type=Path,
+        default=Path("data/annotations/team_crop_labels.json"),
+        help="new labels file; crops go to a directory named after it",
+    )
+    crops_parser.add_argument("--count", type=int, default=300)
+    crops_parser.add_argument("--min-confidence", type=float, default=0.3)
+    crops_parser.set_defaults(handler=_players_sample_crops_command)
 
 
 def _add_ball_commands(commands: argparse._SubParsersAction) -> None:
