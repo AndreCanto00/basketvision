@@ -1,0 +1,24 @@
+# TASK 011 hoop propagation between the manual keyframes of hoop_rois.json.
+# Every value is recorded in hoop_track.json. Distances are source pixels of the
+# 2204x1484 recording; scores are normalized cross-correlation in [-1, 1].
+schema_version: "1.0"
+
+# Game picture inside the screen recording (same as configs/benchmark.yaml).
+content_roi: {x1: 115, y1: 109, x2: 2089, y2: 1220}
+
+downscale: 2              # match on a half-resolution grayscale picture
+context_margin_px: 48     # template = keyframe box + this margin (backboard, net)
+search_radius_px: 160     # around the constant-velocity prediction
+max_step_px: 160          # larger frame-to-frame jumps are rejected
+
+min_score: 0.6            # running template; below → unknown (low_score)
+min_anchor_score: 0.5     # keyframe template at the same spot; below → drift
+template_update_min_score: 0.9
+template_update_rate: 0.1 # running template blend after a confident match
+
+max_failed_frames: 5      # consecutive failures before the pass is lost
+reacquire: true           # when lost, search the whole picture
+reacquire_min_score: 0.85 # keyframe template score needed to resume
+
+conflict_px: 24           # forward/backward boxes further apart → conflict
+overlay_video_width_px: 1280

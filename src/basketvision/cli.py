@@ -117,25 +117,46 @@ def _hoop_render_command(args: argparse.Namespace) -> int:
     return 0
 
 
+def _hoop_track_command(args: argparse.Namespace) -> int:
+    from basketvision.tracking.hoop_track_run import run_hoop_track
+
+    print(
+        run_hoop_track(
+            args.rois,
+            args.segments,
+            args.segment,
+            args.out,
+            config_path=args.config,
+            write_video=not args.no_video,
+            progress=lambda message: print(message, file=sys.stderr),
+        )
+    )
+    return 0
+
+
+def _add_hoop_input_arguments(parser: argparse.ArgumentParser) -> None:
+    parser.add_argument(
+        "--rois",
+        type=Path,
+        default=Path("data/annotations/hoop_rois.json"),
+        help="hoop ROI manifest (default: data/annotations/hoop_rois.json)",
+    )
+    parser.add_argument(
+        "--segments",
+        type=Path,
+        default=Path("data/annotations/segments.json"),
+        help="segment selection (default: data/annotations/segments.json)",
+    )
+    parser.add_argument("--segment", required=True, help="segment ID")
+
+
 def _add_hoop_commands(commands: argparse._SubParsersAction) -> None:
     hoop_parser = commands.add_parser("hoop", help="manual hoop ROI operations")
     hoop_commands = hoop_parser.add_subparsers(dest="hoop_command", required=True)
     render_parser = hoop_commands.add_parser(
         "render", help="overlay video of hoop ROIs over one segment"
     )
-    render_parser.add_argument(
-        "--rois",
-        type=Path,
-        default=Path("data/annotations/hoop_rois.json"),
-        help="hoop ROI manifest (default: data/annotations/hoop_rois.json)",
-    )
-    render_parser.add_argument(
-        "--segments",
-        type=Path,
-        default=Path("data/annotations/segments.json"),
-        help="segment selection (default: data/annotations/segments.json)",
-    )
-    render_parser.add_argument("--segment", required=True, help="segment ID")
+    _add_hoop_input_arguments(render_parser)
     render_parser.add_argument(
         "--out", type=Path, required=True, help="new MP4 output path"
     )
@@ -143,6 +164,23 @@ def _add_hoop_commands(commands: argparse._SubParsersAction) -> None:
         "--width", type=int, default=1280, help="output width in pixels"
     )
     render_parser.set_defaults(handler=_hoop_render_command)
+    track_parser = hoop_commands.add_parser(
+        "track", help="propagate hoop keyframes over one segment (TASK 011)"
+    )
+    _add_hoop_input_arguments(track_parser)
+    track_parser.add_argument(
+        "--config",
+        type=Path,
+        default=Path("configs/hoop_tracking.yaml"),
+        help="tracking configuration (default: configs/hoop_tracking.yaml)",
+    )
+    track_parser.add_argument(
+        "--out", type=Path, required=True, help="new output directory"
+    )
+    track_parser.add_argument(
+        "--no-video", action="store_true", help="skip the overlay video"
+    )
+    track_parser.set_defaults(handler=_hoop_track_command)
 
 
 def _parse_roi(value: str):

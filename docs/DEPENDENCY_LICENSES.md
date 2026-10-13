@@ -1,7 +1,7 @@
 # Dependency and tool licenses
 
 Recorded from installed package metadata and local executable output on
-2026-10-12. This document covers dependencies introduced through TASK 008. Model weight
+2026-10-12. This document covers dependencies introduced through TASK 011. Model weight
 licenses are recorded separately in `docs/MODEL_LICENSES.md`.
 
 | Component | Version | Role | Declared license | Commercial-use note |
@@ -11,6 +11,7 @@ licenses are recorded separately in `docs/MODEL_LICENSES.md`.
 | Streamlit | 1.65.0 | Local segment-selection UI | Apache-2.0 | Permissive; retain license/notice requirements when redistributing |
 | PyYAML | 6.0.3 | Runtime configuration loading (TASK 008) | MIT | Permissive |
 | certifi | 2026.7.22 | CA bundle for verified HTTPS weight downloads | MPL-2.0 | File-level copyleft only if the bundle itself is modified |
+| opencv-python-headless | 4.14.0.94 | Hoop template matching, grayscale/resize (TASK 011) | Apache-2.0 (OpenCV); MIT (packaging) | OpenCV is permissive. The wheel also bundles FFmpeg and codec libraries, including GPL x264/x265; BasketVision does not use OpenCV video I/O, but redistributing the wheel requires honouring `LICENSE-3RD-PARTY.txt` |
 | rfdetr | 1.11.2 | RF-DETR detector runtime (TASK 008) | Apache-2.0 | Permissive; XL/2XL weights (PML-1.0) are not used |
 | PyTorch | 2.14.1 | rfdetr dependency; MPS/CPU inference | Apache-2.0 AND BSD-2/3-Clause AND MIT AND BSL-1.0 (declared) | Permissive set |
 | torchvision | 0.29.1 | rfdetr dependency | BSD | Permissive |
@@ -32,3 +33,6 @@ huggingface-hub) are recorded in `uv.lock`; the ones checked declare
 Apache-2.0, MIT, or MPL-2.0.
 Selenium was used transiently for the TASK 004 screenshot and was not added to
 `pyproject.toml` or `uv.lock`.
+OpenCV's bundled third-party notices are in
+`.venv/lib/python3.11/site-packages/opencv_python_headless-4.14.0.94.dist-info/LICENSE-3RD-PARTY.txt`
+(recorded 2026-10-13; bundled `.dylibs` include libx264 and libx265).

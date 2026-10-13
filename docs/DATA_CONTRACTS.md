@@ -298,3 +298,36 @@ Implemented by TASK 010 (`apps/hoop_roi_app.py`), stored at
   - `annotator`, `notes`.
 - Entries never overlap. Any time not covered by an entry means the hoop
   position is **unknown**.
+
+## `hoop_track.json` — schema version 1.0
+
+Written by TASK 011 (`basketvision hoop track`) into a new output directory
+under `artifacts/runs/` (gitignored), together with `report.md`,
+`timeline.png` and, unless `--no-video`, `hoop_track.mp4`.
+
+- `config_path`, `config`: the full `configs/hoop_tracking.yaml` used.
+- `inputs`: `source_video`, `hoop_rois_path`, `hoop_rois_sha256`.
+- `segment`: `{id, start_sec, end_sec}`.
+- `frames[]`, one per native decoded frame of the segment, in time order:
+  - `decode_index`, `source_time_sec` (PTS timeline);
+  - `status`: `annotated` (the keyframe frame; the human box) | `propagated`
+    | `not_visible` (inside a manual not-visible interval) | `unknown`;
+  - `side`, `box` (`{x1, y1, x2, y2}` source pixels, x2/y2 exclusive) only for
+    `annotated` / `propagated`; `null` otherwise — an unknown frame never has
+    a box;
+  - `score` (running template NCC) and `anchor_score` (keyframe template NCC
+    at the same spot), `anchor_id` (keyframe entry the box comes from, or the
+    not-visible entry), `reacquired`;
+  - `reason` for `unknown`: `no_anchor`, `low_score`, `drift`,
+    `implausible_jump`, `out_of_view`, `lost`, `conflict`;
+  - `manual_entry_id`, `offset_from_manual_px`: the TASK 010 interval covering
+    this time and the centre distance between the tracked box and its constant
+    box.
+- `summary`: frames/seconds per status (seconds are sums of frame durations),
+  manual coverage for comparison, newly boxed seconds, manual-visible seconds
+  that became unknown, unknown seconds by reason, reacquisitions, score and
+  offset quantiles, `unknown_spans[]`.
+- `leave_one_out`: each keyframe hidden in turn, its frame re-propagated from
+  the neighbours; centre error (px) and IoU against the keyframe box. The
+  keyframes are human-accepted, not independent ground truth.
+

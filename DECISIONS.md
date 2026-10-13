@@ -291,3 +291,36 @@
 - **Consequences:** No new dependency; annotations stay out of Git; boxes are
   constant inside an interval until TASK 011 propagation. A visual check video
   (`hoop render`) is the acceptance evidence.
+
+## D017 — Hoop propagation by keyframe-anchored NCC template matching (OpenCV)
+
+- **Status:** Accepted through TASK 011 authorization
+- **Date:** 2026-10-13
+- **Context:** The TASK 010 boxes are constant inside each interval and absent
+  during camera pans (8.41 s of 60 s unknown on `segment_01`). The spec asks to
+  propagate between keyframes and to return `unknown`, never a presumed box,
+  when reliability is lost. The user had no preference between OpenCV and NumPy.
+- **Decision:** Anchor on every visible keyframe and follow it forwards and
+  backwards with normalized cross-correlation (`cv2.matchTemplate`,
+  `TM_CCOEFF_NORMED`) on a half-resolution grayscale picture, in a window
+  around a constant-velocity prediction. A frame gets a box only if the
+  slowly updated running template scores ≥ `min_score`, the original keyframe
+  template still scores ≥ `min_anchor_score` at that spot (drift guard) and the
+  step is plausible; otherwise it is `unknown` with a reason. Passes stop at
+  the next keyframe and at manual `not_visible` intervals; disagreeing
+  forward/backward boxes give `conflict`. After `max_failed_frames` failures a
+  pass is lost and may be reacquired by a whole-picture search above
+  `reacquire_min_score`. Box size stays the keyframe size. Thresholds live in
+  `configs/hoop_tracking.yaml`. Output is a per-frame `hoop_track.json` under
+  `artifacts/runs/` (not written back into the human annotations).
+- **Alternatives:** optical flow (sparse features are scarce on the plain wall
+  around the rim and are pulled by players), generic trackers (CSRT/KCF need
+  opencv-contrib and give no interpretable score), pure NumPy FFT NCC (works,
+  as in the TASK 010 draft, but slower).
+- **Consequences:** New runtime dependency `opencv-python-headless` (Apache-2.0
+  code; the wheel bundles FFmpeg with GPL x264/x265 — only matters for
+  redistribution, see `docs/DEPENDENCY_LICENSES.md`). Zoom changes appear as
+  `unknown`, not as resized boxes. Reacquisition searches the whole picture and
+  could in principle latch onto the other, similar-looking hoop; the side is
+  inherited from the anchor, and the overlay video is the review evidence.
+

@@ -63,6 +63,12 @@ Streamlit `apps/hoop_roi_app.py`
 
 console script `basketvision`
         -> `hoop render` -> PTS-mapped segment frames -> ROI overlay MP4
+        -> `hoop track` (`configs/hoop_tracking.yaml`)
+        -> segment frames -> grayscale content picture (half resolution)
+        -> NCC passes from every keyframe (forward/backward, drift guard,
+           reacquisition) -> per-frame annotated/propagated/not_visible/unknown
+        -> leave-one-out keyframe check
+        -> `hoop_track.json`, report, timeline PNG, overlay MP4
 ```
 
 The package uses a `src/` layout so imports in tests resolve from the installed
@@ -79,13 +85,14 @@ resolution, the environment, and the lockfile. Unit tests live separately under
 - `docs/TASKS/` contains records for tasks that have actually been executed.
 - `data/raw/` holds user-provided media and `artifacts/runs/` holds generated
   reports; both remain gitignored, as does `models/cache/` (verified weights).
-- `configs/` holds versioned configuration (`models.yaml`).
+- `configs/` holds versioned configuration (`models.yaml`, `benchmark.yaml`,
+  `hoop_tracking.yaml`).
 - Shared helpers live in `basketvision.utils`; every expected failure derives
   from `basketvision.errors.BasketVisionError`.
 
 ## Deferred architecture
 
-Ball benchmarking, hoop ROI, tracking, event fusion, evaluation, and export are
+Ball tracking, event fusion, evaluation, and export are
 defined by the normative specification but are not implemented. Those components require their
 respective approved tasks.
 
@@ -164,3 +171,11 @@ atomic storage), `annotation/hoop_render.py`, and `video/overlay.py` (shared
 debug-MP4 writer). Hoop ROIs are human annotations on the source timeline;
 time without an interval is unknown so later stages can never treat a missing
 hoop as a located one (D016).
+
+TASK 011 adds the `tracking` package: `tracking/hoop_propagation.py` (pure
+propagation over in-memory working images, testable on synthetic frames) and
+`tracking/hoop_track_run.py` (decode, summary, leave-one-out, outputs). The
+tracker never edits `hoop_rois.json`; its per-frame output is a derived
+artifact, and an unreliable frame is `unknown` with a reason (D017). The whole
+segment's working images are held in memory (~0.55 MB per frame at
+half resolution, ≈1 GB for 60 s at 33 fps).

@@ -10,13 +10,14 @@ requirements and task boundaries live in
 Tasks 001–006 are complete and approved; TASK 007 was closed by the user's
 choice of the official RF-DETR Medium detector, TASK 008 (model registry,
 adapter, and verified weight cache) is approved, and TASK 009 (label-free ball
-benchmark) is approved, and TASK 010 (per-scene hoop ROI) is implemented and
-waiting for the user's ROI annotation. The
+benchmark) is approved, TASK 010 (per-scene hoop ROI) is approved, and
+TASK 011 (hoop propagation) is implemented and awaiting review. The
 repository provides metadata inspection, PTS-aware JPEG sampling, contact
 sheets, validated atomic segment storage, precise or stream-copy segment
 extraction, source-time event annotation, and offline RF-DETR detection of
-`sports ball` and `person` on sampled frames. It does not yet track the ball,
-locate the hoop, detect events, or generate highlights.
+`sports ball` and `person` on sampled frames, manual per-scene hoop ROIs and
+their frame-by-frame propagation. It does not yet track the ball, detect
+events, or generate highlights.
 
 ## Requirements
 
@@ -69,6 +70,8 @@ uv run basketvision models benchmark --out artifacts/benchmarks/task_009/
 uv run streamlit run apps/hoop_roi_app.py
 uv run basketvision hoop render --segment segment_01 \
   --out artifacts/runs/hoop_check/segment_01.mp4
+uv run basketvision hoop track --segment segment_01 \
+  --out artifacts/runs/hoop_track/segment_01/
 ```
 
 The inspect command validates the local MP4, calculates its SHA-256, and writes
@@ -90,7 +93,10 @@ corresponding approved tasks. `models benchmark` (config
 without ball labels and writes a report, overlay MP4s, and crop sheets.
 `apps/hoop_roi_app.py` records the hoop rectangle per scene (or "not visible")
 with explicit validity intervals in `data/annotations/hoop_rois.json`;
-`hoop render` draws them over a segment for visual review.
+`hoop render` draws them over a segment for visual review. `hoop track`
+(config `configs/hoop_tracking.yaml`) propagates the keyframes to every native
+frame by template matching and writes `hoop_track.json`, a report, a timeline
+PNG and an overlay MP4; unreliable frames stay `unknown` with a reason.
 
 The Streamlit app reads the existing metadata/contact sheet, keeps video loading
 opt-in, and atomically writes `data/annotations/segments.json`. Standard mode
@@ -142,3 +148,5 @@ import/export.
   009 label-free ball benchmark, results and recommendation.
 - [`docs/TASKS/010-hoop-roi.md`](docs/TASKS/010-hoop-roi.md): TASK 010 hoop
   ROI annotation tool and check video.
+- [`docs/TASKS/011-hoop-propagation.md`](docs/TASKS/011-hoop-propagation.md):
+  TASK 011 hoop propagation, drift checks and results.
