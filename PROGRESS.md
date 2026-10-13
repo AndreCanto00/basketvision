@@ -28,11 +28,11 @@ Normative source: `BasketVision_AI_MVP_Spec.md` version 1.0 (2026-10-12).
 | 020B — Whole-video preparation | Completed; hoop draft approved, 9 shots annotated by the user | 2026-10-13 | segment widened to 0–175 s; 20 draft hoop keyframes; hoop located 142.3 of 175 s, leave-one-out median 2.5 px |
 | 021 — Whole-video run | Completed; approved | 2026-10-13 | 243 tests pass; basketball v13: made TP 4 / FP 0 / FN 0, 5/5 missed shots found (3 missed, 2 uncertain); COCO: made 3/4 (event_0008 uncertain); highlights 28.0 s |
 
-| 022 — Packaging and handoff | Completed; waiting for user approval | 2026-10-13 | 248 tests pass; `basketvision run` + Roboflow `models fetch`; clean-checkout run reproduces TASK 021 exactly (9/9 events, made 4/0/0) in 42.5 min; README, CLAUDE.md, extension plan |
+| 022 — Packaging and handoff | Completed; approved | 2026-10-13 | 248 tests pass; `basketvision run` + Roboflow `models fetch`; clean-checkout run reproduces TASK 021 exactly (9/9 events, made 4/0/0) in 42.5 min; README, CLAUDE.md, extension plan |
 ## Current checkpoint
 
-MVP complete through TASK 022 (`docs/TASKS/022-packaging-handoff.md`), waiting
-for the user's approval. Next phase: teams and players,
+MVP complete through TASK 022 (`docs/TASKS/022-packaging-handoff.md`),
+approved by the user on 2026-10-13. Next phase: teams and players,
 `docs/SPEC_EXTENSION_TEAMS_PLAYERS.md`, starting with TASK 023 (contracts,
 roster, schema 1.1) in a new session; see `CLAUDE.md`.
 
