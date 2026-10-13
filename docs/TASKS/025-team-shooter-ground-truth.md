@@ -1,5 +1,7 @@
 # Task 025 — Ground truth for teams and shooters
 
+**Status:** completed by the user's review on 2026-10-13; awaiting approval.
+
 ## Authorization
 
 On 2026-10-13 the user approved TASK 024, chose team + number at its gate
@@ -59,6 +61,24 @@ uv run streamlit run apps/annotation_app.py   # 9 shots: check team/number, tick
 uv run streamlit run apps/team_crops_app.py   # 10 pages of crops, then close the review
 ```
 
+## User review (the ground truth)
+
+- **Shooters** (`ground_truth.json`, now schema 1.1, complete): all 9
+  reviewed. 7 equal to the draft. The user added the two numbers the draft
+  left `null`: event_0002 → B #34, event_0009 → B #21. In the frames Claude
+  examined these shooters face the camera, so the number is not legible at
+  the release; it comes from the user's knowledge of the video. Final: A 4
+  shots (#0 ×2, #2, #6), B 5 shots (#4 ×2, #22, #34, #21); every shooter
+  has a number.
+- **Crops** (`team_crop_labels.json`, complete, reviewer `user`): 300/300
+  reviewed. Final labels: `team_a` 105, `team_b` 89, `referee` 44,
+  `not_evaluable` 36, `other` 26. 8 of 300 differ from the draft, none
+  between the two teams: crop_0018 and crop_0101 not_evaluable → other;
+  crop_0125 and crop_0186 team_a → not_evaluable; crop_0138 and crop_0149
+  other → not_evaluable; crop_0197 other → referee; crop_0287
+  not_evaluable → team_a. The agreement (292/300) is between the draft and a
+  review that started from it: an anecdote, not an accuracy of the draft.
+
 ## Tests
 
 307 pass (295 before): `tests/unit/test_team_labels.py` (9),
@@ -68,11 +88,11 @@ in `test_player_probe.py` (1). Ruff clean.
 
 ## Limits
 
-- Until the user reviews, the drafts are not ground truth: TASK 025's DoD
-  (files complete, review marked by the user) is open.
 - The drafts may anchor the reviewer; they are kept apart so the review can
   be audited against them.
-- Two shots have no visible number; this is the expected `null`, not a gap.
+- Two shooters' numbers (event_0002 #34, event_0009 #21) are not legible
+  at the release; an automatic method can only get them by following the
+  player over time (TASK 026/028/029).
 - The annotation app warns about "vecchio campo 'anchor'" for every missed
   shot (pre-existing since TASK 006: it compares the anchor with the release
   when no rim crossing exists). Saving keeps the anchor unchanged; the

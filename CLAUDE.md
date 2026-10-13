@@ -62,9 +62,10 @@ BASKETVISION_EVENTS_PATH=<events.json> uv run streamlit run apps/review_app.py
   review complete. Backups in `data/annotations/backup_20261013_before_whole_video/`.
 - `data/annotations/roster.json` — Squadra A (`team_a`, white/red) and Squadra B
   (`team_b`, dark blue/yellow), no players (the user has no roster, D035).
-- `data/annotations/team_crop_labels.json` + `team_crop_labels/` — 300 crops with
-  Claude's draft labels; `shooter_drafts.json` — Claude's shooter drafts. Drafts
-  are not ground truth until the user reviews them in the apps.
+- `ground_truth.json` is schema 1.1: shooter team and number reviewed for all 9
+  shots. `team_crop_labels.json` + `team_crop_labels/` — 300 crops, reviewed and
+  complete. `shooter_drafts.json` — Claude's drafts (kept for audit, not ground
+  truth).
 - `models/cache/` — `rfdetr_medium_coco` and `basketball_rfdetr_v13` (default),
   verified by SHA-256; refetch with `basketvision models fetch <key> --accept-license`.
 - Reference results: `artifacts/runs/task_021_*` and `artifacts/exports/task_021_*`.
