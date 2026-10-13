@@ -37,7 +37,7 @@ Nine shots from one video are an anecdote, not an accuracy estimate — see
 git clone <repository> basketvision && cd basketvision
 uv sync --locked
 uv run basketvision --help
-uv run pytest -q          # 307 tests, about 30 s
+uv run pytest -q          # 315 tests, about 30 s
 ```
 
 ## Inputs that are not in Git
@@ -166,6 +166,7 @@ Example outputs (text only, no video) from the pilot run are in
 | `export debug-video --events …` | — | annotated video of every frame |
 | `players probe` | `player_probe.yaml` | label-free player / referee / jersey-number statistics and crop sheets (TASK 024) |
 | `players sample-crops --probe …` | — | player crops and an empty `team_crop_labels.json` (TASK 025) |
+| `players track --probe …` | `player_tracking.yaml` | player tracks in the shot windows (ByteTrack, camera-compensated) and overlay video (TASK 026) |
 
 Other commands: `video inspect | frames | extract`, `models list | fetch |
 predict | benchmark`, `hoop render`. Run any command with `--help`.
@@ -197,6 +198,7 @@ predict | benchmark`, `hoop render`. Run any command with `--help`.
 |---|---|---|
 | Project code | see repository | — |
 | RF-DETR code (`rfdetr` 1.11.2, `inference-models` 0.39.3) | Apache-2.0 | `docs/DEPENDENCY_LICENSES.md` |
+| `supervision` 0.30.9 (ByteTrack) | MIT | `<0.31`: ByteTrack is removed in 0.31 (D036) |
 | RF-DETR Medium COCO weights | Apache-2.0 | trained on COCO, whose images carry their own rights caveat |
 | Basketball RF-DETR v13 weights | CC BY 4.0 | attribution required; acquired under the Roboflow Public Plan (internal, non-commercial use) |
 | Source video, annotations | owner's | never committed |
@@ -211,7 +213,7 @@ Full records: [`docs/MODEL_LICENSES.md`](docs/MODEL_LICENSES.md),
 ## Project records
 
 - [`ARCHITECTURE.md`](ARCHITECTURE.md) — modules and boundaries.
-- [`DECISIONS.md`](DECISIONS.md) — accepted decisions (D001–D035).
+- [`DECISIONS.md`](DECISIONS.md) — accepted decisions (D001–D036).
 - [`PROGRESS.md`](PROGRESS.md) — status of every task and future work.
 - [`docs/DATA_CONTRACTS.md`](docs/DATA_CONTRACTS.md) — JSON contracts.
 - [`docs/TASKS/`](docs/TASKS/) — one record per task with its evidence;

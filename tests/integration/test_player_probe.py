@@ -186,3 +186,44 @@ def test_sample_crops_writes_crops_and_empty_labels(project, tmp_path: Path) -> 
             _, y1, _, y2 = crop["box_xyxy"]
             assert image.height >= y2 - y1
     assert main(argv) == 2  # never overwrites
+
+
+def test_players_track_links_probe_detections(project, tmp_path: Path) -> None:
+    probe = tmp_path / "probe"
+    assert (
+        main(
+            ["players", "probe", "--input", str(project["video"]),
+             "--config", str(project["config"]), "--device", "cpu",
+             "--out", str(probe)]
+        )
+        == 0
+    )  # fmt: skip
+    config = tmp_path / "player_tracking.yaml"
+    config.write_text(
+        (REPO_CONFIG.parent / "player_tracking.yaml")
+        .read_text()
+        .replace(
+            "content_roi: {x1: 115, y1: 109, x2: 2089, y2: 1220}",
+            f"content_roi: {{x1: 0, y1: 0, x2: {WIDTH}, y2: {HEIGHT}}}",
+        )
+        .replace("width_px: 1280", "width_px: 320")
+    )
+    out = tmp_path / "tracks"
+    argv = [
+        "players", "track", "--probe", str(probe / "player_probe.json"),
+        "--input", str(project["video"]), "--config", str(config), "--out", str(out),
+    ]  # fmt: skip
+    assert main(argv) == 0
+
+    payload = json.loads((out / "player_tracks.json").read_text())
+    assert payload["tracker"]["name"] == "supervision.ByteTrack"
+    (window,) = payload["windows"]
+    # Two static players and one referee; the number box is not tracked.
+    assert (window["player_tracks"], window["referee_tracks"]) == (2, 1)
+    assert window["possible_id_switches"] == [] and window["duplicate_frames"] == 0
+    referee = next(t for t in payload["tracks"] if t["majority_class"] == "referee")
+    assert referee["class_votes"] == {"referee": referee["observations"]}
+    assert all(t["missing_frames"] == 0 for t in payload["tracks"])
+    assert (out / "player_tracks.mp4").stat().st_size > 0
+    assert "| event_0001 |" in (out / "report.md").read_text()
+    assert main(argv) == 2  # never overwrites

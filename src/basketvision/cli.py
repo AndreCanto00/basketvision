@@ -205,6 +205,22 @@ def _players_sample_crops_command(args: argparse.Namespace) -> int:
     return 0
 
 
+def _players_track_command(args: argparse.Namespace) -> int:
+    from basketvision.players.tracking_run import run_player_tracking
+
+    print(
+        run_player_tracking(
+            args.config,
+            args.probe,
+            args.input,
+            args.out,
+            video=not args.no_video,
+            progress=lambda message: print(message, file=sys.stderr),
+        )
+    )
+    return 0
+
+
 def _ball_track_command(args: argparse.Namespace) -> int:
     from basketvision.tracking.ball_track_run import run_ball_track
 
@@ -622,6 +638,31 @@ def _add_players_commands(commands: argparse._SubParsersAction) -> None:
     crops_parser.add_argument("--count", type=int, default=300)
     crops_parser.add_argument("--min-confidence", type=float, default=0.3)
     crops_parser.set_defaults(handler=_players_sample_crops_command)
+    track_parser = players_commands.add_parser(
+        "track", help="track players in the shot windows of a probe (TASK 026)"
+    )
+    track_parser.add_argument(
+        "--probe", type=Path, required=True, help="player_probe.json (TASK 024)"
+    )
+    track_parser.add_argument(
+        "--input",
+        type=Path,
+        default=Path("data/raw/game.mp4"),
+        help="source video (default: data/raw/game.mp4)",
+    )
+    track_parser.add_argument(
+        "--config",
+        type=Path,
+        default=Path("configs/player_tracking.yaml"),
+        help="tracking configuration (default: configs/player_tracking.yaml)",
+    )
+    track_parser.add_argument(
+        "--no-video", action="store_true", help="skip the overlay video"
+    )
+    track_parser.add_argument(
+        "--out", type=Path, required=True, help="new output directory"
+    )
+    track_parser.set_defaults(handler=_players_track_command)
 
 
 def _add_ball_commands(commands: argparse._SubParsersAction) -> None:

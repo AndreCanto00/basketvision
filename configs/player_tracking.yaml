@@ -1,0 +1,49 @@
+# Player tracking in the 9 shot windows (TASK 026, teams/players extension).
+# Detections come from the TASK 024 probe (every native frame of each window);
+# ByteTrack from supervision 0.30.9 (D036) links them, in camera-compensated
+# coordinates as for the ball (D018). Values are first choices, not tuned.
+# Every value is recorded in player_tracks.json.
+schema_version: "1.0"
+
+detections:
+  # Tracked classes; the detector confuses referees and players, so referees
+  # are tracked too and every track keeps its per-frame class votes.
+  classes:
+    - player
+    - player-in-possession
+    - player-jump-shot
+    - player-layup-dunk
+    - player-shot-block
+    - referee
+  min_confidence: 0.15        # the probe floor; ByteTrack's second stage uses > 0.1
+  # Class-agnostic duplicate suppression before tracking: the detector often
+  # puts both a `referee` and a `player` box on one referee (and sometimes two
+  # player classes on one player); boxes overlapping a more confident one at
+  # this IoU are dropped, and their classes are kept as votes of that box.
+  nms_iou: 0.7
+
+camera:
+  compensation: true
+  content_roi: {x1: 115, y1: 109, x2: 2089, y2: 1220}
+  downscale: 4
+  min_response: 0.2           # weaker phase-correlation peaks: shift unknown (0)
+
+bytetrack:
+  # Only boxes >= 0.5 start or confidently extend a track (D015: >= 0.5 is
+  # confident); weaker boxes can only continue existing tracks.
+  track_activation_threshold: 0.5
+  lost_track_buffer: 30       # frames at 30 fps (~0.9 s) before a lost track ends
+  minimum_matching_threshold: 0.8   # 1 - IoU: matches need IoU >= 0.2
+  frame_rate: 33.7            # measured average rate of the source (D005)
+  minimum_consecutive_frames: 3
+
+analysis:
+  edge_sec: 0.2               # starts/ends within this time of the window edge are not fragmentation
+  duplicate_iou: 0.7          # two tracks this overlapping in one frame look like one person twice
+  short_track_sec: 0.5
+  # A camera-compensated centre jump between consecutive observations larger
+  # than this many box heights flags a possible identity switch for review.
+  jump_flag_box_heights: 0.5
+
+overlay:
+  width_px: 1280

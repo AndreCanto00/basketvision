@@ -663,21 +663,42 @@ fields; only values the user saves with "Tiratore revisionato" reach
   `null` (not legible), `evidence_times_sec[]` (frames looked at), `notes`
   (what was seen).
 
+## `player_tracks.json` — schema version 1.0
+
+Written by `basketvision players track` (TASK 026,
+`configs/player_tracking.yaml`) with `report.md` and, unless `--no-video`,
+`player_tracks.mp4` (the windows one after the other). Label-free.
+
+- `disclaimer`, `config_path`, `config`; `tracker` (`supervision.ByteTrack`,
+  installed version, parameters); `inputs` (source video with frame size,
+  probe path and SHA-256); `model` (the probe's detector provenance);
+  `bbox_convention`; `camera_motion` (method, restarted per window;
+  compensated = image − cumulative offset); `camera_offsets_px` per
+  `decode_index`.
+- `windows[]`: per annotated shot `event_id`, `label`, `start_sec`,
+  `end_sec`, `frames`, `camera_unreliable_frames`, track counts (all,
+  player, referee by majority vote, short), tracks covering the whole window,
+  starts/ends inside the window, mixed-class tracks, tracks per frame and
+  track duration quantiles, confident boxes (after duplicate suppression) and
+  how many are in a track, `possible_id_switches` (track IDs), duplicate
+  frames and pairs. `summary` sums the counts.
+- `tracks[]`: `track_id` (int ≥ 1, unique over the file), `event_id`,
+  `start_sec`, `end_sec`, `duration_sec`, `observations`, `frames_spanned`,
+  `missing_frames`, `longest_gap_frames`, `class_votes` (kept and absorbed
+  classes), `majority_class` (`player` | `referee`), `max_jump_box_heights`,
+  `max_jump_sec`, `mean_confidence`, `points[]` (`decode_index`,
+  `source_time_sec`, `box` source-pixel xyxy of the observed detection,
+  `class_name`, `detection_confidence`, `suppressed_classes`).
+- Every point is an observed detection: frames where a track has no box are
+  absent (no interpolation, no Kalman-predicted boxes). Team, team score and
+  number reads per track are added by later tasks (027, 028).
+
 ## Draft contracts of the teams/players extension (not implemented)
 
 Recorded in TASK 023 as the agreed shape; each is implemented, with its
 Pydantic model and tests, in the task that first writes the file, and may be
 refined there with a recorded decision.
 
-- **`player_tracks.json`** (TASK 026): `schema_version`, `source_video`,
-  `segment`, `inputs` (detections path + SHA-256), `model` provenance and
-  tracker name/version/configuration; `tracks[]` with `track_id` (int ≥ 1),
-  `class` summary, `start_sec`, `end_sec`, `points[]` (`decode_index`,
-  `source_time_sec`, `box` source-pixel xyxy, `class_name`,
-  `detection_confidence`, `status` observed | interpolated); later stages add
-  per track the estimated `team_id` with a heuristic `team_score` and the
-  method (TASK 027), and `number_reads[]` (`decode_index`, `text`,
-  `score`, `reader`) (TASK 028). Unknown values stay `null`.
 - **Shooter corrections in `reviewed_events.json`** (TASK 030): a correction
   may carry `shooter_team_id` and `shooter_jersey_number` (roster-checked,
   `null` = not observable), still bound to `events.json` by SHA-256; the

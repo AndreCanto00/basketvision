@@ -692,3 +692,36 @@
   on the draft; the files record which values were drafted and who reviewed
   them, so this stays auditable.
 
+## D036 — Player tracking with supervision ByteTrack, camera-compensated
+
+- **Status:** Tracker chosen by the user on 2026-10-14 ("supervision.ByteTrack");
+  the remaining choices recorded by Claude in TASK 026, open to review
+- **Context:** TASK 026 asks for a player tracker with recorded licenses,
+  baseline ByteTrack from `supervision` with the existing camera
+  compensation. In the installed `supervision` 0.30.9 (MIT, already a
+  dependency of rfdetr) `ByteTrack` is deprecated since 0.28 and removed in
+  0.31; its successor is the separate `trackers` package (not installed).
+  Options offered: an own ByteTrack-style tracker, `supervision.ByteTrack`,
+  or `trackers` (new download).
+- **Decision:**
+  1. `supervision>=0.30.9,<0.31` becomes a direct dependency (no download;
+     the lock only records the direct requirement).
+  2. Track each shot window separately on the TASK 024 probe detections
+     (every native frame), boxes shifted by the cumulative camera offset
+     (phase correlation, as for the ball, D018) before tracking; stored boxes
+     stay in source pixels. ByteTrack returns the matched detection boxes, so
+     no predicted box is stored.
+  3. Class-agnostic duplicate suppression at IoU ≥ 0.7 before tracking: the
+     first run gave two tracks per referee in 4 windows (75–123 frames each)
+     because the detector puts both `referee` and `player` boxes on one
+     referee; suppressed classes stay as votes.
+  4. First, untuned parameters: activation 0.5 (D015), lost buffer 30,
+     matching 0.8 (IoU ≥ 0.2), frame rate 33.7, 3 consecutive frames.
+  5. Label-free checks: track counts and lengths, starts/ends inside the
+     window, duplicate frames, and a camera-compensated centre jump > 0.5 box
+     heights as a possible identity switch; the overlay video is the
+     evidence for the user's visual check (DoD).
+- **Consequences:** Upgrading `supervision` to 0.31 will need a migration
+  (own tracker or `trackers`). SAM2 was not proposed (slow, MPS support
+  unverified). Tracks exist only inside the shot windows.
+

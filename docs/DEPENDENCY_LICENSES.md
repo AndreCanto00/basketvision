@@ -17,7 +17,7 @@ licenses are recorded separately in `docs/MODEL_LICENSES.md`.
 | PyTorch | 2.14.1 | rfdetr dependency; MPS/CPU inference | Apache-2.0 AND BSD-2/3-Clause AND MIT AND BSL-1.0 (declared) | Permissive set |
 | torchvision | 0.29.1 | rfdetr dependency | BSD | Permissive |
 | transformers | 5.15.1 (was 5.19.0; D028) | rfdetr dependency (DINOv2 backbone code; no hub download for Medium) | Apache-2.0 | Permissive |
-| supervision | 0.30.9 | rfdetr dependency (detection container) | MIT | Permissive |
+| supervision | 0.30.9 | rfdetr dependency; direct dependency `>=0.30.9,<0.31` since TASK 026 for `ByteTrack` player tracking (D036) | MIT (`LICENSE.md`, Copyright (c) 2022 Roboflow) | Permissive; `ByteTrack` is deprecated since 0.28 and removed in 0.31 |
 | NumPy | 2.4.6 | Frame arrays | BSD-3-Clause and others (declared) | Permissive |
 | ruff | 0.14.14 | Development lint | MIT | Development-only |
 | pytest | 8.4.2 | Development tests | MIT | Development-only, permissive |

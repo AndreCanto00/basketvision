@@ -213,6 +213,7 @@ dependencies = [
     { name = "scipy", version = "1.17.1", source = { registry = "https://pypi.org/simple" }, marker = "python_full_version < '3.12'" },
     { name = "scipy", version = "1.18.1", source = { registry = "https://pypi.org/simple" }, marker = "python_full_version >= '3.12'" },
     { name = "streamlit" },
+    { name = "supervision" },
 ]
 
 [package.dev-dependencies]
@@ -232,6 +233,7 @@ requires-dist = [
     { name = "rfdetr", specifier = "==1.11.2" },
     { name = "scipy", specifier = ">=1.13,<2" },
     { name = "streamlit", specifier = ">=1.50,<2" },
+    { name = "supervision", specifier = ">=0.30.9,<0.31" },
 ]
 
 [package.metadata.requires-dev]
