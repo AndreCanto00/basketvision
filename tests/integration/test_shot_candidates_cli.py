@@ -1,0 +1,181 @@
+from __future__ import annotations
+
+import json
+import shutil
+import subprocess
+from pathlib import Path
+
+import pytest
+
+from basketvision.annotation.schema import GroundTruthManifest
+from basketvision.cli import main
+from basketvision.video.metadata import inspect_video
+from basketvision.video.sampling import read_frame_timeline
+
+WIDTH, HEIGHT, FPS, SECONDS = 320, 240, 10, 62
+HOOP = {"x1": 200, "y1": 40, "x2": 240, "y2": 80}  # rim width 40 px
+
+
+def _ball_box(time_sec: float) -> list[float] | None:
+    """A shot into the rim point (220, 50) at 20 s; elsewhere the ball is far."""
+    if 19.0 <= time_sec <= 20.5:
+        k = min(time_sec - 19.0, 1.0)  # 19 -> 20 s: from 4 widths left, 1 above
+        x = 60 + 160 * k
+        y = 10 + 40 * k + max(0.0, time_sec - 20.0) * 100  # then down the net
+        return [x - 4, y - 4, x + 4, y + 4]
+    if 30.0 <= time_sec <= 31.0:
+        return None
+    return [40.0, 200.0, 48.0, 208.0]
+
+
+@pytest.fixture
+def project(tmp_path: Path) -> dict[str, Path]:
+    ffmpeg = shutil.which("ffmpeg")
+    if ffmpeg is None:
+        pytest.skip("ffmpeg is required")
+    video = tmp_path / "game.mp4"
+    subprocess.run(
+        [
+            ffmpeg, "-hide_banner", "-loglevel", "error", "-f", "lavfi",
+            "-i", f"testsrc2=size={WIDTH}x{HEIGHT}:rate={FPS}:duration={SECONDS}",
+            "-c:v", "libx264", "-pix_fmt", "yuv420p", str(video),
+        ],
+        check=True,
+        capture_output=True,
+        timeout=60,
+    )  # fmt: skip
+    report = inspect_video(video)
+    source = {
+        **report["source_video"],
+        "frame_width_px": WIDTH,
+        "frame_height_px": HEIGHT,
+    }
+    _, _, points = read_frame_timeline(video, ffprobe_executable="ffprobe")
+    segment = {"id": "segment_01", "start_sec": 2.0, "end_sec": 62.0}
+    points = [p for p in points if 2.0 <= p.source_time_sec <= 62.0]
+    hoop_frames, ball_frames = [], []
+    for p in points:
+        hoop_frames.append(
+            {
+                "decode_index": p.decode_index,
+                "source_time_sec": p.source_time_sec,
+                "status": "propagated",
+                "side": "right",
+                "box": HOOP,
+            }
+        )
+        box = _ball_box(p.source_time_sec)
+        ball_frames.append(
+            {
+                "decode_index": p.decode_index,
+                "source_time_sec": p.source_time_sec,
+                "status": "missing" if box is None else "observed",
+                "box": box,
+                "track_id": None if box is None else 1,
+            }
+        )
+    hoop = tmp_path / "hoop_track.json"
+    hoop.write_text(
+        json.dumps(
+            {
+                "inputs": {"source_video": source},
+                "segment": segment,
+                "frames": hoop_frames,
+            }
+        )
+    )
+    ball = tmp_path / "ball_tracks.json"
+    ball.write_text(
+        json.dumps(
+            {
+                "inputs": {"source_video": source},
+                "segment": segment,
+                "frames": ball_frames,
+            }
+        )
+    )
+    ground_truth = tmp_path / "ground_truth.json"
+    ground_truth.write_text(
+        GroundTruthManifest.model_validate(
+            {
+                "selection_mode": "short_video_pilot",
+                "source_video": {
+                    k: report["source_video"][k] for k in ("id", "path", "duration_sec")
+                },
+                "segments": [{**segment, "difficulty": "easy"}],
+                "annotations": [
+                    {
+                        "event_id": "event_0001",
+                        "segment_id": "segment_01",
+                        "label": "made",
+                        "shot_release_sec": 19.0,
+                        "rim_crossing_sec": 20.0,
+                        "anchor_sec": 20.0,
+                        "annotator": "tester",
+                        "reviewed": True,
+                        "observability": "evaluable",
+                    }
+                ],
+                "segment_reviews": [
+                    {
+                        "segment_id": "segment_01",
+                        "reviewer": "tester",
+                        "completed": True,
+                    }
+                ],
+            }
+        ).model_dump_json()
+    )
+    return {"hoop": hoop, "ball": ball, "ground_truth": ground_truth}
+
+
+def test_shots_candidates_cli(project: dict[str, Path], tmp_path: Path) -> None:
+    out = tmp_path / "candidates"
+    argv = [
+        "shots", "candidates", "--hoop-track", str(project["hoop"]),
+        "--ball-tracks", str(project["ball"]),
+        "--ground-truth", str(project["ground_truth"]), "--out", str(out),
+    ]  # fmt: skip
+
+    assert main(argv) == 0
+
+    payload = json.loads((out / "candidates.json").read_text())
+    (candidate,) = payload["candidates"]
+    assert 17.0 <= candidate["start_sec"] < 19.5 < 20.0 < candidate["end_sec"] <= 22.6
+    assert "approach_from_above" in candidate["triggers"]
+    assert candidate["clip"] == "clips/cand_0001.mp4"
+    assert payload["ground_truth_match"]["events_covered"] == 1
+    assert payload["inputs"]["ground_truth_sha256"]
+    assert len(payload["frames"]) == 600  # 2.0-61.9 s at 10 fps
+    report = (out / "report.md").read_text()
+    assert "event_0001 | made" in report and "cand_0001" in report
+    assert (out / "timeline.png").stat().st_size > 0
+    probe = subprocess.run(
+        [
+            "ffprobe", "-v", "error", "-count_frames", "-select_streams", "v:0",
+            "-show_entries", "stream=nb_read_frames", "-of", "json",
+            str(out / candidate["clip"]),
+        ],
+        check=True,
+        capture_output=True,
+        text=True,
+    )  # fmt: skip
+    frames = int(json.loads(probe.stdout)["streams"][0]["nb_read_frames"])
+    expected = round((candidate["end_sec"] - candidate["start_sec"]) * FPS)
+    assert abs(frames - expected) <= 1
+    assert main(argv) == 2  # refuses to overwrite
+
+
+def test_mismatched_inputs_are_refused(
+    project: dict[str, Path], tmp_path: Path
+) -> None:
+    ball = json.loads(project["ball"].read_text())
+    ball["segment"]["id"] = "segment_02"
+    other = tmp_path / "other_ball.json"
+    other.write_text(json.dumps(ball))
+    argv = [
+        "shots", "candidates", "--hoop-track", str(project["hoop"]),
+        "--ball-tracks", str(other), "--out", str(tmp_path / "x"), "--no-clips",
+    ]  # fmt: skip
+    assert main(argv) == 2
+    assert not (tmp_path / "x").exists()

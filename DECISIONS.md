@@ -348,3 +348,21 @@
   TASK 013 must work from observed/interpolated points and treat missing
   stretches as unknown.
 
+## D019 — Shot candidates from rim-normalized ball geometry, without filtering
+
+- **Status:** Accepted through TASK 013 authorization
+- **Date:** 2026-10-13
+- **Context:** TASK 013 must be recall-oriented and must not classify
+  made/missed. The camera zooms and pans; the ball is missing about half of
+  the time; only two shots are annotated.
+- **Decision:** Measure the ball relative to the rim point in rim widths;
+  trigger on proximity, approach from above, or the ball disappearing /
+  reappearing next to the rim; group triggers < 1 s apart, pad, and split
+  overlapping padding halfway so windows never overlap; keep every window
+  with its evidence and an `uncertain` flag instead of filtering. Evaluate
+  only as coverage of the annotated shots plus visual review of the extras.
+  Thresholds in `configs/shot_candidates.yaml`.
+- **Consequences:** Extra candidates (inbounds, stoppages, play in the paint)
+  are expected and passed on with evidence (e.g. ball never above the rim) for
+  TASK 014 to reject with explicit rules.
+

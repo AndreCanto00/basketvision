@@ -77,6 +77,13 @@ console script `basketvision`
         -> `ball track` -> camera-compensated linking, confidence-gated gap
            bridging, flagged interpolation, noise/static/ball classes
         -> `ball_tracks.json`, report, timeline PNG, overlay MP4
+
+console script `basketvision`
+        -> `shots candidates` (`configs/shot_candidates.yaml`)
+        -> hoop track ⨝ ball tracks per frame -> ball offset in rim widths
+        -> near / approach / lost-found triggers -> de-duplicated,
+           non-overlapping windows with evidence and uncertainty flags
+        -> `candidates.json`, report, timeline PNG, per-candidate clips
 ```
 
 The package uses a `src/` layout so imports in tests resolve from the installed
@@ -94,13 +101,13 @@ resolution, the environment, and the lockfile. Unit tests live separately under
 - `data/raw/` holds user-provided media and `artifacts/runs/` holds generated
   reports; both remain gitignored, as does `models/cache/` (verified weights).
 - `configs/` holds versioned configuration (`models.yaml`, `benchmark.yaml`,
-  `hoop_tracking.yaml`, `ball_tracking.yaml`).
+  `hoop_tracking.yaml`, `ball_tracking.yaml`, `shot_candidates.yaml`).
 - Shared helpers live in `basketvision.utils`; every expected failure derives
   from `basketvision.errors.BasketVisionError`.
 
 ## Deferred architecture
 
-Shot candidates, event classification and fusion, evaluation, and export are
+Event classification and fusion, evaluation, and export are
 defined by the normative specification but are not implemented. Those components require their
 respective approved tasks.
 
@@ -193,3 +200,7 @@ TASK 012 adds `tracking/camera_motion.py`, `tracking/segment_detect.py`,
 `tracking/ball_track_run.py`. Detection and tracking are separate commands so
 the expensive model pass is cached and tracking can be re-tuned in seconds;
 missing ball time is never filled beyond the configured short gaps (D018).
+
+TASK 013 adds the `events` package: `events/shot_candidates.py` (pure) and
+`events/shot_candidates_run.py`. Candidates are recall-oriented and carry
+evidence; nothing is filtered or labelled made/missed (D019).

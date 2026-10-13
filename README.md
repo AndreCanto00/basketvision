@@ -12,13 +12,14 @@ choice of the official RF-DETR Medium detector, TASK 008 (model registry,
 adapter, and verified weight cache) is approved, and TASK 009 (label-free ball
 benchmark) is approved, TASK 010 (per-scene hoop ROI) is approved, and
 TASK 011 (hoop propagation) is approved, and TASK 012 (ball tracking) is
-approved. The
+approved, and TASK 013 (shot candidates) is implemented and awaiting review. The
 repository provides metadata inspection, PTS-aware JPEG sampling, contact
 sheets, validated atomic segment storage, precise or stream-copy segment
 extraction, source-time event annotation, and offline RF-DETR detection of
 `sports ball` and `person` on sampled frames, manual per-scene hoop ROIs and
-their frame-by-frame propagation, and camera-compensated ball tracking. It
-does not yet detect shot candidates or events, or generate highlights.
+their frame-by-frame propagation, and camera-compensated ball tracking, and
+recall-oriented shot candidate windows. It does not yet classify shots as made
+or missed, or generate highlights.
 
 ## Requirements
 
@@ -78,6 +79,10 @@ uv run basketvision ball detect --segment segment_01 \
 uv run basketvision ball track \
   --detections artifacts/runs/ball_detect/segment_01/segment_detections.json \
   --out artifacts/runs/ball_track/segment_01/
+uv run basketvision shots candidates \
+  --hoop-track artifacts/runs/hoop_track/segment_01/hoop_track.json \
+  --ball-tracks artifacts/runs/ball_track/segment_01/ball_tracks.json \
+  --out artifacts/runs/shot_candidates/segment_01/
 ```
 
 The inspect command validates the local MP4, calculates its SHA-256, and writes
@@ -108,6 +113,10 @@ a segment; `ball track` (config `configs/ball_tracking.yaml`) links the ball
 detections into tracks, interpolates only short flagged gaps, separates static
 false positives, and writes `ball_tracks.json`, a label-free report, a
 timeline PNG and an overlay MP4.
+`shots candidates` (config `configs/shot_candidates.yaml`) finds time windows
+where the ball is near, approaching, or lost next to the rim, without deciding
+made or missed, and writes `candidates.json`, a report with coverage of the
+annotated shots, a timeline PNG and one review clip per candidate.
 
 The Streamlit app reads the existing metadata/contact sheet, keeps video loading
 opt-in, and atomically writes `data/annotations/segments.json`. Standard mode
@@ -163,3 +172,5 @@ import/export.
   TASK 011 hoop propagation, drift checks and results.
 - [`docs/TASKS/012-ball-tracking.md`](docs/TASKS/012-ball-tracking.md): TASK
   012 ball tracking, gap handling and results.
+- [`docs/TASKS/013-shot-candidates.md`](docs/TASKS/013-shot-candidates.md):
+  TASK 013 candidate shot windows and results.

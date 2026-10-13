@@ -1,0 +1,31 @@
+# TASK 013 candidate shot windows (recall-oriented; no made/missed decision).
+# Distances are in rim widths (width of the tracked hoop box), so they do not
+# depend on zoom; times in seconds. Every value is recorded in candidates.json.
+schema_version: "1.0"
+
+# The hoop box spans rim and net; the rim reference point sits this fraction
+# of the box height below its top edge.
+rim_y_fraction: 0.25
+
+# Triggers (any of them marks a frame):
+near_radius_widths: 3.0        # ball within this distance of the rim
+approach_radius_widths: 6.0    # ball above the rim, within this distance ...
+approach_lookback_sec: 0.2     # ... and closer than it was this long ago ...
+approach_min_drop_widths: 0.3  # ... by at least this much
+lost_radius_widths: 3.0        # ball disappears / reappears this close ...
+lost_min_missing_sec: 0.2      # ... around a missing stretch at least this long
+
+# Windows
+merge_gap_sec: 1.0             # triggered frames closer than this: one window
+pre_sec: 1.5                   # padding before the first trigger
+post_sec: 1.5                  # padding after the last trigger
+
+# A window is flagged uncertain when, inside it, more than this fraction of
+# time has no ball box, or no known hoop position.
+uncertain_ball_missing_fraction: 0.5
+uncertain_hoop_unknown_fraction: 0.5
+
+# Ground-truth matching tolerance (annotations are at whole seconds).
+match_tolerance_sec: 1.0
+
+clip_width_px: 960

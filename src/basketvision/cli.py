@@ -176,6 +176,58 @@ def _ball_track_command(args: argparse.Namespace) -> int:
     return 0
 
 
+def _shots_candidates_command(args: argparse.Namespace) -> int:
+    from basketvision.events.shot_candidates_run import run_shot_candidates
+
+    print(
+        run_shot_candidates(
+            args.hoop_track,
+            args.ball_tracks,
+            args.out,
+            config_path=args.config,
+            ground_truth_path=args.ground_truth,
+            write_clips=not args.no_clips,
+            progress=lambda message: print(message, file=sys.stderr),
+        )
+    )
+    return 0
+
+
+def _add_shots_commands(commands: argparse._SubParsersAction) -> None:
+    shots_parser = commands.add_parser("shots", help="shot candidates and events")
+    shots_commands = shots_parser.add_subparsers(dest="shots_command", required=True)
+    candidates_parser = shots_commands.add_parser(
+        "candidates",
+        help="recall-oriented candidate shot windows from ball-hoop geometry "
+        "(TASK 013)",
+    )
+    candidates_parser.add_argument(
+        "--hoop-track", type=Path, required=True, help="hoop_track.json (TASK 011)"
+    )
+    candidates_parser.add_argument(
+        "--ball-tracks", type=Path, required=True, help="ball_tracks.json (TASK 012)"
+    )
+    candidates_parser.add_argument(
+        "--config",
+        type=Path,
+        default=Path("configs/shot_candidates.yaml"),
+        help="candidate configuration (default: configs/shot_candidates.yaml)",
+    )
+    candidates_parser.add_argument(
+        "--ground-truth",
+        type=Path,
+        default=Path("data/annotations/ground_truth.json"),
+        help="annotated shots for the coverage report (skipped if absent)",
+    )
+    candidates_parser.add_argument(
+        "--out", type=Path, required=True, help="new output directory"
+    )
+    candidates_parser.add_argument(
+        "--no-clips", action="store_true", help="skip the per-candidate clips"
+    )
+    candidates_parser.set_defaults(handler=_shots_candidates_command)
+
+
 def _add_ball_commands(commands: argparse._SubParsersAction) -> None:
     ball_parser = commands.add_parser("ball", help="ball detection and tracking")
     ball_commands = ball_parser.add_subparsers(dest="ball_command", required=True)
@@ -462,6 +514,7 @@ def build_parser() -> argparse.ArgumentParser:
     _add_models_commands(commands)
     _add_hoop_commands(commands)
     _add_ball_commands(commands)
+    _add_shots_commands(commands)
     return parser
 
 

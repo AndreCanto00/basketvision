@@ -372,3 +372,29 @@ Written by `basketvision ball track` (TASK 012) together with `report.md`,
   tracks, longest missing spans, shot windows from the ground truth
   (label-free coverage only).
 
+## `candidates.json` — schema version 1.0
+
+Written by `basketvision shots candidates` (TASK 013) with `report.md`,
+`timeline.png` and `clips/cand_NNNN.mp4` (unless `--no-clips`).
+
+- `config`, `config_path`; `inputs` (hoop track, ball tracks and ground truth
+  paths with SHA-256, `source_video`); `segment`.
+- `summary`: `candidates`, `uncertain_candidates`, `candidate_seconds`,
+  `segment_seconds`, `unmeasurable_seconds` (no ball box or no hoop box).
+- `ground_truth_match`: per annotated event the covering candidates
+  (overlap with [release, rim crossing or anchor] ± `tolerance_sec`),
+  `events_covered`, `candidates_matching_an_event`,
+  `candidates_without_event`.
+- `candidates[]`, time-ordered and non-overlapping: `candidate_id`
+  (`cand_0001`, …), `start_sec`, `end_sec`, `first_trigger_sec`,
+  `last_trigger_sec`, `triggers` (counts of `near_rim`,
+  `approach_from_above`, `lost_near_rim`, `found_near_rim`),
+  `closest_approach_sec`, `closest_distance_widths`, `ball_above_rim_sec`,
+  `ball_below_rim_sec`, `ball_seconds` / `hoop_seconds` by status,
+  `hoop_side`, `ball_tracks`, `uncertain`, `uncertain_reasons`
+  (`ball_missing`, `hoop_unknown`), `clip`.
+- `frames[]`: `decode_index`, `source_time_sec`, `offset_widths` (`[dx, dy]`
+  ball minus rim point in rim widths, dy down; `null` when not measurable),
+  `triggers`.
+- No candidate carries a made/missed label.
+
