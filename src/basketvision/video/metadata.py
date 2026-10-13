@@ -18,8 +18,6 @@ class VideoInspectionError(BasketVisionError):
     """Raised when video metadata cannot be inspected safely."""
 
 
-
-
 def _rational(value: object) -> dict[str, int | float | str | None]:
     raw = str(value) if value not in (None, "") else "0/0"
     try:
@@ -68,8 +66,6 @@ def _timing(stream: Mapping[str, Any]) -> dict[str, int | float | str | None]:
         "duration_ts": optional_int(stream.get("duration_ts")),
         "duration_sec": optional_float(stream.get("duration")),
     }
-
-
 
 
 def _run_ffprobe(path: Path, executable: str) -> tuple[dict[str, Any], str]:

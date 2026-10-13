@@ -71,6 +71,12 @@ The annotated releases (18 s and 42 s) remain inside the clips; a contact
 sheet of the made clip shows the build-up, the jump shot and the ball through
 the net.
 
+## Speed-up — 2026-10-13 (TASK 018)
+
+The clip export now reads frame times with `read_presentation_times` (packet
+timestamps, identical to the decoded timeline on this source): 6 s instead of
+≈ 65 s for the two clips; outputs unchanged.
+
 ## Known limitations
 
 - The source has no audio, so the AAC path is verified only on synthetic
@@ -79,4 +85,4 @@ the net.
 
 ## Status
 
-IMPLEMENTED — awaiting the user's review of the clips and approval.
+COMPLETED — approved by the user on 2026-10-13 with the 5 s / 2 s window (D024).

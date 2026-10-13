@@ -33,9 +33,6 @@ class FramePoint:
     source_time_sec: float
 
 
-
-
-
 def read_frame_timeline(
     input_path: Path,
     *,
@@ -405,3 +402,54 @@ def sample_frames(
         raise
 
     return destination / "frames_manifest.json"
+
+
+def read_presentation_times(
+    input_path: Path,
+    *,
+    ffprobe_executable: str,
+) -> list[float]:
+    """Sorted source-relative presentation times of the first video stream.
+
+    Reads packet timestamps without decoding (much faster than
+    :func:`read_frame_timeline`); use it when only frame *times* are needed,
+    not decode indices. Times are relative to the stream start time, as in
+    :func:`read_frame_timeline`.
+    """
+    ffprobe = resolve_executable(ffprobe_executable, FrameSamplingError)
+    command = [
+        ffprobe, "-v", "error", "-select_streams", "v:0", "-show_packets",
+        "-show_streams", "-show_format", "-show_entries",
+        "packet=pts_time:stream=start_time:format=start_time", "-of", "json",
+        str(input_path),
+    ]  # fmt: skip
+    try:
+        completed = subprocess.run(
+            command, check=False, capture_output=True, text=True, timeout=600
+        )
+    except subprocess.TimeoutExpired as exc:
+        raise FrameSamplingError(
+            f"ffprobe timed out while reading packet timestamps from '{input_path}'."
+        ) from exc
+    if completed.returncode != 0:
+        detail = completed.stderr.strip() or "unknown ffprobe error"
+        raise FrameSamplingError(f"Unable to read packet timestamps: {detail}")
+    try:
+        payload = json.loads(completed.stdout)
+    except json.JSONDecodeError as exc:
+        raise FrameSamplingError("ffprobe returned invalid packet JSON.") from exc
+    times = sorted(
+        value
+        for packet in payload.get("packets", [])
+        if (value := optional_float(packet.get("pts_time"))) is not None
+    )
+    if not times:
+        raise FrameSamplingError("No video packet has a usable PTS timestamp.")
+    streams = payload.get("streams", [])
+    start = optional_float(streams[0].get("start_time")) if streams else None
+    if start is None:
+        start = optional_float(payload.get("format", {}).get("start_time"))
+    if start is None:
+        start = times[0]
+    relative = [0.0 if -1e-6 < t - start < 0 else t - start for t in times]
+    return [t for t in relative if t >= 0]

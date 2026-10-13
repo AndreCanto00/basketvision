@@ -20,10 +20,11 @@ Normative source: `BasketVision_AI_MVP_Spec.md` version 1.0 (2026-10-12).
 | 014 — Temporal classification rules v1 | Completed; approved | 2026-10-13 | 181 tests pass; segment_01: made (0.88), missed (0.69), 3× not_a_shot — 5/5 agree with the user's labels (thresholds set on these 2 shots: a check, not a validation) |
 | 015 — Event fusion, schema and de-duplication | Completed; approved | 2026-10-13 | 205 tests pass; segment_01 events.json: ev_0001 made (anchor 19.52 s, observed rim crossing), ev_0002 missed (anchor 44.15 s, closest observed approach); release null; 3 candidates discarded |
 | 016 — Metrics and matching | Completed; baseline approved | 2026-10-13 | 215 tests pass; segment_01 baseline: made TP 1 / FP 0 / FN 0, time error +0.52 s; missed→missed; n=1 made shot, not an estimate |
-| 017 — Clip generator | Implemented; awaiting user review | 2026-10-13 | 220 tests pass; clips now 5 s before / 2 s after (D024): made ev_0001 14.52–21.52 s, frame-aligned, anchor at 4.97 s; debug missed clip; checks passed |
+| 017 — Clip generator | Completed; approved | 2026-10-13 | 220 tests pass; clips now 5 s before / 2 s after (D024): made ev_0001 14.52–21.52 s, frame-aligned, anchor at 4.97 s; debug missed clip; checks passed |
+| 018 — Montage generator | Implemented; awaiting user review | 2026-10-13 | 226 tests pass; highlights.mp4 = ev_0001 (14.52–21.52 s), 6.98 s, original resolution; merging/audio/empty case covered by tests; built in 3.9 s |
 
 ## Current checkpoint
 
-TASK 017 is implemented (record: `docs/TASKS/017-clip-generator.md`, D023).
-The user reviews `artifacts/exports/task_017_clips/`. Next after approval:
-TASK 018 montage generator — not started.
+TASK 018 is implemented (record: `docs/TASKS/018-montage-generator.md`, D025).
+The user reviews `artifacts/exports/task_018_montage/highlights.mp4`. Next
+after approval: TASK 019 debug overlay and review UI — not started.

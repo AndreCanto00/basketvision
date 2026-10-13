@@ -37,7 +37,7 @@ from basketvision.events.schema import Event, EventsManifest, EventStatus
 from basketvision.utils.files import atomic_write_text, sha256_file
 from basketvision.utils.process import resolve_executable, tool_version
 from basketvision.video.metadata import inspect_video
-from basketvision.video.sampling import read_frame_timeline
+from basketvision.video.sampling import read_presentation_times
 
 DEFAULT_CLIPS_CONFIG = Path("configs/clips.yaml")
 DIRECTORIES = {
@@ -242,8 +242,7 @@ def export_clips(
     ffmpeg = resolve_executable(ffmpeg_executable, ClipExportError)
     ffprobe = resolve_executable(ffprobe_executable, ClipExportError)
 
-    _, _, timeline = read_frame_timeline(source, ffprobe_executable=ffprobe)
-    frame_times = [p.source_time_sec for p in timeline]
+    frame_times = read_presentation_times(source, ffprobe_executable=ffprobe)
 
     selected = [
         e

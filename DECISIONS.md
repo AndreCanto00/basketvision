@@ -448,3 +448,21 @@
   42 s) stay inside the windows (14.52–21.52 s, 39.15–46.15 s). Longer shot
   build-ups may be cut; the window can be changed in one place.
 
+## D025 — Montage in one encode from per-piece seeked inputs
+
+- **Status:** Accepted through TASK 018 authorization
+- **Date:** 2026-10-13
+- **Context:** The montage must merge overlapping made windows, keep A/V in
+  sync, preserve the original resolution and map output to source time.
+- **Decision:** Merge windows first; build the MP4 with one FFmpeg run whose
+  inputs are the source seeked accurately per piece, joined by the `concat`
+  filter and encoded once with the clip settings. Compute the time map from
+  packet presentation times (`read_presentation_times`), check the encoded
+  duration against it; write an explicit empty manifest when there is no made
+  event.
+- **Alternatives:** `trim` filters on one input (decodes the whole source:
+  63 s vs 3.9 s here); concatenating separately encoded clips (concat demuxer
+  joins are a common A/V drift source).
+- **Consequences:** Montage time is exact relative to source frames; cost grows
+  with the total highlight length, not the game length.
+

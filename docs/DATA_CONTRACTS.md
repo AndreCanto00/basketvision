@@ -497,3 +497,18 @@ directory, with `README.md` and the clips in `made/`, `review/` and (opt-in)
   `audio_video_drift_sec`), `encode_sec`.
 - `not_exported[]`: `event_id`, `status`, `reason`.
 
+## `montage_manifest.json` — schema version 1.0
+
+Written by `basketvision export montage` (TASK 018) with `README.md` and, when
+there is at least one made event, `highlights.mp4`.
+
+- `status`: `generated` | `empty` (no made event; no MP4 is written).
+- `events_path`, `events_sha256`, `events_run_id`; `config`, `config_path`,
+  `encoding`; `excluded_events[]` (`event_id`, `status`).
+- When generated: `source_video` (with size and `has_audio`),
+  `ffmpeg_version`, `pieces[]` (`event_ids`, `source_start_sec`,
+  `source_end_sec`, `first_frame_source_sec`, `frames`, `duration_sec`,
+  `output_start_sec`, `output_end_sec`; source time = first frame + (output
+  time − output start)), `output` (`path`, `sha256`, `probe`,
+  `duration_error_sec`, `audio_video_drift_sec`).
+

@@ -1,0 +1,11 @@
+# TASK 018 highlights montage of made events. Every value is recorded in
+# montage_manifest.json. Encoding settings are shared with the event clips.
+schema_version: "1.0"
+encoding_config: configs/clips.yaml
+
+# Made-event windows that overlap, or are separated by at most this gap, are
+# merged into one montage piece (no repeated footage).
+merge_gap_sec: 0.0
+
+# |montage duration - sum of piece durations| allowed after encoding.
+max_duration_error_sec: 0.2

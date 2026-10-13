@@ -118,8 +118,7 @@ def _validate_ground_truth_selection(
         )
     if (
         abs(
-            ground_truth.source_video.duration_sec
-            - selection.source_video.duration_sec
+            ground_truth.source_video.duration_sec - selection.source_video.duration_sec
         )
         > 1e-6
     ):

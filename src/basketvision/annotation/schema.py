@@ -18,9 +18,9 @@ def resolve_anchor_sec(
     if declared_reference_sec is not None:
         return declared_reference_sec
     raise ValueError(
-        "Indica il passaggio nel canestro oppure un momento principale vicino "
-        "al ferro."
+        "Indica il passaggio nel canestro oppure un momento principale vicino al ferro."
     )
+
 
 STANDARD_MIN_SEGMENT_DURATION_SEC = 120.0
 PILOT_MIN_SEGMENT_DURATION_SEC = 60.0
@@ -109,9 +109,7 @@ class SegmentManifest(StrictModel):
                 )
         for previous, current in pairwise(ordered):
             if current.start_sec < previous.end_sec:
-                raise ValueError(
-                    f"segments '{previous.id}' and '{current.id}' overlap"
-                )
+                raise ValueError(f"segments '{previous.id}' and '{current.id}' overlap")
         return self
 
     @property
@@ -167,10 +165,7 @@ class GroundTruthAnnotation(StrictModel):
             and self.label is not EventLabel.UNCERTAIN
         ):
             raise ValueError("non-evaluable annotations must be uncertain")
-        if (
-            self.observability is Observability.NOT_EVALUABLE
-            and not self.notes.strip()
-        ):
+        if self.observability is Observability.NOT_EVALUABLE and not self.notes.strip():
             raise ValueError("non-evaluable scenes require explanatory notes")
         return self
 

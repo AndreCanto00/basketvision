@@ -238,6 +238,17 @@ def _export_clips_command(args: argparse.Namespace) -> int:
     return 0
 
 
+def _export_montage_command(args: argparse.Namespace) -> int:
+    from basketvision.export.montage import build_montage
+
+    print(
+        build_montage(
+            args.events, args.out, config_path=args.config, source_path=args.video
+        )
+    )
+    return 0
+
+
 def _add_export_commands(commands: argparse._SubParsersAction) -> None:
     export_parser = commands.add_parser("export", help="video exports from events")
     export_commands = export_parser.add_subparsers(dest="export_command", required=True)
@@ -265,6 +276,28 @@ def _add_export_commands(commands: argparse._SubParsersAction) -> None:
         "--out", type=Path, required=True, help="new output directory"
     )
     clips_parser.set_defaults(handler=_export_clips_command)
+
+    montage_parser = export_commands.add_parser(
+        "montage", help="highlights montage of made events (TASK 018)"
+    )
+    montage_parser.add_argument(
+        "--events", type=Path, required=True, help="events.json"
+    )
+    montage_parser.add_argument(
+        "--video",
+        type=Path,
+        help="source video (default: the path recorded in events.json)",
+    )
+    montage_parser.add_argument(
+        "--config",
+        type=Path,
+        default=Path("configs/montage.yaml"),
+        help="montage configuration (default: configs/montage.yaml)",
+    )
+    montage_parser.add_argument(
+        "--out", type=Path, required=True, help="new output directory"
+    )
+    montage_parser.set_defaults(handler=_export_montage_command)
 
 
 def _add_evaluate_command(commands: argparse._SubParsersAction) -> None:
