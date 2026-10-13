@@ -27,8 +27,7 @@ Normative source: `BasketVision_AI_MVP_Spec.md` version 1.0 (2026-10-12).
 
 ## Current checkpoint
 
-TASK 020 gate passed (D027): next is task 020A — acquire the 10-class
-basketball RF-DETR (C1, CC BY 4.0 + Roboflow terms) in an isolated environment
-and compare rim, ball and jump-shot detections with the current pipeline on
-the whole 2:55 video. Waiting for the user's Roboflow API key (macOS
-Keychain, never in files). Teams and players: later scope extension.
+Task 020A in progress: basketball RF-DETR v13 (CC BY 4.0) downloaded and
+verified offline (D029; v18 is cloud-only). Quick check promising (more ball
+in flight, rim found steadily). Next: systematic comparison on the whole video
+(rim vs approved hoop track, ball coverage, jump-shot vs releases).

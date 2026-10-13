@@ -37,6 +37,33 @@ Because the adapter accepts only Apache-designated variants
 configuration alone. The sections below are the TASK 007 inventory, kept for
 the record.
 
+## Basketball model acquired — D029 (2026-10-13, task 020A)
+
+The user asked to use the Universe project
+`roboflow-jvuqo/basketball-player-detection-3-ycjdo`. Version 18 (RF-DETR NAS,
+mAP50 88.16) is **not downloadable**: both the `inference-models` weights
+endpoint and the legacy local-inference endpoints answer "model not found /
+no trained model" for it with the user's key — it is served only by
+Roboflow's cloud endpoint, which would send frames off the machine. The
+downloadable RF-DETR versions of the same project are v13, v8, v6, v5, v2
+(v16, v12, v11, v4, v1 are YOLO: excluded, D011). **v13** was acquired:
+
+| Field | Value |
+|---|---|
+| Model ID | `basketball-player-detection-3-ycjdo/13` (same 654-image dataset as v18, splits 464/96/94) |
+| Architecture | RF-DETR Medium (`rfdetr-medium`), training input 640×640 |
+| Classes | ball, ball-in-basket, number, player, player-in-possession, player-jump-shot, player-layup-dunk, player-shot-block, referee, rim (+ internal background class removed) |
+| Publisher metrics (their test data) | mAP50 84.29, precision 73.23, recall 88.00 |
+| Package | `8b8da2fe824240522a39f3cde41aafae` (torch, fp32, `trustedSource`), via `inference-models` 0.39.3 |
+| Weights `weights.pth` | 133,809,982 bytes; MD5 `01bcdd06ed2e2e13355bf0cf97b391f6` (provider, verified on download); SHA-256 `b736b3d8e66a8c780ca75bff25f37c80cdcd47db4b6292b4edf72d049fde2668` |
+| Other files | `class_names.txt` SHA-256 `574008e0…5700`; `inference_config.json` `f243a94a…7dfb`; `model_type.json` `0f29a652…34c6f` |
+| Cache | `models/cache/roboflow/` (gitignored); loads offline from the local package directory |
+| License | dataset/model page: **CC BY 4.0** (attribution to the Roboflow Universe project required); RF-DETR code Apache-2.0; Roboflow Public Plan terms: internal, non-commercial use |
+| Access | Roboflow API key from the macOS Keychain (`basketvision-roboflow`), passed only as an environment variable to the download process; never written to files or logs |
+
+Attribution: "basketball-player-detection-3" by Roboflow (roboflow-jvuqo),
+Roboflow Universe, CC BY 4.0.
+
 ## Decision summary (TASK 007, superseded by D012)
 
 The selected detector is C1 RF-DETR NAS. It exposes `ball`, `player`, `rim`,

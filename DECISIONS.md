@@ -528,3 +528,22 @@
   doctr, diffusers, …), mostly permissive; three LGPL and four without a
   declared license (see `docs/DEPENDENCY_LICENSES.md`). Heavier install.
 
+## D029 — Basketball RF-DETR: version 13 (downloadable), not 18
+
+- **Status:** Accepted pending user confirmation (2026-10-13)
+- **Context:** The user asked to use
+  `universe.roboflow.com/roboflow-jvuqo/basketball-player-detection-3-ycjdo`.
+  Version 18 (NAS) has no downloadable weights for this account; only the
+  cloud endpoint serves it.
+- **Decision:** Use version 13 of the same project (RF-DETR Medium, same
+  classes and dataset, recall 88.0 vs 78.8, mAP50 84.3 vs 88.2), downloaded
+  and verified locally (`docs/MODEL_LICENSES.md`), loaded offline from its
+  package directory. YOLO versions are excluded (D011).
+- **Quick check (not an evaluation):** on `segment_01` frames where the COCO
+  detector loses the ball, v13 finds a ball (≥0.15) in 11/39 frames of the
+  missed shot's flight vs 2 for the current model (≥0.3), 36/53 before the made
+  shot vs 4, and the rim in 39/39, 37/53 and 18/30 frames of those windows;
+  ≈ 60–90 ms/frame on MPS. Low-confidence boxes also appear on players.
+- **Alternative:** v18 through Roboflow's cloud endpoint — frames would leave
+  the machine; requires the user's explicit consent.
+
