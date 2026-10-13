@@ -42,3 +42,43 @@ models:
       # ball gaps around annotated shots vs 576x576, at ~95 ms/frame on MPS.
       # Use together with the content ROI (see D015 / `models predict --roi`).
       input_shape: [704, 1248]
+
+  basketball_rfdetr_v13:
+    # Roboflow Universe "basketball-player-detection-3" version 13 (D029):
+    # RF-DETR Medium fine-tuned on 654 basketball images, 10 classes. Version 18
+    # (NAS) is cloud-only for this account. Run locally with inference-models.
+    adapter: roboflow_inference
+    variant: rfdetr-medium
+    revision: "13"
+    package: inference-models==0.39.3
+    approved: true
+    approval:
+      decision: D029
+      date: "2026-10-13"
+    license:
+      code: Apache-2.0
+      weights: CC-BY-4.0
+      commercial_use: restricted
+      notes: >-
+        Universe project page declares CC BY 4.0 (attribution to
+        roboflow-jvuqo/basketball-player-detection-3-ycjdo). Acquired under the
+        Roboflow Public Plan terms: internal, non-commercial use only.
+    weights:
+      # Package files (weights.pth, model_config.json, class_names.txt,
+      # inference_config.json, model_type.json) are copied from the
+      # inference-models download into models/cache/basketball_rfdetr_v13/13/.
+      # `models fetch` cannot download them: the Roboflow API (key from the
+      # macOS Keychain) is required; see docs/MODEL_LICENSES.md.
+      filename: weights.pth
+      url: https://universe.roboflow.com/roboflow-jvuqo/basketball-player-detection-3-ycjdo
+      md5: 01bcdd06ed2e2e13355bf0cf97b391f6  # provider hash, verified on download
+      sha256: b736b3d8e66a8c780ca75bff25f37c80cdcd47db4b6292b4edf72d049fde2668
+      size_bytes: 133809982
+    inference:
+      device_priority: [mps, cpu]
+      # Low floor for the task 020A comparison so weak detections stay visible;
+      # tracking applies its own floors. Not tuned.
+      min_detection_confidence: 0.15
+      confident_detection_confidence: 0.5
+      classes: ["ball", "rim", "player-jump-shot", "ball-in-basket", "player"]
+

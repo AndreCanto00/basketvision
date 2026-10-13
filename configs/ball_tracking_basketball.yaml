@@ -1,0 +1,32 @@
+# Task 020A: TASK 012 ball tracking with the basketball RF-DETR v13 detector.
+# Tracking thresholds are the TASK 012 values, not re-tuned for this model.
+# Every value is recorded in the run outputs.
+# Distances are source pixels of the 2204x1484 recording, times in seconds.
+schema_version: "1.0"
+
+detection:
+  models_config: configs/models.yaml
+  model: basketball_rfdetr_v13  # basketball RF-DETR v13 (D029, task 020A)
+  # Game picture inside the screen recording (same as configs/benchmark.yaml).
+  content_roi: {x1: 115, y1: 109, x2: 2089, y2: 1220}
+  camera_downscale: 4        # phase correlation on a quarter-size picture
+
+tracking:
+  ball_class: ball
+  min_confidence: 0.3        # production floor (D015)
+  confident_confidence: 0.5  # D015: >= 0.5 visually reliable, 0.3-0.5 about half
+  weak_max_gap_sec: 0.1      # weaker detections only continue a track after
+                             # gaps this short (no bridging between FPs)
+  camera_compensation: true
+  camera_min_response: 0.2   # weaker phase-correlation peaks: shift unknown
+  gate_px: 60                # association radius right after an observation
+  gate_growth_px_per_sec: 900  # extra radius per second since the last one
+  max_speed_px_per_sec: 3000 # faster apparent motion is an implausible jump
+  max_gap_sec: 0.5           # a track ends after this long without detections
+  max_interpolation_gap_sec: 0.35  # only shorter gaps are filled (interpolated)
+  min_track_observations: 3  # shorter tracks are noise
+  # 90th percentile of camera-compensated speed between observations; below it
+  # the track is static (bench object, floor mark). On segment_01 static FPs
+  # were <= 154 px/s and a ball held by the referee 373 px/s.
+  static_max_p90_speed_px_per_sec: 200
+  overlay_video_width_px: 1280

@@ -19,6 +19,10 @@ AdapterFactory = Callable[[Path, ModelMetadata, ModelEntry], DetectorAdapter]
 # that kind is actually built, so `import basketvision` never pulls in torch.
 _ADAPTER_PATHS: dict[str, str] = {
     "rfdetr": "basketvision.models.adapters.rfdetr:build_rfdetr_adapter",
+    "roboflow_inference": (
+        "basketvision.models.adapters.roboflow_inference:"
+        "build_roboflow_inference_adapter"
+    ),
 }
 _ADAPTER_OVERRIDES: dict[str, AdapterFactory] = {}
 
