@@ -85,10 +85,14 @@ def project(tmp_path: Path) -> dict[str, Path]:
         )
     )
     ball = tmp_path / "ball_tracks.json"
+    model = {
+        "model_key": "fake", "variant": "Fake", "revision": "1",
+        "weights_sha256": "0" * 64, "device": "cpu",
+    }  # fmt: skip
     ball.write_text(
         json.dumps(
             {
-                "inputs": {"source_video": source},
+                "inputs": {"source_video": source, "model": model},
                 "segment": segment,
                 "frames": ball_frames,
             }
@@ -224,3 +228,64 @@ def test_shots_classify_cli(project: dict[str, Path], tmp_path: Path) -> None:
     argv[argv.index(str(out))] = str(tmp_path / "other")
     assert main(argv) == 2
     assert not (tmp_path / "other").exists()
+
+
+def test_events_fuse_cli(project: dict[str, Path], tmp_path: Path) -> None:
+    from basketvision.events.schema import EventsManifest
+
+    candidates, shots, events = (tmp_path / n for n in ("cand", "shots", "events"))
+    common = [
+        "--hoop-track", str(project["hoop"]), "--ball-tracks", str(project["ball"]),
+        "--ground-truth", str(project["ground_truth"]),
+    ]  # fmt: skip
+    assert (
+        main(["shots", "candidates", *common, "--out", str(candidates), "--no-clips"])
+        == 0
+    )
+    classify = [
+        "shots", "classify", "--candidates", str(candidates / "candidates.json"),
+        *common, "--out", str(shots), "--no-clips",
+    ]  # fmt: skip
+    assert main(classify) == 0
+    argv = [
+        "events",
+        "fuse",
+        "--shots",
+        str(shots / "shots.json"),
+        "--out",
+        str(events),
+    ]
+    assert main(argv) == 0
+
+    manifest = EventsManifest.model_validate_json((events / "events.json").read_text())
+    (event,) = manifest.events
+    assert event.id == "ev_0001" and event.status.value == "made"
+    assert event.anchor_type.value == "observed_rim_crossing"
+    assert event.rim_crossing_sec == event.anchor_sec
+    assert 19.9 <= event.anchor_sec <= 20.05
+    assert event.shot_release_sec is None
+    assert (event.clip.start_sec, event.clip.end_sec) == (
+        pytest.approx(event.anchor_sec - 8),
+        pytest.approx(event.anchor_sec + 4),
+    )
+    evidence = event.evidence[0]
+    assert evidence.frame_refs and len(evidence.frame_refs) == len(
+        evidence.ball_boxes_xyxy
+    )
+    assert {p.stage for p in event.provenance} >= {"ball_detector", "shot_rules"}
+    assert len(manifest.run.inputs) == 4
+    assert (events / "config_snapshot.yaml").read_text().startswith("# TASK 015")
+    assert (
+        json.loads((events / "discarded_candidates.json").read_text())["discarded"]
+        == []
+    )
+    assert "| ev_0001 | made |" in (events / "report.md").read_text()
+    assert main(argv) == 2  # refuses to overwrite
+
+    # An upstream file changed after classification: refuse to fuse.
+    (candidates / "candidates.json").write_text(
+        (candidates / "candidates.json").read_text() + " "
+    )
+    assert main(["events", "fuse", "--shots", str(shots / "shots.json"),
+                 "--out", str(tmp_path / "again")]) == 2  # fmt: skip
+    assert not (tmp_path / "again").exists()

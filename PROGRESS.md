@@ -18,8 +18,10 @@ Normative source: `BasketVision_AI_MVP_Spec.md` version 1.0 (2026-10-12).
 | 012 — Ball tracking and gap handling | Completed; approved | 2026-10-13 | 158 tests pass; segment_01 ball observed 46%, interpolated 6%, missing 48% (detector misses); 35 static FP tracks separated; competing tracks 0.23 s |
 | 013 — Candidate shot windows | Implemented; candidates reviewed by the user | 2026-10-13 | 171 tests pass; segment_01: 5 candidates, both annotated shots covered (2/2), 3 extras confirmed by the user as non-shots (inbound, play in the paint, stoppage) |
 | 014 — Temporal classification rules v1 | Completed; approved | 2026-10-13 | 181 tests pass; segment_01: made (0.88), missed (0.69), 3× not_a_shot — 5/5 agree with the user's labels (thresholds set on these 2 shots: a check, not a validation) |
+| 015 — Event fusion, schema and de-duplication | Implemented; awaiting user review | 2026-10-13 | 205 tests pass; segment_01 events.json: ev_0001 made (anchor 19.52 s, observed rim crossing), ev_0002 missed (anchor 44.15 s, closest observed approach); release null; 3 candidates discarded |
 
 ## Current checkpoint
 
-TASK 014 is approved. TASK 015 (event fusion, schema, de-duplication) is in
-progress.
+TASK 015 is implemented (record: `docs/TASKS/015-event-fusion.md`, D021). The
+user reviews `artifacts/runs/task_015_events/events.json` and `report.md`.
+Next after approval: TASK 016 metrics and matching — not started.

@@ -13,15 +13,16 @@ adapter, and verified weight cache) is approved, and TASK 009 (label-free ball
 benchmark) is approved, TASK 010 (per-scene hoop ROI) is approved, and
 TASK 011 (hoop propagation) is approved, and TASK 012 (ball tracking) is
 approved, TASK 013 (shot candidates) is implemented and reviewed, and TASK 014 (shot
-classification rules) is approved. The
+classification rules) is approved, and TASK 015 (event fusion) is implemented
+and awaiting review. The
 repository provides metadata inspection, PTS-aware JPEG sampling, contact
 sheets, validated atomic segment storage, precise or stream-copy segment
 extraction, source-time event annotation, and offline RF-DETR detection of
 `sports ball` and `person` on sampled frames, manual per-scene hoop ROIs and
 their frame-by-frame propagation, and camera-compensated ball tracking, and
 recall-oriented shot candidate windows classified by explicit rules as made,
-missed, uncertain or not a shot. It does not yet fuse events into
-`events.json` or generate highlights.
+missed, uncertain or not a shot, fused into a validated `events.json`. It does
+not yet compute evaluation metrics or export clips and highlights.
 
 ## Requirements
 
@@ -90,6 +91,9 @@ uv run basketvision shots classify \
   --hoop-track artifacts/runs/hoop_track/segment_01/hoop_track.json \
   --ball-tracks artifacts/runs/ball_track/segment_01/ball_tracks.json \
   --out artifacts/runs/shots/segment_01/
+uv run basketvision events fuse \
+  --shots artifacts/runs/shots/segment_01/shots.json \
+  --out artifacts/runs/events/run_001/
 ```
 
 The inspect command validates the local MP4, calculates its SHA-256, and writes
@@ -128,6 +132,10 @@ annotated shots, a timeline PNG and one review clip per candidate.
 observed ball positions — above the rim, crossing through or outside the rim,
 bounce, exit over the net — and writes `shots.json` with a decision, reason
 codes and a declared heuristic score per candidate, a report and debug clips.
+`events fuse` (config `configs/event_fusion.yaml`) turns one or more
+`shots.json` into a validated `events.json`: observed timestamps only (others
+`null`), a declared anchor, evidence boxes, provenance with SHA-256,
+de-duplication and clip windows; discarded candidates go to a separate file.
 
 The Streamlit app reads the existing metadata/contact sheet, keeps video loading
 opt-in, and atomically writes `data/annotations/segments.json`. Standard mode
@@ -187,3 +195,5 @@ import/export.
   TASK 013 candidate shot windows and results.
 - [`docs/TASKS/014-shot-rules.md`](docs/TASKS/014-shot-rules.md): TASK 014
   made/missed rules, scores and results.
+- [`docs/TASKS/015-event-fusion.md`](docs/TASKS/015-event-fusion.md): TASK 015
+  `events.json` schema, fusion and results.

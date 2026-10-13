@@ -91,6 +91,13 @@ console script `basketvision`
            last downward crossing / bounce / exit over the net
         -> made | missed | uncertain | not_a_shot + reasons + heuristic score
         -> `shots.json`, report, debug clips
+
+console script `basketvision`
+        -> `events fuse` (`configs/event_fusion.yaml`)
+        -> verify shots → candidates → tracks by SHA-256
+        -> declared anchors, evidence, provenance, segment filter,
+           same-hoop de-duplication, ordering, clip windows
+        -> validated `events.json`, `discarded_candidates.json`, report
 ```
 
 The package uses a `src/` layout so imports in tests resolve from the installed
@@ -108,13 +115,14 @@ resolution, the environment, and the lockfile. Unit tests live separately under
 - `data/raw/` holds user-provided media and `artifacts/runs/` holds generated
   reports; both remain gitignored, as does `models/cache/` (verified weights).
 - `configs/` holds versioned configuration (`models.yaml`, `benchmark.yaml`,
-  `hoop_tracking.yaml`, `ball_tracking.yaml`, `shot_candidates.yaml`, `shot_rules.yaml`).
+  `hoop_tracking.yaml`, `ball_tracking.yaml`, `shot_candidates.yaml`, `shot_rules.yaml`,
+  `event_fusion.yaml`).
 - Shared helpers live in `basketvision.utils`; every expected failure derives
   from `basketvision.errors.BasketVisionError`.
 
 ## Deferred architecture
 
-Event fusion, evaluation, and export are
+Evaluation, clip export and montage are
 defined by the normative specification but are not implemented. Those components require their
 respective approved tasks.
 
@@ -215,3 +223,7 @@ evidence; nothing is filtered or labelled made/missed (D019).
 TASK 014 adds `events/shot_rules.py` (pure rules) and
 `events/shot_rules_run.py`, which checks that the candidates were computed from
 the same track files (SHA-256) and reuses the TASK 013 clip renderer (D020).
+
+TASK 015 adds `events/schema.py` (the `events.json` contract), `events/fusion.py`
+(pure anchoring, filtering, de-duplication) and `events/fusion_run.py`
+(D021).

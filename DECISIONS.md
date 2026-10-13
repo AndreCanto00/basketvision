@@ -384,3 +384,21 @@
   clips. Thresholds are fitted to one segment and must be re-checked on more
   annotated footage; missing evidence yields `uncertain`, never a guess.
 
+## D021 — `events.json` with declared anchors and a validating schema
+
+- **Status:** Accepted through TASK 015 authorization
+- **Date:** 2026-10-13
+- **Context:** The spec requires release and rim-crossing times only when
+  observed, a motivated and declared anchor otherwise, null team/points,
+  uncalibrated scores, verifiable evidence, provenance and no duplicates.
+- **Decision:** A Pydantic `EventsManifest` enforces these invariants and is
+  validated before writing. The anchor is the observed crossing through the
+  rim, else the closest observed approach, else the candidate's closest
+  approach, with `anchor_type` naming the source; `shot_release_sec` stays
+  null until a stage observes releases. Fusion verifies the whole input chain
+  by SHA-256, discards `not_a_shot` and out-of-segment drafts into a separate
+  file, merges same-hoop drafts within 2 s (conflicts → `uncertain`), orders
+  by anchor and clips [anchor − 8 s, anchor + 4 s] to the video.
+- **Consequences:** Downstream tasks (metrics, clips, montage) read one
+  validated file; nothing in it is a guessed timestamp.
+

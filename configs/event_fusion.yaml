@@ -1,0 +1,14 @@
+# TASK 015 event fusion. Every value is recorded in the run (config snapshot).
+schema_version: "1.0"
+
+# Event clip around the anchor (spec: [event_time - 8 s, event_time + 4 s]),
+# clipped to the source video.
+clip_pre_sec: 8.0
+clip_post_sec: 4.0
+
+# Two events of the same hoop side whose anchors are this close are one shot
+# (e.g. the same shot found in two overlapping segments or chunks).
+dedupe_window_sec: 2.0
+
+# Evidence: observed ball boxes within this distance of the anchor.
+evidence_half_window_sec: 1.0

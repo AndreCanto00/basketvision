@@ -422,3 +422,37 @@ Written by `basketvision shots classify` (TASK 014) with `report.md` and
   `clip`.
 - No team or points are assigned.
 
+## `events.json` — schema version 1.0
+
+Written by `basketvision events fuse` (TASK 015), validated by
+`basketvision.events.schema.EventsManifest`; with `discarded_candidates.json`,
+`config_snapshot.yaml` and `report.md`.
+
+- `source_video`: `{id, path, duration_sec}`.
+- `run`: `id` (output directory name), `created_at_utc`, `config_snapshot`,
+  `inputs[]` (`path`, `sha256` of every shots, candidates and track file).
+- `events[]`, ordered by `anchor_sec`, IDs `ev_0001`…:
+  - `status`: `made` | `missed` | `uncertain` (`not_a_shot` is never an
+    event); `segment_id`, `candidate_id`, `merged_candidate_ids`;
+  - `shot_release_sec`, `rim_crossing_sec`: seconds from the start of the
+    source, `null` unless observed (rim crossing only through the rim; never
+    for `missed`);
+  - `anchor_sec` and `anchor_type`: `observed_rim_crossing` (equals
+    `rim_crossing_sec`) | `closest_observed_rim_approach` |
+    `candidate_closest_approach` (may rely on an interpolated position);
+  - `team_id`, `player_id`, `points`: always `null`;
+  - `event_score` (heuristic in [0, 1] or `null`),
+    `score_is_calibrated_probability`: always `false`; `reasons[]`;
+  - `evidence[]`: `kind` `ball_rim_trajectory`, `start_sec`, `end_sec`,
+    `frame_refs[]` (`decode_index`, `source_time_sec`), `ball_boxes_xyxy[]`
+    (observed only), `rim_boxes_xyxy[]` (or `null`), `ball_tracks_file`,
+    `ball_tracks_sha256`, `debug_clip`;
+  - `provenance[]`: `stage`, `file`, `sha256`, and for the detector
+    `model_key`, `variant`, `revision`, `weights_sha256`, `device`;
+  - `clip`: `{start_sec, end_sec}` = [anchor − 8 s, anchor + 4 s] clipped to
+    the video, containing the anchor;
+  - `review_reason`: readable text, required for and only for `uncertain`.
+- `discarded_candidates.json`: `discarded[]` with `candidate_id`,
+  `segment_id`, `reason` (`not_a_shot` | `anchor_outside_segment`) and the
+  rule reasons.
+

@@ -110,9 +110,7 @@ def _hoop_render_command(args: argparse.Namespace) -> int:
         raise HoopRoiStorageError(f"Unable to load hoop ROIs: {exc}") from exc
     selection = load_manifest(args.segments, rois.source_video)
     print(
-        render_hoop_check(
-            rois, selection, args.segment, args.out, width_px=args.width
-        )
+        render_hoop_check(rois, selection, args.segment, args.out, width_px=args.width)
     )
     return 0
 
@@ -209,6 +207,38 @@ def _shots_classify_command(args: argparse.Namespace) -> int:
         )
     )
     return 0
+
+
+def _events_fuse_command(args: argparse.Namespace) -> int:
+    from basketvision.events.fusion_run import run_event_fusion
+
+    print(run_event_fusion(args.shots, args.out, config_path=args.config))
+    return 0
+
+
+def _add_events_commands(commands: argparse._SubParsersAction) -> None:
+    events_parser = commands.add_parser("events", help="final event files")
+    events_commands = events_parser.add_subparsers(dest="events_command", required=True)
+    fuse_parser = events_commands.add_parser(
+        "fuse", help="validated, de-duplicated events.json (TASK 015)"
+    )
+    fuse_parser.add_argument(
+        "--shots",
+        type=Path,
+        action="append",
+        required=True,
+        help="shots.json from 'shots classify' (repeat for several segments)",
+    )
+    fuse_parser.add_argument(
+        "--config",
+        type=Path,
+        default=Path("configs/event_fusion.yaml"),
+        help="fusion configuration (default: configs/event_fusion.yaml)",
+    )
+    fuse_parser.add_argument(
+        "--out", type=Path, required=True, help="new output directory"
+    )
+    fuse_parser.set_defaults(handler=_events_fuse_command)
 
 
 def _add_shots_commands(commands: argparse._SubParsersAction) -> None:
@@ -449,9 +479,7 @@ def _add_models_commands(commands: argparse._SubParsersAction) -> None:
     predict_parser.add_argument(
         "--out", type=Path, required=True, help="new output directory"
     )
-    predict_parser.add_argument(
-        "--model", help="model key (default: active_detector)"
-    )
+    predict_parser.add_argument("--model", help="model key (default: active_detector)")
     predict_parser.add_argument(
         "--device",
         choices=[device.value for device in Device],
@@ -567,6 +595,7 @@ def build_parser() -> argparse.ArgumentParser:
     _add_hoop_commands(commands)
     _add_ball_commands(commands)
     _add_shots_commands(commands)
+    _add_events_commands(commands)
     return parser
 
 
