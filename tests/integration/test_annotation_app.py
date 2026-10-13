@@ -16,9 +16,7 @@ def _write_report(path: Path, *, duration_sec: float) -> None:
                     "path": str(path.parent / "video.mp4"),
                     "duration_sec": duration_sec,
                 },
-                "probe": {
-                    "video_stream": {"width_px": 320, "height_px": 240}
-                },
+                "probe": {"video_stream": {"width_px": 320, "height_px": 240}},
             }
         ),
         encoding="utf-8",

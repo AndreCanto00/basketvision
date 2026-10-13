@@ -43,7 +43,7 @@ def test_clean_swish_is_made_with_reasons_and_crossing_time() -> None:
         "exit_through_net",
     ]
     assert abs(result["crossing_dx_widths"]) < 0.1
-    assert 20 * DT <= result["rim_crossing_sec"] <= 21 * DT
+    assert 20 * DT <= result["rim_height_crossing_sec"] <= 21 * DT
     assert 0.9 <= result["score"] <= 1.0
     assert result["score_components"]["coverage"] == 1.0
 
@@ -106,7 +106,7 @@ def test_interpolated_positions_are_never_evidence() -> None:
     ]
     result = classify(samples, CONFIG)
     assert result["decision"] == "uncertain"
-    assert result["rim_crossing_sec"] is None
+    assert result["rim_height_crossing_sec"] is None
 
 
 def test_floor_bounce_below_the_net_is_not_a_rim_bounce() -> None:

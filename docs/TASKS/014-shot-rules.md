@@ -30,8 +30,9 @@ rim widths (dx right, dy down); interpolated positions are never evidence.
    (`bounced_out`); otherwise `uncertain` (`lost_at_rim`).
 
 Secondary codes (`bounced_up`, `exit_outside_net`, …) are attached when seen.
-The rim-crossing time is interpolated between the two straddling
-observations (for TASK 015).
+The rim-height crossing time (`rim_height_crossing_sec`) is interpolated
+between the two straddling observations; it is a crossing *through the rim*
+only when `crossing_dx_widths` is within the rim (for TASK 015).
 
 **Score** (declared heuristic in [0, 1], not a probability; only for
 made/missed): mean of (a) observed fraction of frames within ±0.5 s of the
@@ -87,5 +88,11 @@ key moment, (b) margin of the deciding measurement from its threshold
 
 ## Status
 
-IMPLEMENTED — awaiting the user's review of
-`artifacts/runs/task_014_shot_rules/clips/` and approval.
+COMPLETED — approved by the user on 2026-10-13 ("cand 4 è effettivamente un
+tiro sbagliato, procedi").
+
+Addendum (TASK 015): `classify` also reports the closest **observed** approach
+to the rim (`closest_observed_sec`, `closest_observed_distance_widths`), used
+as the declared anchor when no rim crossing through the rim is observed. The
+decisions are unchanged; `artifacts/runs/task_014_shot_rules/` was regenerated
+with the extra fields.

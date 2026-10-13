@@ -35,10 +35,7 @@ def test_logging_verbosity(verbosity: int, expected_level: int) -> None:
     assert logging.getLogger().level == expected_level
 
 
-
-def test_cli_reports_domain_errors_without_traceback(
-    tmp_path, capsys
-) -> None:
+def test_cli_reports_domain_errors_without_traceback(tmp_path, capsys) -> None:
     exit_code = main(
         ["video", "inspect", str(tmp_path / "missing.mp4"), "--out", str(tmp_path)]
     )

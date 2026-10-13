@@ -13,7 +13,7 @@ adapter, and verified weight cache) is approved, and TASK 009 (label-free ball
 benchmark) is approved, TASK 010 (per-scene hoop ROI) is approved, and
 TASK 011 (hoop propagation) is approved, and TASK 012 (ball tracking) is
 approved, TASK 013 (shot candidates) is implemented and reviewed, and TASK 014 (shot
-classification rules) is implemented and awaiting review. The
+classification rules) is approved. The
 repository provides metadata inspection, PTS-aware JPEG sampling, contact
 sheets, validated atomic segment storage, precise or stream-copy segment
 extraction, source-time event annotation, and offline RF-DETR detection of

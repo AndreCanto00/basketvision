@@ -413,7 +413,10 @@ Written by `basketvision shots classify` (TASK 014) with `report.md` and
   `reasons[]`, `score` and `score_components` (`coverage`, `margin`,
   `agreement`; `null` unless made/missed), `observed_frames`,
   `first_above_rim_sec`, `highest_dy_widths`, `zone_entry_sec`,
-  `rim_crossing_sec`, `crossing_dx_widths`, `exit_below_sec`,
+  `closest_observed_sec`, `closest_observed_distance_widths`,
+  `rim_height_crossing_sec` (last downward crossing of the rim height, through
+  or outside the rim — see `crossing_dx_widths`), `crossing_dx_widths`,
+  `exit_below_sec`,
   `exit_max_dx_widths`, `bounce_rise_widths`, `bounce_top_sec`, `expected`
   (annotated label or `no_annotated_shot`), `agrees` (`null` when uncertain),
   `clip`.

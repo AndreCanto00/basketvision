@@ -61,9 +61,10 @@ def test_inspect_synthetic_mp4_writes_expected_report(
 ) -> None:
     output_directory = tmp_path / "report"
 
-    assert main(
-        ["video", "inspect", str(synthetic_mp4), "--out", str(output_directory)]
-    ) == 0
+    assert (
+        main(["video", "inspect", str(synthetic_mp4), "--out", str(output_directory)])
+        == 0
+    )
 
     report_path = output_directory / "video_report.json"
     report = json.loads(report_path.read_text(encoding="utf-8"))
@@ -113,4 +114,3 @@ def test_inspect_refuses_to_overwrite_report(
 
     assert main(arguments) == 2
     assert "refusing to overwrite" in capsys.readouterr().err
-

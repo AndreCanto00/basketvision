@@ -17,11 +17,9 @@ Normative source: `BasketVision_AI_MVP_Spec.md` version 1.0 (2026-10-12).
 | 011 — Hoop propagation | Completed; approved | 2026-10-13 | 143 tests pass; segment_01 unknown 8.41 s → 1.67 s, box 43.09 s → 49.82 s, no manual visible time lost; leave-one-out 16/18, median 2.0 px |
 | 012 — Ball tracking and gap handling | Completed; approved | 2026-10-13 | 158 tests pass; segment_01 ball observed 46%, interpolated 6%, missing 48% (detector misses); 35 static FP tracks separated; competing tracks 0.23 s |
 | 013 — Candidate shot windows | Implemented; candidates reviewed by the user | 2026-10-13 | 171 tests pass; segment_01: 5 candidates, both annotated shots covered (2/2), 3 extras confirmed by the user as non-shots (inbound, play in the paint, stoppage) |
-| 014 — Temporal classification rules v1 | Implemented; awaiting user review | 2026-10-13 | 181 tests pass; segment_01: made (0.88), missed (0.69), 3× not_a_shot — 5/5 agree with the user's labels (thresholds set on these 2 shots: a check, not a validation) |
+| 014 — Temporal classification rules v1 | Completed; approved | 2026-10-13 | 181 tests pass; segment_01: made (0.88), missed (0.69), 3× not_a_shot — 5/5 agree with the user's labels (thresholds set on these 2 shots: a check, not a validation) |
 
 ## Current checkpoint
 
-TASK 014 is implemented (record: `docs/TASKS/014-shot-rules.md`, D020). The
-user reviews `artifacts/runs/task_014_shot_rules/clips/` and `report.md`.
-Next after approval: TASK 015 event fusion, schema and de-duplication — not
-started.
+TASK 014 is approved. TASK 015 (event fusion, schema, de-duplication) is in
+progress.

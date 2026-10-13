@@ -203,7 +203,7 @@ def test_shots_classify_cli(project: dict[str, Path], tmp_path: Path) -> None:
     (shot,) = payload["shots"]
     assert shot["decision"] == "made"
     assert shot["expected"] == "made" and shot["agrees"] is True
-    assert 19.9 <= shot["rim_crossing_sec"] <= 20.05
+    assert 19.9 <= shot["rim_height_crossing_sec"] <= 20.05
     assert "not a probability" in payload["score_definition"]
     assert payload["summary"] == {
         "candidates": 1,

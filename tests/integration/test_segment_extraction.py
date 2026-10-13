@@ -92,17 +92,20 @@ def test_precise_extraction_preserves_audio_and_time_mapping(
     source, selection_manifest = extraction_input
     output = tmp_path / "extracted"
 
-    assert main(
-        [
-            "video",
-            "extract",
-            str(source),
-            "--segments",
-            str(selection_manifest),
-            "--out",
-            str(output),
-        ]
-    ) == 0
+    assert (
+        main(
+            [
+                "video",
+                "extract",
+                str(source),
+                "--segments",
+                str(selection_manifest),
+                "--out",
+                str(output),
+            ]
+        )
+        == 0
+    )
 
     segment = output / "pilot.mp4"
     extraction = json.loads(
@@ -117,11 +120,13 @@ def test_precise_extraction_preserves_audio_and_time_mapping(
     assert record["source_end_sec"] == 60.5
     assert record["time_mapping"]["source_origin_sec"] == 0.5
     assert record["time_mapping"]["media_pts_origin_sec"] >= 0.0
-    assert record["output"]["media_start_time_sec"] == (
-        record["time_mapping"]["media_pts_origin_sec"]
+    assert (
+        record["output"]["media_start_time_sec"]
+        == (record["time_mapping"]["media_pts_origin_sec"])
     )
-    assert "media_pts_sec - media_pts_origin_sec" in (
-        record["time_mapping"]["media_pts_to_source"]
+    assert (
+        "media_pts_sec - media_pts_origin_sec"
+        in (record["time_mapping"]["media_pts_to_source"])
     )
     assert record["output"]["duration_sec"] == pytest.approx(60.0, abs=0.1)
     assert abs(record["output"]["duration_error_sec"]) <= 0.1
@@ -161,19 +166,22 @@ def test_stream_copy_is_explicitly_marked_keyframe_limited(
     source, selection_manifest = extraction_input
     output = tmp_path / "copied"
 
-    assert main(
-        [
-            "video",
-            "extract",
-            str(source),
-            "--segments",
-            str(selection_manifest),
-            "--out",
-            str(output),
-            "--mode",
-            "stream-copy",
-        ]
-    ) == 0
+    assert (
+        main(
+            [
+                "video",
+                "extract",
+                str(source),
+                "--segments",
+                str(selection_manifest),
+                "--out",
+                str(output),
+                "--mode",
+                "stream-copy",
+            ]
+        )
+        == 0
+    )
 
     extraction = json.loads(
         (output / "segments_manifest.json").read_text(encoding="utf-8")
@@ -184,8 +192,6 @@ def test_stream_copy_is_explicitly_marked_keyframe_limited(
         "audio_codec": "copy",
         "video_codec": "copy",
     }
-    assert record["extraction"]["boundary_accuracy"] == (
-        "keyframe_limited_stream_copy"
-    )
+    assert record["extraction"]["boundary_accuracy"] == ("keyframe_limited_stream_copy")
     assert record["extraction"]["duration_tolerance_sec"] is None
     assert record["extraction"]["duration_check"] == "not_applicable"

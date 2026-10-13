@@ -101,8 +101,8 @@ def _render_report(payload: dict[str, Any], config: ShotRulesConfig) -> str:
         "",
         "## Decisions",
         "",
-        "| Candidate | Window (s) | Decision | Score | Reasons | Rim crossing (s) | "
-        "Annotation | Agrees |",
+        "| Candidate | Window (s) | Decision | Score | Reasons | "
+        "Rim-height crossing (s) | Annotation | Agrees |",
         "|---|---|---|---:|---|---:|---|---|",
     ]
     for shot in payload["shots"]:
@@ -110,8 +110,8 @@ def _render_report(payload: dict[str, Any], config: ShotRulesConfig) -> str:
         score = "–" if shot["score"] is None else f"{shot['score']:.2f}"
         crossing = (
             "–"
-            if shot["rim_crossing_sec"] is None
-            else f"{shot['rim_crossing_sec']:.2f}"
+            if shot["rim_height_crossing_sec"] is None
+            else f"{shot['rim_height_crossing_sec']:.2f}"
         )
         lines.append(
             f"| {shot['candidate_id']} | "

@@ -185,6 +185,7 @@ def classify(samples: Sequence[Sample], config: ShotRulesConfig) -> dict[str, An
         for o in observed
         if o[2] <= -config.above_min_widths and abs(o[1]) <= config.above_max_dx_widths
     ]
+    closest = min(observed, key=lambda o: o[1] ** 2 + o[2] ** 2, default=None)
     result: dict[str, Any] = {
         "decision": None,
         "reasons": [],
@@ -201,8 +202,12 @@ def classify(samples: Sequence[Sample], config: ShotRulesConfig) -> dict[str, An
             ),
             default=None,
         ),
+        "closest_observed_sec": None if closest is None else closest[0],
+        "closest_observed_distance_widths": None
+        if closest is None
+        else round((closest[1] ** 2 + closest[2] ** 2) ** 0.5, 3),
         "zone_entry_sec": None,
-        "rim_crossing_sec": None,
+        "rim_height_crossing_sec": None,
         "crossing_dx_widths": None,
         "exit_below_sec": None,
         "exit_max_dx_widths": None,
@@ -245,7 +250,7 @@ def classify(samples: Sequence[Sample], config: ShotRulesConfig) -> dict[str, An
         dx = last["dx_widths"]
         exit_kind, exit_sec, exit_dx = _exit(observed, key_time, config)
         result |= {
-            "rim_crossing_sec": round(key_time, 3),
+            "rim_height_crossing_sec": round(key_time, 3),
             "crossing_dx_widths": round(dx, 3),
             "exit_below_sec": exit_sec,
             "exit_max_dx_widths": round(exit_dx, 3),
