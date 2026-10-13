@@ -193,6 +193,24 @@ def _shots_candidates_command(args: argparse.Namespace) -> int:
     return 0
 
 
+def _shots_classify_command(args: argparse.Namespace) -> int:
+    from basketvision.events.shot_rules_run import run_shot_rules
+
+    print(
+        run_shot_rules(
+            args.candidates,
+            args.hoop_track,
+            args.ball_tracks,
+            args.out,
+            config_path=args.config,
+            ground_truth_path=args.ground_truth,
+            write_clips=not args.no_clips,
+            progress=lambda message: print(message, file=sys.stderr),
+        )
+    )
+    return 0
+
+
 def _add_shots_commands(commands: argparse._SubParsersAction) -> None:
     shots_parser = commands.add_parser("shots", help="shot candidates and events")
     shots_commands = shots_parser.add_subparsers(dest="shots_command", required=True)
@@ -226,6 +244,40 @@ def _add_shots_commands(commands: argparse._SubParsersAction) -> None:
         "--no-clips", action="store_true", help="skip the per-candidate clips"
     )
     candidates_parser.set_defaults(handler=_shots_candidates_command)
+
+    classify_parser = shots_commands.add_parser(
+        "classify",
+        help="explicit made/missed/uncertain/not_a_shot rules on the candidates "
+        "(TASK 014)",
+    )
+    classify_parser.add_argument(
+        "--candidates", type=Path, required=True, help="candidates.json (TASK 013)"
+    )
+    classify_parser.add_argument(
+        "--hoop-track", type=Path, required=True, help="hoop_track.json (TASK 011)"
+    )
+    classify_parser.add_argument(
+        "--ball-tracks", type=Path, required=True, help="ball_tracks.json (TASK 012)"
+    )
+    classify_parser.add_argument(
+        "--config",
+        type=Path,
+        default=Path("configs/shot_rules.yaml"),
+        help="rules configuration (default: configs/shot_rules.yaml)",
+    )
+    classify_parser.add_argument(
+        "--ground-truth",
+        type=Path,
+        default=Path("data/annotations/ground_truth.json"),
+        help="annotated shots for the comparison (skipped if absent)",
+    )
+    classify_parser.add_argument(
+        "--out", type=Path, required=True, help="new output directory"
+    )
+    classify_parser.add_argument(
+        "--no-clips", action="store_true", help="skip the debug clips"
+    )
+    classify_parser.set_defaults(handler=_shots_classify_command)
 
 
 def _add_ball_commands(commands: argparse._SubParsersAction) -> None:

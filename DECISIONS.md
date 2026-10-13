@@ -366,3 +366,21 @@
   are expected and passed on with evidence (e.g. ball never above the rim) for
   TASK 014 to reject with explicit rules.
 
+## D020 — Made/missed rules on observed rim crossings, bounces and exits
+
+- **Status:** Accepted through TASK 014 authorization
+- **Date:** 2026-10-13
+- **Context:** The spec asks for explicit geometric/temporal rules with reason
+  codes and a declared heuristic score, no speculative heuristics and no
+  training. Only two real shots are available.
+- **Decision:** Classify each TASK 013 candidate from observed (never
+  interpolated) ball positions in rim widths: `not_a_shot` if never above the
+  rim; otherwise decide on the last downward crossing of the rim height
+  (through the rim plus an exit over the net → made; outside → missed), or on
+  a bounce at rim height followed by the ball leaving (missed); everything
+  else `uncertain`. Score = mean(coverage, margin, agreement), documented as
+  not a probability. Thresholds in `configs/shot_rules.yaml`.
+- **Consequences:** Decisions are explainable frame by frame in the debug
+  clips. Thresholds are fitted to one segment and must be re-checked on more
+  annotated footage; missing evidence yields `uncertain`, never a guess.
+

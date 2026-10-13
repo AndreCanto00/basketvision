@@ -398,3 +398,24 @@ Written by `basketvision shots candidates` (TASK 013) with `report.md`,
   `triggers`.
 - No candidate carries a made/missed label.
 
+## `shots.json` — schema version 1.0
+
+Written by `basketvision shots classify` (TASK 014) with `report.md` and
+`clips/cand_NNNN.mp4` (unless `--no-clips`).
+
+- `config`, `config_path`, `score_definition`; `inputs` (candidates, hoop
+  track, ball tracks, ground truth paths with SHA-256, `source_video`);
+  `segment`; `ground_truth_match` (as in `candidates.json`).
+- `summary`: `candidates`, `decisions` (counts), `decided`, `agreeing`,
+  `uncertain`, `events_without_candidate`.
+- `shots[]`, one per candidate: `candidate_id`, `start_sec`, `end_sec`,
+  `hoop_side`, `decision` (`made` | `missed` | `uncertain` | `not_a_shot`),
+  `reasons[]`, `score` and `score_components` (`coverage`, `margin`,
+  `agreement`; `null` unless made/missed), `observed_frames`,
+  `first_above_rim_sec`, `highest_dy_widths`, `zone_entry_sec`,
+  `rim_crossing_sec`, `crossing_dx_widths`, `exit_below_sec`,
+  `exit_max_dx_widths`, `bounce_rise_widths`, `bounce_top_sec`, `expected`
+  (annotated label or `no_annotated_shot`), `agrees` (`null` when uncertain),
+  `clip`.
+- No team or points are assigned.
+

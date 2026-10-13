@@ -1,0 +1,42 @@
+# TASK 014 temporal classification rules v1 (made | missed | uncertain |
+# not_a_shot). Distances in rim widths relative to the rim point of TASK 013
+# (dx right, dy down); times in seconds. Only OBSERVED ball positions are
+# evidence; interpolated ones are never used. Every value is recorded in
+# shots.json. Thresholds were set on the single pilot segment (2 real shots).
+schema_version: "1.0"
+
+# "Above the rim": dy <= -above_min_widths within |dx| <= above_max_dx_widths.
+above_min_widths: 0.3
+above_max_dx_widths: 3.0
+
+# Rim zone around the rim point: |dx| <= zone_dx_widths, |dy| <= zone_dy_widths.
+zone_dx_widths: 1.0
+zone_dy_widths: 1.0
+
+# Half the rim diameter seen from the side (the hoop box is one rim wide).
+rim_half_width_widths: 0.5
+
+# A downward crossing of the rim height is measured between two consecutive
+# observations at most this far apart, and only within the zone horizontally.
+crossing_max_gap_sec: 0.3
+
+# After a crossing: the ball must be seen at least exit_min_drop_widths below
+# the rim within exit_window_sec; "through the net" if every observation on the
+# way stays within exit_max_dx_widths of the rim centre.
+exit_window_sec: 0.7
+exit_min_drop_widths: 1.0
+exit_max_dx_widths: 0.6
+
+# Bounce: after entering the zone, the ball rises by at least
+# bounce_min_rise_widths within bounce_window_sec, staying within
+# bounce_max_dx_widths horizontally and no lower than the zone (dy <=
+# zone_dy_widths), so a floor bounce under the net does not count.
+bounce_window_sec: 0.8
+bounce_min_rise_widths: 0.5
+bounce_max_dx_widths: 1.5
+
+# Score component: observed fraction of time within +/- this around the key
+# rim moment.
+coverage_window_sec: 0.5
+
+clip_width_px: 960

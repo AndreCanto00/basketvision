@@ -84,6 +84,13 @@ console script `basketvision`
         -> near / approach / lost-found triggers -> de-duplicated,
            non-overlapping windows with evidence and uncertainty flags
         -> `candidates.json`, report, timeline PNG, per-candidate clips
+
+console script `basketvision`
+        -> `shots classify` (`configs/shot_rules.yaml`)
+        -> per candidate: observed ball only -> above rim? rim zone?
+           last downward crossing / bounce / exit over the net
+        -> made | missed | uncertain | not_a_shot + reasons + heuristic score
+        -> `shots.json`, report, debug clips
 ```
 
 The package uses a `src/` layout so imports in tests resolve from the installed
@@ -101,13 +108,13 @@ resolution, the environment, and the lockfile. Unit tests live separately under
 - `data/raw/` holds user-provided media and `artifacts/runs/` holds generated
   reports; both remain gitignored, as does `models/cache/` (verified weights).
 - `configs/` holds versioned configuration (`models.yaml`, `benchmark.yaml`,
-  `hoop_tracking.yaml`, `ball_tracking.yaml`, `shot_candidates.yaml`).
+  `hoop_tracking.yaml`, `ball_tracking.yaml`, `shot_candidates.yaml`, `shot_rules.yaml`).
 - Shared helpers live in `basketvision.utils`; every expected failure derives
   from `basketvision.errors.BasketVisionError`.
 
 ## Deferred architecture
 
-Event classification and fusion, evaluation, and export are
+Event fusion, evaluation, and export are
 defined by the normative specification but are not implemented. Those components require their
 respective approved tasks.
 
@@ -204,3 +211,7 @@ missing ball time is never filled beyond the configured short gaps (D018).
 TASK 013 adds the `events` package: `events/shot_candidates.py` (pure) and
 `events/shot_candidates_run.py`. Candidates are recall-oriented and carry
 evidence; nothing is filtered or labelled made/missed (D019).
+
+TASK 014 adds `events/shot_rules.py` (pure rules) and
+`events/shot_rules_run.py`, which checks that the candidates were computed from
+the same track files (SHA-256) and reuses the TASK 013 clip renderer (D020).

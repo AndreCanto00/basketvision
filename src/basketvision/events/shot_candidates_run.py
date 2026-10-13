@@ -46,7 +46,7 @@ class ShotCandidatesError(BasketVisionError):
     """Raised when candidate detection cannot run on the given inputs."""
 
 
-def _load_json(path: Path, what: str) -> dict[str, Any]:
+def load_json_file(path: Path, what: str) -> dict[str, Any]:
     try:
         return json.loads(path.read_text(encoding="utf-8"))
     except (OSError, json.JSONDecodeError) as exc:
@@ -89,7 +89,7 @@ def join_tracks(hoop: dict[str, Any], ball: dict[str, Any]) -> list[FrameState]:
     return frames
 
 
-def _events(
+def annotated_events(
     ground_truth_path: Path | None, source_id: str, segment_id: str
 ) -> tuple[list[dict[str, Any]], str | None]:
     if ground_truth_path is None or not ground_truth_path.exists():
@@ -199,14 +199,17 @@ def render_timeline(
     image.save(path)
 
 
-def _render_clips(
+def render_candidate_clips(
     source_path: Path,
     frame_size: tuple[int, int],
     states: list[FrameState],
     result: dict[str, Any],
     width_px: int,
     directory: Path,
+    *,
+    titles: dict[str, str] | None = None,
 ) -> list[str]:
+    """One clip per candidate; ``titles`` adds a third header line per clip."""
     candidates = result["candidates"]
     if not candidates:
         return []
@@ -260,7 +263,10 @@ def _render_clips(
                     width=3,
                 )
             candidate = candidates[current]
-            draw.rectangle((0, 0, size[0], 46), fill=(0, 0, 0))
+            title = (titles or {}).get(candidate["candidate_id"])
+            draw.rectangle((0, 0, size[0], 68 if title else 46), fill=(0, 0, 0))
+            if title:
+                draw.text((6, 45), title, fill=(120, 230, 255), font=font)
             draw.text(
                 (6, 3),
                 f"{candidate['candidate_id']}  source {state.time_sec:8.3f} s  "
@@ -376,13 +382,13 @@ def run_shot_candidates(
         )
     config = load_shot_candidates_config(config_path)
     hoop_file, ball_file = Path(hoop_track_path), Path(ball_tracks_path)
-    hoop = _load_json(hoop_file, "hoop track")
-    ball = _load_json(ball_file, "ball tracks")
+    hoop = load_json_file(hoop_file, "hoop track")
+    ball = load_json_file(ball_file, "ball tracks")
     states = join_tracks(hoop, ball)
     segment = ball["segment"]
     source = ball["inputs"]["source_video"]
     gt_path = None if ground_truth_path is None else Path(ground_truth_path)
-    events, gt_sha = _events(gt_path, source["id"], segment["id"])
+    events, gt_sha = annotated_events(gt_path, source["id"], segment["id"])
 
     result = find_candidates(
         states, config, start_sec=segment["start_sec"], end_sec=segment["end_sec"]
@@ -437,7 +443,7 @@ def run_shot_candidates(
         if write_clips:
             if progress is not None:
                 progress(f"rendering {len(result['candidates'])} candidate clips")
-            clips = _render_clips(
+            clips = render_candidate_clips(
                 Path(source["path"]),
                 (source["frame_width_px"], source["frame_height_px"]),
                 states,

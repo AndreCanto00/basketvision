@@ -179,3 +179,48 @@ def test_mismatched_inputs_are_refused(
     ]  # fmt: skip
     assert main(argv) == 2
     assert not (tmp_path / "x").exists()
+
+
+def test_shots_classify_cli(project: dict[str, Path], tmp_path: Path) -> None:
+    candidates = tmp_path / "candidates"
+    first = [
+        "shots", "candidates", "--hoop-track", str(project["hoop"]),
+        "--ball-tracks", str(project["ball"]),
+        "--ground-truth", str(project["ground_truth"]),
+        "--out", str(candidates), "--no-clips",
+    ]  # fmt: skip
+    assert main(first) == 0
+    out = tmp_path / "shots"
+    argv = [
+        "shots", "classify",
+        "--candidates", str(candidates / "candidates.json"),
+        "--hoop-track", str(project["hoop"]), "--ball-tracks", str(project["ball"]),
+        "--ground-truth", str(project["ground_truth"]), "--out", str(out),
+    ]  # fmt: skip
+    assert main(argv) == 0
+
+    payload = json.loads((out / "shots.json").read_text())
+    (shot,) = payload["shots"]
+    assert shot["decision"] == "made"
+    assert shot["expected"] == "made" and shot["agrees"] is True
+    assert 19.9 <= shot["rim_crossing_sec"] <= 20.05
+    assert "not a probability" in payload["score_definition"]
+    assert payload["summary"] == {
+        "candidates": 1,
+        "decisions": {"made": 1},
+        "decided": 1,
+        "agreeing": 1,
+        "uncertain": 0,
+        "events_without_candidate": [],
+    }
+    assert (out / shot["clip"]).stat().st_size > 0
+    assert "| cand_0001 |" in (out / "report.md").read_text()
+    assert main(argv) == 2  # refuses to overwrite
+
+    # Tracks that differ from the ones the candidates were computed from.
+    changed = tmp_path / "ball_changed.json"
+    changed.write_text(project["ball"].read_text() + " ")
+    argv[argv.index(str(project["ball"]))] = str(changed)
+    argv[argv.index(str(out))] = str(tmp_path / "other")
+    assert main(argv) == 2
+    assert not (tmp_path / "other").exists()
