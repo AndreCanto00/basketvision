@@ -1,4 +1,4 @@
-"""Local Streamlit UI for segment selection and manual ground truth."""
+"""Local Streamlit UI for segment selection, manual ground truth and roster."""
 
 from __future__ import annotations
 
@@ -11,6 +11,16 @@ from pathlib import Path
 import streamlit as st
 from pydantic import ValidationError
 
+from basketvision.annotation.roster import (
+    RosterStorageError,
+    RosterTeam,
+    format_players,
+    load_roster,
+    parse_players,
+    remove_team,
+    save_roster_atomic,
+    upsert_team,
+)
 from basketvision.annotation.schema import (
     STANDARD_MIN_SEGMENT_DURATION_SEC,
     Difficulty,
@@ -21,6 +31,7 @@ from basketvision.annotation.schema import (
     SegmentManifest,
     SegmentReview,
     SelectionMode,
+    SourceVideo,
     resolve_anchor_sec,
 )
 from basketvision.annotation.storage import (
@@ -44,6 +55,7 @@ DEFAULT_FRAMES = "artifacts/runs/task_003_frames"
 DEFAULT_SEGMENTS = "data/annotations/segments.json"
 DEFAULT_EXTRACTED_SEGMENTS = "data/segments"
 DEFAULT_GROUND_TRUTH = "data/annotations/ground_truth.json"
+DEFAULT_ROSTER = "data/annotations/roster.json"
 
 
 @st.cache_data(show_spinner=False)
@@ -604,10 +616,97 @@ def _ground_truth_ui(
             st.error(str(exc))
 
 
+def _roster_ui(source_video: SourceVideo, roster_path: Path) -> None:
+    st.divider()
+    st.header("Roster delle squadre")
+    st.caption(
+        "Estensione squadre e giocatori · le due squadre di questa partita, con "
+        f"i colori di maglia e, se vuoi, numeri e nomi. Salvato in {roster_path}."
+    )
+    st.warning(
+        "Inserisci solo ciò che conosci di questa partita: il roster è l'unica "
+        "fonte di squadre, numeri e nomi, non il tabellone."
+    )
+    try:
+        roster = load_roster(roster_path, source_video)
+    except RosterStorageError as exc:
+        st.error(str(exc))
+        return
+
+    if roster.teams:
+        st.dataframe(
+            [
+                {
+                    "team_id": team.team_id,
+                    "nome": team.name,
+                    "colori maglia": team.jersey_colors,
+                    "giocatori": len(team.players),
+                }
+                for team in roster.teams
+            ],
+            hide_index=True,
+            width="stretch",
+        )
+    if roster.is_complete:
+        st.success("Roster completo: due squadre.")
+    else:
+        st.info(f"Squadre inserite: {len(roster.teams)}/2.")
+
+    choices = ["Nuova"] + [team.team_id for team in roster.teams]
+    selected = st.selectbox("Squadra da modificare", choices, key="roster_team")
+    existing = roster.team(selected) if selected != "Nuova" else None
+    with st.form("roster_team_form"):
+        team_id = st.text_input(
+            "ID squadra (es. home, away)",
+            value=existing.team_id if existing else "",
+            disabled=existing is not None,
+        )
+        name = st.text_input("Nome squadra", value=existing.name if existing else "")
+        jersey_colors = st.text_input(
+            "Colori di maglia (descrizione)",
+            value=existing.jersey_colors if existing else "",
+        )
+        players_text = st.text_area(
+            "Giocatori (facoltativo): uno per riga, «numero nome» o solo «numero»",
+            value=format_players(existing.players) if existing else "",
+        )
+        annotator = st.text_input(
+            "Annotatore",
+            value=roster.annotator
+            if roster.teams
+            else os.getenv("BASKETVISION_ANNOTATOR", "user"),
+        )
+        submitted = st.form_submit_button("Salva squadra", type="primary")
+
+    if submitted:
+        try:
+            team = RosterTeam(
+                team_id=team_id.strip(),
+                name=name.strip(),
+                jersey_colors=jersey_colors.strip(),
+                players=parse_players(players_text),
+            )
+            updated = upsert_team(
+                roster.model_copy(update={"annotator": annotator.strip()}), team
+            )
+            save_roster_atomic(updated, roster_path)
+            st.success(f"Squadra '{team.team_id}' salvata.")
+            st.rerun()
+        except (ValueError, ValidationError, RosterStorageError) as exc:
+            st.error(str(exc))
+
+    if existing is not None and st.button(
+        "Elimina squadra", type="secondary", key="roster_delete"
+    ):
+        save_roster_atomic(remove_team(roster, existing.team_id), roster_path)
+        st.success(f"Squadra '{existing.team_id}' eliminata.")
+        st.rerun()
+
+
 def main() -> None:
     st.set_page_config(page_title="BasketVision — Annotazione", layout="wide")
     st.title("BasketVision — Segmenti e ground truth")
-    st.caption("TASK 004–006 · tempi relativi all'MP4 sorgente")
+    st.caption("TASK 004–006, 023 · tempi relativi all'MP4 sorgente")
 
     report_path = Path(os.getenv("BASKETVISION_VIDEO_REPORT", DEFAULT_REPORT))
     frames_directory = Path(os.getenv("BASKETVISION_FRAMES_DIR", DEFAULT_FRAMES))
@@ -618,6 +717,7 @@ def main() -> None:
     ground_truth_path = Path(
         os.getenv("BASKETVISION_GROUND_TRUTH_PATH", DEFAULT_GROUND_TRUTH)
     )
+    roster_path = Path(os.getenv("BASKETVISION_ROSTER_PATH", DEFAULT_ROSTER))
 
     try:
         report = _read_report(str(report_path))
@@ -780,6 +880,8 @@ def main() -> None:
         _ground_truth_ui(manifest, extracted_directory, ground_truth_path)
     else:
         st.info("Completa la selezione dei segmenti prima di annotare la ground truth.")
+
+    _roster_ui(source_video, roster_path)
 
 
 if __name__ == "__main__":

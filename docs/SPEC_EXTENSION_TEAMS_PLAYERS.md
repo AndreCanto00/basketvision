@@ -48,7 +48,7 @@ quando leggibile, **il suo numero di maglia**, con evidenze verificabili; altrim
 
 - **`data/annotations/roster.json`** (fornito dall'utente, gitignored): squadre con `team_id`,
   nome, descrizione dei colori di maglia; giocatori opzionali `{number, name}`.
-- **`ground_truth.json` schema 1.2:** per ogni annotazione campi opzionali
+- **`ground_truth.json` schema 1.1** (corretto da "1.2", D033): per ogni annotazione campi opzionali
   `shooter_team_id`, `shooter_jersey_number` (`null` = non osservabile), più un file separato
   di etichette dei crop per la valutazione delle squadre.
 - **`events.json` schema 1.1:** per ogni evento oggetto `shooter` annullabile con

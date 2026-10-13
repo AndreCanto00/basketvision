@@ -225,3 +225,86 @@ def test_import_validates_selection_identity(
     )
     with pytest.raises(GroundTruthStorageError, match="different source"):
         import_ground_truth_atomic(payload, other_selection, path)
+
+
+def _manifest(selection: SegmentManifest, **values) -> GroundTruthManifest:
+    return GroundTruthManifest(
+        selection_mode=selection.selection_mode,
+        source_video=selection.source_video,
+        segments=selection.segments,
+        **values,
+    )
+
+
+def test_new_ground_truth_is_schema_1_1_with_unannotated_shooters(
+    selection: SegmentManifest, tmp_path: Path
+) -> None:
+    ground_truth = load_ground_truth(tmp_path / "missing.json", selection)
+    assert ground_truth.schema_version == "1.1"
+    annotation = _annotation()
+    assert annotation.shooter_reviewed is False
+    assert (annotation.shooter_team_id, annotation.shooter_jersey_number) == (
+        None,
+        None,
+    )
+
+
+def test_shooter_fields_null_means_not_observable_only_when_reviewed(
+    selection: SegmentManifest,
+) -> None:
+    observed = _annotation().model_copy(
+        update={
+            "shooter_reviewed": True,
+            "shooter_team_id": "home",
+            "shooter_jersey_number": "00",
+        }
+    )
+    not_observable = _annotation(event_id="event_0002").model_copy(
+        update={"shooter_reviewed": True}
+    )
+    manifest = _manifest(selection, annotations=[observed, not_observable])
+    reloaded = GroundTruthManifest.model_validate_json(manifest.model_dump_json())
+    assert reloaded.annotations[0].shooter_jersey_number == "00"
+    assert reloaded.annotations[1].shooter_team_id is None
+
+    payload = _annotation().model_dump()
+    with pytest.raises(ValidationError, match="shooter_reviewed"):
+        GroundTruthAnnotation(**(payload | {"shooter_team_id": "home"}))
+    for bad in ({"shooter_jersey_number": "100"}, {"shooter_team_id": "bad id"}):
+        with pytest.raises(ValidationError):
+            GroundTruthAnnotation(**(payload | {"shooter_reviewed": True} | bad))
+
+
+def test_schema_1_0_file_loads_and_saves_unchanged(
+    selection: SegmentManifest, tmp_path: Path
+) -> None:
+    # A file exactly as written before schema 1.1 (no shooter keys).
+    legacy = _manifest(selection, schema_version="1.0", annotations=[_annotation()])
+    text = legacy.model_dump_json(indent=2) + "\n"
+    assert "shooter" not in text
+    path = tmp_path / "ground_truth.json"
+    path.write_text(text, encoding="utf-8")
+
+    loaded = load_ground_truth(path, selection)
+    assert loaded.schema_version == "1.0"
+    edited = upsert_annotation(loaded, _annotation(reviewed=True))
+    save_ground_truth_atomic(edited, path)
+    saved = path.read_text(encoding="utf-8")
+    assert '"schema_version": "1.0"' in saved and "shooter" not in saved
+
+
+def test_schema_1_0_refuses_shooters_until_upgraded(
+    selection: SegmentManifest,
+) -> None:
+    legacy = _manifest(selection, schema_version="1.0", annotations=[_annotation()])
+    shooter = _annotation().model_copy(update={"shooter_reviewed": True})
+    with pytest.raises(ValidationError, match=r"schema 1\.1"):
+        _manifest(selection, schema_version="1.0", annotations=[shooter])
+
+    upgraded = legacy.upgraded()
+    assert upgraded.schema_version == "1.1"
+    updated = upsert_annotation(upgraded, shooter)
+    assert updated.annotations[0].shooter_reviewed is True
+    assert '"shooter_reviewed":true' in updated.model_dump_json()
+    with pytest.raises(ValidationError):
+        _manifest(selection, schema_version="1.2")

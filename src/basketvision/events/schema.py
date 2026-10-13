@@ -3,19 +3,35 @@
 All times are seconds from the start of the source MP4 (PTS timeline, never
 ``frame_index / nominal_fps``). ``shot_release_sec`` and ``rim_crossing_sec``
 are ``null`` unless observed; ``anchor_sec`` always exists and
-``anchor_type`` declares where it comes from. Team, player and points are
-always ``null``. ``event_score`` is a heuristic, never a probability.
+``anchor_type`` declares where it comes from. ``event_score`` is a heuristic,
+never a probability. ``points`` is always ``null``.
+
+Schema 1.1 (teams/players extension, D033) adds a nullable ``shooter`` per
+event; top-level ``team_id`` / ``player_id`` mirror it. Schema 1.0 files stay
+readable: they have no shooter, null team/player, and are written back
+without the ``shooter`` key.
 """
 
 from __future__ import annotations
 
 from enum import StrEnum
 from itertools import pairwise
-from typing import Literal
+from typing import Any, Literal
 
-from pydantic import Field, model_validator
+from pydantic import (
+    Field,
+    SerializerFunctionWrapHandler,
+    model_serializer,
+    model_validator,
+)
 
-from basketvision.annotation.schema import SourceVideo, StrictModel
+from basketvision.annotation.roster import player_id_for
+from basketvision.annotation.schema import (
+    ID_PATTERN,
+    JERSEY_NUMBER_PATTERN,
+    SourceVideo,
+    StrictModel,
+)
 
 
 class EventStatus(StrEnum):
@@ -92,6 +108,57 @@ class Clip(StrictModel):
         return self
 
 
+class ShooterFrame(StrictModel):
+    """A frame showing the chosen shooter's player box (source pixels)."""
+
+    decode_index: int = Field(ge=0)
+    source_time_sec: float = Field(ge=0)
+    player_box_xyxy: Box
+
+
+class Shooter(StrictModel):
+    """Who took the shot, as far as it was observed (schema 1.1).
+
+    Each value is null unless observed with evidence; scores are heuristics
+    in [0, 1], never calibrated probabilities. The name can only come from the
+    user's roster for the same team and number.
+    """
+
+    track_id: int | None = Field(default=None, ge=1)
+    team_id: str | None = Field(default=None, pattern=ID_PATTERN)
+    jersey_number: str | None = Field(default=None, pattern=JERSEY_NUMBER_PATTERN)
+    player_name: str | None = Field(default=None, min_length=1, max_length=200)
+    method: str = Field(min_length=1)
+    attribution_score: float | None = Field(default=None, ge=0, le=1)
+    team_score: float | None = Field(default=None, ge=0, le=1)
+    jersey_score: float | None = Field(default=None, ge=0, le=1)
+    score_is_calibrated_probability: Literal[False] = False
+    evidence_frames: list[ShooterFrame] = Field(min_length=1)
+    provenance: list[Provenance] = Field(min_length=1)
+
+    @model_validator(mode="after")
+    def consistent(self) -> Shooter:
+        if (self.track_id, self.team_id, self.jersey_number) == (None, None, None):
+            raise ValueError(
+                "a shooter needs a track, a team or a number; use shooter null"
+            )
+        if self.player_name is not None and (
+            self.team_id is None or self.jersey_number is None
+        ):
+            raise ValueError("a player name needs both team_id and jersey_number")
+        for score, value in (
+            ("team_score", self.team_id),
+            ("jersey_score", self.jersey_number),
+        ):
+            if getattr(self, score) is not None and value is None:
+                raise ValueError(f"{score} without the value it scores")
+        return self
+
+    @property
+    def player_id(self) -> str | None:
+        return player_id_for(self.team_id, self.jersey_number)
+
+
 class Event(StrictModel):
     id: str = Field(pattern=r"^ev_\d{4,}$")
     status: EventStatus
@@ -102,8 +169,8 @@ class Event(StrictModel):
     rim_crossing_sec: float | None = Field(default=None, ge=0)
     anchor_sec: float = Field(ge=0)
     anchor_type: AnchorType
-    team_id: None = None
-    player_id: None = None
+    team_id: str | None = Field(default=None, pattern=ID_PATTERN)
+    player_id: str | None = None
     points: None = None
     event_score: float | None = Field(default=None, ge=0, le=1)
     score_is_calibrated_probability: Literal[False] = False
@@ -112,9 +179,17 @@ class Event(StrictModel):
     provenance: list[Provenance] = Field(min_length=1)
     clip: Clip
     review_reason: str | None = None
+    shooter: Shooter | None = None
 
     @model_validator(mode="after")
     def consistent(self) -> Event:
+        expected_team = None if self.shooter is None else self.shooter.team_id
+        expected_player = None if self.shooter is None else self.shooter.player_id
+        if (self.team_id, self.player_id) != (expected_team, expected_player):
+            raise ValueError(
+                "team_id and player_id must mirror the shooter "
+                f"({expected_team!r}, {expected_player!r})"
+            )
         if self.status is EventStatus.UNCERTAIN:
             if not self.review_reason or not self.review_reason.strip():
                 raise ValueError("an uncertain event needs a readable review_reason")
@@ -154,7 +229,8 @@ class RunInfo(StrictModel):
 
 
 class EventsManifest(StrictModel):
-    schema_version: Literal["1.0"] = "1.0"
+    # The fusion stage still writes 1.0 until shooters are produced (TASK 030).
+    schema_version: Literal["1.0", "1.1"] = "1.0"
     source_video: SourceVideo
     run: RunInfo
     events: list[Event]
@@ -176,4 +252,15 @@ class EventsManifest(StrictModel):
             ]
             if max(times) > duration:
                 raise ValueError(f"event '{event.id}' extends past the source video")
+            if self.schema_version == "1.0" and event.shooter is not None:
+                raise ValueError("shooters need events schema 1.1")
         return self
+
+    @model_serializer(mode="wrap")
+    def _serialize(self, handler: SerializerFunctionWrapHandler) -> dict[str, Any]:
+        data = handler(self)
+        if self.schema_version == "1.0":
+            # Keep 1.0 files byte-identical to those written before 1.1.
+            for event in data.get("events", []):
+                event.pop("shooter", None)
+        return data

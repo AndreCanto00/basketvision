@@ -177,8 +177,8 @@ resolution, the environment, and the lockfile. Unit tests live separately under
 
 The whole 2:55 pilot video runs as one segment (TASK 021, D031). Chunked
 processing with overlap for longer games, resume inside a stage, automatic rim
-localisation, release-time estimation and team/player identification (D027)
-are not implemented.
+localisation, release-time estimation and team/player identification (D027; contracts
+only, D033) are not implemented.
 
 ## Runtime constraints
 
@@ -289,3 +289,10 @@ TASK 017 adds the `export` package with `export/clips.py` (D023); TASK 018
 adds `export/montage.py` (D025) and `video/sampling.read_presentation_times`
 (frame times from packets, no decoding). TASK 019 adds
 `export/debug_video.py`, the `review` package and `apps/review_app.py` (D026).
+
+TASK 023 (teams/players extension, D033) adds `annotation/roster.py` (roster
+contract and storage) and the roster section of `apps/annotation_app.py`, and
+versions two contracts: ground truth 1.1 (shooter fields) and `events.json`
+1.1 (`shooter`). Both schemas read 1.0 and 1.1 and write 1.0 files back
+without the new keys, so existing files and their SHA-256 bindings are
+unchanged; the pipeline still writes `events.json` 1.0.

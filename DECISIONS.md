@@ -600,3 +600,44 @@
 - **Consequences:** Reproducing the pilot needs the video, the three
   annotation files, a Roboflow API key and network access once; afterwards
   everything runs offline.
+
+## D033 — Scope extended to the shooter's team and number; contracts first
+
+- **Status:** Accepted — the user started the extension on 2026-10-13
+  ("Esegui solo TASK 023") and chose the three options below at the start of
+  the task
+- **Context:** D027 recorded the user's wish for teams and players;
+  `docs/SPEC_EXTENSION_TEAMS_PLAYERS.md` (TASK 023–031) plans it. Spec §0
+  excludes individual player recognition, and `events.json` 1.0 forces
+  `team_id` / `player_id` to `null`.
+- **Decision:**
+  1. The scope formally includes, for this extension only, the team and
+     jersey number of the shooter of each detected shot, a player name only
+     from the user's roster, and the count of made shots per team. Points,
+     score, scoreboard OCR, advanced statistics and face or biometric
+     recognition stay excluded. Every value is `null` unless observed with
+     evidence.
+  2. `roster.json` 1.0 (two teams, jersey-colour description, optional
+     `{number, name}` players; numbers are text so `0` ≠ `00`) is the only
+     source of team IDs, numbers and names; it is a gitignored annotation
+     bound to the source video, edited in the annotation app.
+  3. `ground_truth.json` **1.1** (not the "1.2" written in the extension
+     spec, which skipped a version: the file was at 1.0; corrected in the
+     spec at the user's choice) adds `shooter_reviewed`, `shooter_team_id`,
+     `shooter_jersey_number`. `shooter_reviewed` separates "not annotated
+     yet" from "annotated, not observable", which a single `null` could not.
+  4. `events.json` **1.1** adds a nullable `shooter` (track, team, number,
+     roster name, method, declared heuristic scores, evidence frames,
+     provenance); top-level `team_id` / `player_id` (`<team_id>#<number>`)
+     must mirror it.
+  5. Compatibility: 1.0 files of both kinds load unchanged and are written
+     back byte-identical (no new keys), so existing SHA-256 bindings stay
+     valid. The fusion stage keeps writing `events.json` 1.0 until TASK 030
+     produces shooters.
+  6. `player_tracks.json`, the crop-label file and shooter corrections in
+     `reviewed_events.json` are recorded as draft contracts in
+     `docs/DATA_CONTRACTS.md` and implemented in the task that first writes
+     them (TASK 026, 025, 030).
+- **Consequences:** No new dependency, model or data. New ground-truth files
+  are 1.1; the existing 1.0 ground truth stays 1.0 until shooters are
+  annotated (TASK 025, via `GroundTruthManifest.upgraded()`).

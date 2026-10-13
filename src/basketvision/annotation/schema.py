@@ -4,8 +4,16 @@ from __future__ import annotations
 
 from enum import StrEnum
 from itertools import pairwise
+from typing import Any
 
-from pydantic import BaseModel, ConfigDict, Field, model_validator
+from pydantic import (
+    BaseModel,
+    ConfigDict,
+    Field,
+    SerializerFunctionWrapHandler,
+    model_serializer,
+    model_validator,
+)
 
 
 def resolve_anchor_sec(
@@ -25,6 +33,15 @@ def resolve_anchor_sec(
 STANDARD_MIN_SEGMENT_DURATION_SEC = 120.0
 PILOT_MIN_SEGMENT_DURATION_SEC = 60.0
 MAX_SEGMENT_DURATION_SEC = 300.0
+
+ID_PATTERN = r"^[A-Za-z0-9][A-Za-z0-9_-]{0,63}$"
+# Jersey numbers are text: "0" and "00" are different numbers.
+JERSEY_NUMBER_PATTERN = r"^[0-9]{1,2}$"
+
+# Ground truth 1.1 adds the shooter fields (teams/players extension, D033);
+# 1.0 files stay readable and are written back without them.
+GROUND_TRUTH_LATEST_VERSION = "1.1"
+SHOOTER_FIELDS = ("shooter_reviewed", "shooter_team_id", "shooter_jersey_number")
 
 
 class Difficulty(StrEnum):
@@ -149,9 +166,23 @@ class GroundTruthAnnotation(StrictModel):
     notes: str = Field(default="", max_length=4000)
     reviewed: bool = False
     observability: Observability = Observability.EVALUABLE
+    # Schema 1.1. ``shooter_reviewed`` false: the shooter is not annotated yet
+    # and both values are null. True: the annotator looked for the shooter;
+    # a null value then means "not observable".
+    shooter_reviewed: bool = False
+    shooter_team_id: str | None = Field(default=None, pattern=ID_PATTERN)
+    shooter_jersey_number: str | None = Field(
+        default=None, pattern=JERSEY_NUMBER_PATTERN
+    )
 
     @model_validator(mode="after")
     def validate_annotation_semantics(self) -> GroundTruthAnnotation:
+        if not self.shooter_reviewed and (
+            self.shooter_team_id is not None or self.shooter_jersey_number is not None
+        ):
+            raise ValueError(
+                "shooter team or number requires shooter_reviewed to be true"
+            )
         if (
             self.shot_release_sec is not None
             and self.rim_crossing_sec is not None
@@ -178,7 +209,9 @@ class SegmentReview(StrictModel):
 
 
 class GroundTruthManifest(StrictModel):
-    schema_version: str = Field(default="1.0", pattern=r"^1\.0$")
+    schema_version: str = Field(
+        default=GROUND_TRUTH_LATEST_VERSION, pattern=r"^1\.[01]$"
+    )
     selection_mode: SelectionMode
     source_video: SourceVideo
     segments: list[Segment] = Field(min_length=1, max_length=3)
@@ -225,7 +258,28 @@ class GroundTruthManifest(StrictModel):
         unknown_reviews = set(review_ids) - set(segment_by_id)
         if unknown_reviews:
             raise ValueError("segment review references an unknown segment")
+        if self.schema_version == "1.0" and any(
+            annotation.shooter_reviewed for annotation in self.annotations
+        ):
+            raise ValueError(
+                "shooter annotations need ground-truth schema 1.1; "
+                "upgrade the manifest first"
+            )
         return self
+
+    @model_serializer(mode="wrap")
+    def _serialize(self, handler: SerializerFunctionWrapHandler) -> dict[str, Any]:
+        data = handler(self)
+        if self.schema_version == "1.0":
+            # Keep 1.0 files byte-compatible with readers that predate 1.1.
+            for annotation in data.get("annotations", []):
+                for field in SHOOTER_FIELDS:
+                    annotation.pop(field, None)
+        return data
+
+    def upgraded(self) -> GroundTruthManifest:
+        """The same content declared as the latest schema version."""
+        return self.model_copy(update={"schema_version": GROUND_TRUTH_LATEST_VERSION})
 
     @property
     def is_complete(self) -> bool:

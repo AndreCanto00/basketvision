@@ -187,6 +187,7 @@ def test_annotation_app_loads_ground_truth_editor_for_extracted_segment(
     app.run()
 
     saved = json.loads(ground_truth_path.read_text(encoding="utf-8"))
+    assert saved["schema_version"] == "1.1"
     assert saved["annotations"] == [
         {
             "event_id": "event_0001",
@@ -199,6 +200,9 @@ def test_annotation_app_loads_ground_truth_editor_for_extracted_segment(
             "notes": "",
             "reviewed": True,
             "observability": "evaluable",
+            "shooter_reviewed": False,
+            "shooter_team_id": None,
+            "shooter_jersey_number": None,
         }
     ]
 
@@ -209,3 +213,62 @@ def test_annotation_app_loads_ground_truth_editor_for_extracted_segment(
     completed = json.loads(ground_truth_path.read_text(encoding="utf-8"))
     assert completed["segment_reviews"][0]["completed"] is True
     assert any("Ground truth completa" in item.value for item in app.success)
+
+
+def test_annotation_app_edits_the_roster(tmp_path: Path, monkeypatch) -> None:
+    report = tmp_path / "video_report.json"
+    roster_path = tmp_path / "annotations" / "roster.json"
+    _write_report(report, duration_sec=175.0)
+    monkeypatch.setenv("BASKETVISION_VIDEO_REPORT", str(report))
+    monkeypatch.setenv("BASKETVISION_FRAMES_DIR", str(tmp_path / "frames"))
+    monkeypatch.setenv(
+        "BASKETVISION_SEGMENTS_PATH", str(tmp_path / "annotations" / "segments.json")
+    )
+    monkeypatch.setenv("BASKETVISION_EXTRACTED_SEGMENTS_DIR", str(tmp_path / "x"))
+    monkeypatch.setenv(
+        "BASKETVISION_GROUND_TRUTH_PATH", str(tmp_path / "annotations" / "gt.json")
+    )
+    monkeypatch.setenv("BASKETVISION_ROSTER_PATH", str(roster_path))
+
+    app_path = Path(__file__).parents[2] / "apps" / "annotation_app.py"
+    app = AppTest.from_file(str(app_path), default_timeout=30).run()
+    assert not app.exception
+    assert any(item.value == "Roster delle squadre" for item in app.header)
+    assert any("Squadre inserite: 0/2" in item.value for item in app.info)
+
+    def form_inputs():
+        # The roster form follows the segment form (one text input there).
+        return app.text_input[1:]
+
+    for team_id, name, colors, players in [
+        ("home", "Casa", "bianco", "7 Anna Rossi\n00"),
+        ("away", "Ospiti", "blu scuro", ""),
+    ]:
+        team_id_input, name_input, colors_input, _ = form_inputs()
+        team_id_input.set_value(team_id)
+        name_input.set_value(name)
+        colors_input.set_value(colors)
+        app.text_area[-1].set_value(players)
+        next(b for b in app.button if b.label == "Salva squadra").click()
+        app.run()
+        assert not app.exception and not app.error
+
+    saved = json.loads(roster_path.read_text(encoding="utf-8"))
+    assert saved["schema_version"] == "1.0"
+    assert saved["source_video"]["id"] == "test-source"
+    assert [team["team_id"] for team in saved["teams"]] == ["away", "home"]
+    assert saved["teams"][1]["players"] == [
+        {"number": "7", "name": "Anna Rossi"},
+        {"number": "00", "name": None},
+    ]
+    assert any("Roster completo" in item.value for item in app.success)
+
+    # Invalid player lines are reported, nothing is written.
+    before = roster_path.read_text(encoding="utf-8")
+    app.selectbox(key="roster_team").select("home")
+    app.run()
+    app.text_area[-1].set_value("seven Anna")
+    next(b for b in app.button if b.label == "Salva squadra").click()
+    app.run()
+    assert any("line 1" in item.value for item in app.error)
+    assert roster_path.read_text(encoding="utf-8") == before

@@ -37,7 +37,7 @@ Nine shots from one video are an anecdote, not an accuracy estimate — see
 git clone <repository> basketvision && cd basketvision
 uv sync --locked
 uv run basketvision --help
-uv run pytest -q          # 248 tests, about 30 s
+uv run pytest -q          # 284 tests, about 30 s
 ```
 
 ## Inputs that are not in Git
@@ -51,6 +51,7 @@ provided locally:
 | `data/annotations/segments.json` | the segment(s) to process | `apps/annotation_app.py` (selection), or copy |
 | `data/annotations/hoop_rois.json` | rim keyframes | `apps/hoop_roi_app.py`, or copy |
 | `data/annotations/ground_truth.json` | annotated shots (optional, for metrics) | `apps/annotation_app.py`, or copy |
+| `data/annotations/roster.json` | the two teams, jersey colours, optional numbers/names (teams/players extension, not used by `run` yet) | `apps/annotation_app.py`, "Roster delle squadre" |
 | `models/cache/` | verified model weights | `basketvision models fetch` (below) |
 
 ## Models
@@ -181,7 +182,10 @@ predict | benchmark`, `hoop render`. Run any command with `--help`.
   chunking. There is no resume inside a stage.
 - **Speed:** ≈ 67 ms per frame for detection on MPS; the rim leave-one-out
   check repeats the propagation once per keyframe and dominates the run time.
-- No team, player, points, or score-bug reading (a planned extension, D027).
+- No team, player, points, or score-bug reading yet. The teams/players
+  extension (D027, D033) has its contracts in place (TASK 023): roster,
+  ground truth 1.1, `events.json` 1.1 with a `shooter`; nothing produces
+  shooters yet.
 
 ## Licenses and assets
 
@@ -203,7 +207,7 @@ Full records: [`docs/MODEL_LICENSES.md`](docs/MODEL_LICENSES.md),
 ## Project records
 
 - [`ARCHITECTURE.md`](ARCHITECTURE.md) — modules and boundaries.
-- [`DECISIONS.md`](DECISIONS.md) — accepted decisions (D001–D032).
+- [`DECISIONS.md`](DECISIONS.md) — accepted decisions (D001–D033).
 - [`PROGRESS.md`](PROGRESS.md) — status of every task and future work.
 - [`docs/DATA_CONTRACTS.md`](docs/DATA_CONTRACTS.md) — JSON contracts.
 - [`docs/TASKS/`](docs/TASKS/) — one record per task with its evidence;

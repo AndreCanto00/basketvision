@@ -29,18 +29,19 @@ Normative source: `BasketVision_AI_MVP_Spec.md` version 1.0 (2026-10-12).
 | 021 — Whole-video run | Completed; approved | 2026-10-13 | 243 tests pass; basketball v13: made TP 4 / FP 0 / FN 0, 5/5 missed shots found (3 missed, 2 uncertain); COCO: made 3/4 (event_0008 uncertain); highlights 28.0 s |
 
 | 022 — Packaging and handoff | Completed; approved | 2026-10-13 | 248 tests pass; `basketvision run` + Roboflow `models fetch`; clean-checkout run reproduces TASK 021 exactly (9/9 events, made 4/0/0) in 42.5 min; README, CLAUDE.md, extension plan |
+| 023 — Contracts, roster and schema 1.1 | Completed; awaiting approval | 2026-10-13 | 284 tests pass; `roster.json` 1.0 + editor in the annotation app; ground truth 1.1 and `events.json` 1.1 (shooter); all real 1.0 files reload byte-identical; scope extension D033 |
+
 ## Current checkpoint
 
-MVP complete through TASK 022 (`docs/TASKS/022-packaging-handoff.md`),
-approved by the user on 2026-10-13. Next phase: teams and players,
-`docs/SPEC_EXTENSION_TEAMS_PLAYERS.md`, starting with TASK 023 (contracts,
-roster, schema 1.1) in a new session; see `CLAUDE.md`.
+MVP complete through TASK 022, approved on 2026-10-13. Teams/players
+extension (`docs/SPEC_EXTENSION_TEAMS_PLAYERS.md`): TASK 023 done
+(`docs/TASKS/023-contracts-roster-schema.md`), awaiting the user's approval.
+Next proposed: TASK 024 (player and jersey-number feasibility probe, GATE).
 
 ## Future tasks
 
 | Task | Title | Gate |
 |---|---|---|
-| 023 | Contracts, roster and schema 1.1 | STOP |
 | 024 | Player and jersey-number feasibility probe | GATE: team only or team + number |
 | 025 | Ground truth for teams and shooters | STOP |
 | 026 | Player tracking | STOP |

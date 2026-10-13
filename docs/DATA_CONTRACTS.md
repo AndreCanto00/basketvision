@@ -149,12 +149,13 @@ The output directory must not already exist. All clips are created in a staging
 directory, probed and validated, then the complete directory is published with
 an atomic rename.
 
-## `ground_truth.json` — schema version 1.0
+## `ground_truth.json` — schema versions 1.0 and 1.1
 
-Implemented by TASK 006 and written atomically by the Streamlit application.
-The top level contains:
+Implemented by TASK 006 and written atomically by the Streamlit application;
+version 1.1 (TASK 023, D033) adds the shooter fields below. The top level
+contains:
 
-- `schema_version`: `"1.0"`;
+- `schema_version`: `"1.0"` or `"1.1"` (new files are created as 1.1);
 - `selection_mode`: copied from the approved segment manifest;
 - `source_video`: source ID, path, and duration;
 - `segments`: an exact snapshot of the approved segment definitions;
@@ -169,7 +170,19 @@ Each annotation contains:
 - required `anchor_sec` (shown in the UI as the automatically selected
   "momento principale");
 - `annotator`, `notes`, `reviewed`, and `observability`;
-- `observability`: `evaluable` or `not_evaluable`.
+- `observability`: `evaluable` or `not_evaluable`;
+- schema 1.1 only:
+  - `shooter_reviewed` (default `false`): whether the annotator has looked for
+    the shooter of this shot;
+  - `shooter_team_id`: a `team_id` of the roster, or `null`;
+  - `shooter_jersey_number`: jersey number as text (`^[0-9]{1,2}$`, so `"0"`
+    and `"00"` differ), or `null`.
+
+  With `shooter_reviewed: false` both values must be `null` (not annotated
+  yet). With `true`, a `null` value means "not observable". The values must
+  come from the video, never from the scoreboard; `team_id` is checked
+  against `roster.json` by `RosterManifest.check_shooter` where both files
+  are used (the ground-truth file does not embed the roster).
 
 All event times are finite seconds relative to the original source MP4 and must
 lie inside the referenced segment. When both optional event times exist,
@@ -195,6 +208,38 @@ inferred from event counts.
 Loading or importing rejects a different source ID/duration, selection mode, or
 segment snapshot. Saves and imports use a same-directory temporary file,
 flush/fsync, and atomic replacement.
+
+**Compatibility.** A 1.0 file loads unchanged and is saved back as 1.0 without
+the shooter keys (byte-identical to the format readers before 1.1 accept). A
+1.0 manifest refuses `shooter_reviewed: true`; `GroundTruthManifest.upgraded()`
+declares it 1.1 first. Versions other than 1.0 and 1.1 are rejected.
+
+## `roster.json` — schema version 1.0
+
+Implemented by TASK 023 (`basketvision.annotation.roster`), edited in the
+"Roster delle squadre" section of `apps/annotation_app.py`, stored at
+`data/annotations/roster.json` (gitignored; path override
+`BASKETVISION_ROSTER_PATH`). The roster is the only source of team IDs,
+numbers and names for later stages.
+
+- `schema_version`: `"1.0"`;
+- `source_video`: `{id, path, duration_sec}`; loading for another video is
+  refused;
+- `teams[]`: at most two, sorted by `team_id`; unique IDs and unique names
+  (case-insensitive):
+  - `team_id`: `^[A-Za-z0-9][A-Za-z0-9_-]{0,63}$` (e.g. `home`, `away`);
+  - `name`: non-empty text;
+  - `jersey_colors`: non-empty free-text description of the jersey colours;
+  - `players[]` (optional): `{number, name}`, `number` as text
+    `^[0-9]{1,2}$`, unique per team; `name` optional (`null`);
+- `annotator`.
+
+The roster is complete when both teams exist; players stay optional. A
+player ID is `<team_id>#<number>` and exists only when both are known.
+`check_shooter(team_id, jersey_number, player_name)` accepts a number that
+the team does not list (lists may be partial) but requires the team to exist
+and any name to match the roster entry for that team and number. Writes are
+atomic like the other annotation files.
 
 ## `configs/models.yaml` — schema version 1.0
 
@@ -422,11 +467,13 @@ Written by `basketvision shots classify` (TASK 014) with `report.md` and
   `clip`.
 - No team or points are assigned.
 
-## `events.json` — schema version 1.0
+## `events.json` — schema versions 1.0 and 1.1
 
 Written by `basketvision events fuse` (TASK 015), validated by
 `basketvision.events.schema.EventsManifest`; with `discarded_candidates.json`,
-`config_snapshot.yaml` and `report.md`.
+`config_snapshot.yaml` and `report.md`. The fusion stage writes 1.0; the
+schema reads both versions and 1.1 is written once shooters are produced
+(TASK 030).
 
 - `source_video`: `{id, path, duration_sec}`.
 - `run`: `id` (output directory name), `created_at_utc`, `config_snapshot`,
@@ -440,7 +487,9 @@ Written by `basketvision events fuse` (TASK 015), validated by
   - `anchor_sec` and `anchor_type`: `observed_rim_crossing` (equals
     `rim_crossing_sec`) | `closest_observed_rim_approach` |
     `candidate_closest_approach` (may rely on an interpolated position);
-  - `team_id`, `player_id`, `points`: always `null`;
+  - `team_id`, `player_id`: `null` in 1.0; in 1.1 they mirror `shooter`
+    (`shooter.team_id` and `<team_id>#<jersey_number>`, both `null` without a
+    shooter); `points`: always `null`;
   - `event_score` (heuristic in [0, 1] or `null`),
     `score_is_calibrated_probability`: always `false`; `reasons[]`;
   - `evidence[]`: `kind` `ball_rim_trajectory`, `start_sec`, `end_sec`,
@@ -452,7 +501,21 @@ Written by `basketvision events fuse` (TASK 015), validated by
   - `clip`: `{start_sec, end_sec}` = [anchor − `clip_pre_sec`, anchor +
     `clip_post_sec`] (5 s / 2 s, D024) clipped to the video, containing the
     anchor;
-  - `review_reason`: readable text, required for and only for `uncertain`.
+  - `review_reason`: readable text, required for and only for `uncertain`;
+  - `shooter` (1.1 only; `null` when not attributed): `track_id` (player
+    track in `player_tracks.json`, ≥ 1, or `null`), `team_id` (roster),
+    `jersey_number` (text), `player_name` (only from the roster, needs team
+    and number), `method` (non-empty name of the attribution method),
+    heuristic scores `attribution_score`, `team_score`, `jersey_score` in
+    [0, 1] or `null` (a score needs the value it scores),
+    `score_is_calibrated_probability: false`, `evidence_frames[]` (at least
+    one: `decode_index`, `source_time_sec`, `player_box_xyxy` source pixels),
+    `provenance[]` (as above, at least one). A shooter needs at least a
+    track, a team or a number; otherwise it is `null`.
+- **Compatibility:** 1.0 files load unchanged and are written back without
+  the `shooter` key (byte-identical, so `reviewed_events.json` bindings by
+  SHA-256 stay valid); a 1.0 manifest refuses shooters and non-null
+  team/player.
 - `discarded_candidates.json`: `discarded[]` with `candidate_id`,
   `segment_id`, `reason` (`not_a_shot` | `anchor_outside_segment`) and the
   rule reasons.
@@ -535,3 +598,28 @@ Written by `basketvision export debug-video` (TASK 019) with one
 - `videos[]`: `segment`, `path`, `frames`, `first_frame_source_sec`,
   `nominal_fps` (source time is printed on every frame).
 
+## Draft contracts of the teams/players extension (not implemented)
+
+Recorded in TASK 023 as the agreed shape; each is implemented, with its
+Pydantic model and tests, in the task that first writes the file, and may be
+refined there with a recorded decision.
+
+- **`player_tracks.json`** (TASK 026): `schema_version`, `source_video`,
+  `segment`, `inputs` (detections path + SHA-256), `model` provenance and
+  tracker name/version/configuration; `tracks[]` with `track_id` (int ≥ 1),
+  `class` summary, `start_sec`, `end_sec`, `points[]` (`decode_index`,
+  `source_time_sec`, `box` source-pixel xyxy, `class_name`,
+  `detection_confidence`, `status` observed | interpolated); later stages add
+  per track the estimated `team_id` with a heuristic `team_score` and the
+  method (TASK 027), and `number_reads[]` (`decode_index`, `text`,
+  `score`, `reader`) (TASK 028). Unknown values stay `null`.
+- **Crop labels for team evaluation** (TASK 025), e.g.
+  `data/annotations/team_crop_labels.json` (gitignored): `source_video`,
+  roster SHA-256, sampling description, `crops[]` with `crop_id`,
+  `decode_index`, `source_time_sec`, `box`, `label` (a roster `team_id` |
+  `referee` | `other` | `not_evaluable`), `annotator`, plus a completion
+  review like the ground truth.
+- **Shooter corrections in `reviewed_events.json`** (TASK 030): a correction
+  may carry `shooter_team_id` and `shooter_jersey_number` (roster-checked,
+  `null` = not observable), still bound to `events.json` by SHA-256; the
+  predictions are never edited.
