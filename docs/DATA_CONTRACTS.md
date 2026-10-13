@@ -512,3 +512,26 @@ there is at least one made event, `highlights.mp4`.
   time − output start)), `output` (`path`, `sha256`, `probe`,
   `duration_error_sec`, `audio_video_drift_sec`).
 
+## `reviewed_events.json` — schema version 1.0
+
+Written by `apps/review_app.py` (TASK 019), next to `events.json` by default.
+
+- `events_path`, `events_sha256` (must equal the current `events.json`, or
+  the file is refused), `events_run_id`.
+- `reviews[]`, one per key:
+  - correction: `event_id`, `original_status`, `reviewed_status`
+    (`made` | `missed` | `uncertain` | `not_a_shot`), `anchor_sec` (only if
+    corrected), `note`, `reviewer`, `reviewed_at_utc`;
+  - addition: `added_id` (`add_0001`…), `reviewed_status` (not
+    `not_a_shot`), `anchor_sec` (required), `note`, `reviewer`,
+    `reviewed_at_utc`.
+
+## `debug_manifest.json` — schema version 1.0
+
+Written by `basketvision export debug-video` (TASK 019) with one
+`debug_<segment_id>.mp4` per segment.
+
+- `events_path`, `events_sha256`, `events_run_id`, `legend`.
+- `videos[]`: `segment`, `path`, `frames`, `first_frame_source_sec`,
+  `nominal_fps` (source time is printed on every frame).
+

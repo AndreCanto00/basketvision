@@ -466,3 +466,18 @@
 - **Consequences:** Montage time is exact relative to source frames; cost grows
   with the total highlight length, not the game length.
 
+## D026 — Reviews in a separate file bound to the predictions by SHA-256
+
+- **Status:** Accepted through TASK 019 authorization
+- **Date:** 2026-10-13
+- **Context:** The spec requires corrections without silently mutating the
+  original predictions, and errors that can be investigated visually.
+- **Decision:** `reviewed_events.json` stores per-event corrections and added
+  missing shots, bound to one `events.json` by SHA-256; if the predictions
+  change, old reviews are refused, never re-applied silently. The debug video
+  is rebuilt from the verified input chain recorded in `events.json` and shows
+  each stage's decision on every frame. The review app is read-only towards
+  predictions.
+- **Consequences:** A new pipeline run invalidates earlier reviews by design;
+  carrying reviews across runs would need an explicit migration step.
+

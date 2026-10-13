@@ -288,6 +288,22 @@ def test_events_fuse_cli(project: dict[str, Path], tmp_path: Path) -> None:
     assert "| ev_0001 | made |" in (events / "report.md").read_text()
     assert main(argv) == 2  # refuses to overwrite
 
+    # Debug overlay of the run: one video per segment, every native frame.
+    debug = tmp_path / "debug"
+    assert main(["export", "debug-video", "--events", str(events / "events.json"),
+                 "--width", "160", "--out", str(debug)]) == 0  # fmt: skip
+    debug_manifest = json.loads((debug / "debug_manifest.json").read_text())
+    (video,) = debug_manifest["videos"]
+    assert video["path"] == "debug_segment_01.mp4" and video["frames"] == 600
+    assert (debug / video["path"]).stat().st_size > 0
+    from basketvision.export.debug_video import chains, frame_annotations
+
+    (chain,) = chains(manifest)
+    annotations = frame_annotations(chain, manifest)
+    at_anchor = [a for a in annotations if a["at_anchor"]]
+    assert at_anchor and all(a["event"].id == "ev_0001" for a in at_anchor)
+    assert all(abs(a["time_sec"] - event.anchor_sec) <= 0.15 for a in at_anchor)
+
     # An upstream file changed after classification: refuse to fuse.
     (candidates / "candidates.json").write_text(
         (candidates / "candidates.json").read_text() + " "

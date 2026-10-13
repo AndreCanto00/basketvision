@@ -249,6 +249,20 @@ def _export_montage_command(args: argparse.Namespace) -> int:
     return 0
 
 
+def _export_debug_command(args: argparse.Namespace) -> int:
+    from basketvision.export.debug_video import render_debug_videos
+
+    print(
+        render_debug_videos(
+            args.events,
+            args.out,
+            width_px=args.width,
+            progress=lambda message: print(message, file=sys.stderr),
+        )
+    )
+    return 0
+
+
 def _add_export_commands(commands: argparse._SubParsersAction) -> None:
     export_parser = commands.add_parser("export", help="video exports from events")
     export_commands = export_parser.add_subparsers(dest="export_command", required=True)
@@ -298,6 +312,18 @@ def _add_export_commands(commands: argparse._SubParsersAction) -> None:
         "--out", type=Path, required=True, help="new output directory"
     )
     montage_parser.set_defaults(handler=_export_montage_command)
+
+    debug_parser = export_commands.add_parser(
+        "debug-video", help="per-segment debug overlay of a run (TASK 019)"
+    )
+    debug_parser.add_argument("--events", type=Path, required=True, help="events.json")
+    debug_parser.add_argument(
+        "--width", type=int, default=1280, help="output width in pixels"
+    )
+    debug_parser.add_argument(
+        "--out", type=Path, required=True, help="new output directory"
+    )
+    debug_parser.set_defaults(handler=_export_debug_command)
 
 
 def _add_evaluate_command(commands: argparse._SubParsersAction) -> None:

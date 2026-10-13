@@ -16,7 +16,8 @@ approved, TASK 013 (shot candidates) is implemented and reviewed, and TASK 014 (
 classification rules) is approved, TASK 015 (event fusion) is
 approved, TASK 016 (metrics and matching)
 is approved, TASK 017 (clip generator) is
-approved, and TASK 018 (montage) is implemented and awaiting review. The
+approved, TASK 018 (montage) is approved, and
+TASK 019 (debug overlay and review UI) is implemented and awaiting review. The
 repository provides metadata inspection, PTS-aware JPEG sampling, contact
 sheets, validated atomic segment storage, precise or stream-copy segment
 extraction, source-time event annotation, and offline RF-DETR detection of
@@ -24,8 +25,8 @@ extraction, source-time event annotation, and offline RF-DETR detection of
 their frame-by-frame propagation, and camera-compensated ball tracking, and
 recall-oriented shot candidate windows classified by explicit rules as made,
 missed, uncertain or not a shot, fused into a validated `events.json` and evaluated against the annotations, and
-individual event clips and a highlights montage. It has no review UI yet and
-has not been run on the full game.
+individual event clips, a highlights montage, a debug overlay video and a
+review app. It has not yet been run on the whole video.
 
 ## Requirements
 
@@ -104,6 +105,10 @@ uv run basketvision export clips --events artifacts/runs/events/run_001/events.j
   --out artifacts/exports/run_001_clips/
 uv run basketvision export montage --events artifacts/runs/events/run_001/events.json \
   --out artifacts/exports/run_001_montage/
+uv run basketvision export debug-video --events artifacts/runs/events/run_001/events.json \
+  --out artifacts/exports/run_001_debug/
+BASKETVISION_EVENTS_PATH=artifacts/runs/events/run_001/events.json \
+  uv run streamlit run apps/review_app.py
 ```
 
 The inspect command validates the local MP4, calculates its SHA-256, and writes
@@ -155,7 +160,11 @@ clip per made event to `made/`, uncertain ones to `review/` (missed only with
 `clips_manifest.json`. `export montage` (config `configs/montage.yaml`) joins
 the made windows chronologically into `highlights.mp4`, merging overlaps, with
 a source ↔ output time map in `montage_manifest.json` (an explicit empty
-manifest when there is no made event).
+manifest when there is no made event). `export debug-video` renders every
+frame of each segment with the hoop, the ball (observed vs interpolated), the
+rule decision and the event anchor. `apps/review_app.py` lists the events,
+plays their clip and debug video, and saves corrections and missing shots to
+`reviewed_events.json` without modifying `events.json`.
 
 The Streamlit app reads the existing metadata/contact sheet, keeps video loading
 opt-in, and atomically writes `data/annotations/segments.json`. Standard mode
@@ -223,3 +232,5 @@ import/export.
   017 clip export, checks and results.
 - [`docs/TASKS/018-montage-generator.md`](docs/TASKS/018-montage-generator.md):
   TASK 018 highlights montage and results.
+- [`docs/TASKS/019-review-ui.md`](docs/TASKS/019-review-ui.md): TASK 019 debug
+  overlay video and review app.

@@ -116,6 +116,16 @@ console script `basketvision`
         -> made windows merged -> one seeked input per piece -> concat ->
            single H.264 (+ AAC) encode -> duration / codec / drift checks
         -> `highlights.mp4`, `montage_manifest.json` (or an explicit empty one)
+
+console script `basketvision`
+        -> `export debug-video` -> verified chain per segment -> every frame
+           with hoop, ball (observed / interpolated), static tracks, rule
+           decision and event anchor -> `debug_<segment>.mp4`
+
+Streamlit `apps/review_app.py`
+        -> events table, clip + debug video per event
+        -> corrections and added shots -> `reviewed_events.json`
+           (bound to `events.json` by SHA-256; predictions read-only)
 ```
 
 The package uses a `src/` layout so imports in tests resolve from the installed
@@ -140,8 +150,8 @@ resolution, the environment, and the lockfile. Unit tests live separately under
 
 ## Deferred architecture
 
-The review UI (TASK 019) and full-video
-processing are defined by the normative specification but not implemented. Those components require their
+Full-video processing is defined by the normative specification but not yet
+run; it first needs hoop keyframes for the whole video. Those components require their
 respective approved tasks.
 
 ## Runtime constraints
@@ -251,4 +261,5 @@ matching and metrics) and `evaluation/run.py` (D022).
 
 TASK 017 adds the `export` package with `export/clips.py` (D023); TASK 018
 adds `export/montage.py` (D025) and `video/sampling.read_presentation_times`
-(frame times from packets, no decoding).
+(frame times from packets, no decoding). TASK 019 adds
+`export/debug_video.py`, the `review` package and `apps/review_app.py` (D026).
