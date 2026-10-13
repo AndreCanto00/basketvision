@@ -93,5 +93,8 @@ uv run basketvision hoop render --segment segment_01 \
 
 ## Status
 
-IMPLEMENTED — draft ROIs prepared; awaiting the user's review/correction and
-visual approval.
+COMPLETED — approved by the user on 2026-10-13. The 20 Claude-draft ROIs were
+accepted without corrections ("overall per ora va bene"). Known limitation
+reported by the user: the hoop is lost in some frames while the camera moves
+(unknown time during pans, and constant boxes inside intervals). Addressed by
+TASK 011 (propagation and drift).
