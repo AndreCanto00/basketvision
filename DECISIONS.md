@@ -547,3 +547,23 @@
 - **Alternative:** v18 through Roboflow's cloud endpoint — frames would leave
   the machine; requires the user's explicit consent.
 
+## D030 — Basketball detector for the ball; rim only as proposals
+
+- **Status:** Accepted by the user on 2026-10-13 ("Approvo")
+- **Context:** Task 020A: on segment_01 the basketball RF-DETR v13 gives the
+  same event decisions as the COCO model with fewer false candidates (3 vs 5),
+  fewer static false positives (14 vs 35 tracks), shorter gaps on the made
+  shot, 56 vs 102 ms/frame; its rim (median confidence 0.23) and
+  jump-shot/ball-in-basket classes are not reliable.
+- **Decision:**
+  1. `configs/ball_tracking.yaml` now uses `basketball_rfdetr_v13`
+     (`ball_class: ball`); the COCO setup is kept as
+     `configs/ball_tracking_coco.yaml` for comparisons.
+  2. Its rim detections are used only as proposals for the hoop keyframe
+     draft, checked by propagation and corrected by the user.
+  3. Step B of TASK 020: widen the pilot segment to the whole video, the user
+     annotates the remaining shots, then TASK 021 runs the whole video with
+     both detectors.
+- **Consequences:** Release time stays null; manual hoop keyframes stay the
+  hoop reference.
+

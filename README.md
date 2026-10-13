@@ -135,7 +135,9 @@ with explicit validity intervals in `data/annotations/hoop_rois.json`;
 frame by template matching and writes `hoop_track.json`, a report, a timeline
 PNG and an overlay MP4; unreliable frames stay `unknown` with a reason.
 `ball detect` runs the detector and a camera-motion estimate on every frame of
-a segment; `ball track` (config `configs/ball_tracking.yaml`) links the ball
+a segment (default detector: the basketball RF-DETR v13, D030; COCO setup in
+`configs/ball_tracking_coco.yaml`); `ball track` (config
+`configs/ball_tracking.yaml`) links the ball
 detections into tracks, interpolates only short flagged gaps, separates static
 false positives, and writes `ball_tracks.json`, a label-free report, a
 timeline PNG and an overlay MP4.

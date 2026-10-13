@@ -1,16 +1,19 @@
-# TASK 012 ball tracking. Every value is recorded in the run outputs.
+# Ball detection and tracking (TASK 012) with the basketball RF-DETR v13
+# detector, the default since D030. Tracking thresholds are the TASK 012 values,
+# not re-tuned for this model. The COCO configuration is ball_tracking_coco.yaml.
+# Every value is recorded in the run outputs.
 # Distances are source pixels of the 2204x1484 recording, times in seconds.
 schema_version: "1.0"
 
 detection:
   models_config: configs/models.yaml
-  model: null                # default model of models.yaml (D015 operating point)
+  model: basketball_rfdetr_v13  # basketball RF-DETR v13 (D029, D030)
   # Game picture inside the screen recording (same as configs/benchmark.yaml).
   content_roi: {x1: 115, y1: 109, x2: 2089, y2: 1220}
   camera_downscale: 4        # phase correlation on a quarter-size picture
 
 tracking:
-  ball_class: sports ball
+  ball_class: ball
   min_confidence: 0.3        # production floor (D015)
   confident_confidence: 0.5  # D015: >= 0.5 visually reliable, 0.3-0.5 about half
   weak_max_gap_sec: 0.1      # weaker detections only continue a track after

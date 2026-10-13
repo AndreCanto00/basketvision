@@ -121,7 +121,8 @@ def project(tmp_path: Path) -> dict[str, Path]:
         ).model_dump_json()
     )
     config = tmp_path / "ball_tracking.yaml"
-    repository_config = Path("configs/ball_tracking.yaml").read_text()
+    # The fake detector speaks COCO class names, like the COCO configuration.
+    repository_config = Path("configs/ball_tracking_coco.yaml").read_text()
     config.write_text(
         repository_config.replace(
             "content_roi: {x1: 115, y1: 109, x2: 2089, y2: 1220}",
