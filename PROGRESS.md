@@ -25,11 +25,11 @@ Normative source: `BasketVision_AI_MVP_Spec.md` version 1.0 (2026-10-12).
 | 019 — Debug overlay and review UI | Completed; approved | 2026-10-13 | 233 tests pass; debug_segment_01.mp4 (1,996 frames) checked at anchors and a rejected candidate; review app works on the real run; reviewed_events.json separate, bound by SHA-256 |
 | 020 — Comparative report and decision gate | Completed; gate passed (D027) | 2026-10-13 | `docs/TASKS/020-decision-report.md`; recommends B (label the rest of the 2:55 video, widen the pilot segment to 0–175 s) then TASK 021 on the whole video |
 | 020A — Basketball detector comparison | Completed; approved (D030) | 2026-10-13 | v13 offline, 56 vs 102 ms/frame; same decisions on segment_01 with fewer false candidates (3 vs 5); rim and jump-shot not reliable |
-| 020B — Whole-video preparation | Done on Claude's side; waiting for user review and annotations | 2026-10-13 | segment widened to 0–175 s; 20 draft hoop keyframes; hoop located 142.3 of 175 s, leave-one-out median 2.5 px |
+| 020B — Whole-video preparation | Completed; hoop draft approved, 9 shots annotated by the user | 2026-10-13 | segment widened to 0–175 s; 20 draft hoop keyframes; hoop located 142.3 of 175 s, leave-one-out median 2.5 px |
+| 021 — Whole-video run | Completed; waiting for user approval | 2026-10-13 | 243 tests pass; basketball v13: made TP 4 / FP 0 / FN 0, 5/5 missed shots found (3 missed, 2 uncertain); COCO: made 3/4 (event_0008 uncertain); highlights 28.0 s |
 
 ## Current checkpoint
 
-Task 020B (`docs/TASKS/020B-whole-video-preparation.md`): the user reviews the
-draft hoop keyframes `hoop_0021`–`hoop_0040` and annotates the shots of 0–4 s
-and 64–175 s, then marks segment_01 complete. Next: TASK 021 on the whole
-video with both detectors.
+Task 021 (`docs/TASKS/021-whole-video-run.md`): the user watches the
+highlights and the review clips, optionally reviews the two uncertain events,
+and approves. Next: TASK 022 (packaging and handoff) or teams/players (D027).

@@ -567,3 +567,16 @@
 - **Consequences:** Release time stays null; manual hoop keyframes stay the
   hoop reference.
 
+
+## D031 — Whole video as one segment, per-stage resume
+
+- **Status:** Recorded by Claude on 2026-10-13 (TASK 021); open to the user's review
+- **Context:** TASK 021 asks for chunked processing with overlap, cross-chunk
+  de-duplication and checkpoint/resume. The source is 2:55 and fits the single
+  pilot segment (D030).
+- **Decision:** Run the whole video as `segment_01` without chunks. Resume is
+  per stage: each stage writes a new output directory, refuses to overwrite
+  and verifies its inputs by SHA-256, so a failed run restarts from the last
+  completed stage.
+- **Consequences:** No resume inside a stage. Longer games will need
+  chunking; event fusion already merges duplicates across segments (TASK 015).
