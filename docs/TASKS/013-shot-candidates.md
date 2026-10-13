@@ -76,8 +76,14 @@ two annotated shots of the pilot segment; counts are examples, not rates.
 - Annotated times are whole seconds; matching uses ± 1 s.
 - Single pilot segment with two annotated shots.
 
+## User review — 2026-10-13
+
+The user confirmed that only cand_0001 and cand_0004 are real shots;
+cand_0002, cand_0003 and cand_0005 are not shot attempts (cand_0003 included).
+On `segment_01`: 2 of 2 annotated shots covered, 3 of 5 candidates are false
+triggers — all three with the ball never above the rim in the image.
+
 ## Status
 
-IMPLEMENTED — awaiting the user's review of the clips in
-`artifacts/runs/task_013_shot_candidates/clips/` (in particular cand_0003)
-and approval.
+IMPLEMENTED — candidates reviewed by the user (above); TASK 014 must reject
+the three false triggers with explicit rules.

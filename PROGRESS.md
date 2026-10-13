@@ -16,11 +16,11 @@ Normative source: `BasketVision_AI_MVP_Spec.md` version 1.0 (2026-10-12).
 | 010 — Hoop ROI per scene | Completed; approved | 2026-10-13 | 132 tests pass; 20 Claude-draft ROIs on `segment_01` accepted by the user as-is (visible 43.1 s, not visible 8.5 s, unknown 8.4 s); hoop lost in some frames during camera motion (known, TASK 011) |
 | 011 — Hoop propagation | Completed; approved | 2026-10-13 | 143 tests pass; segment_01 unknown 8.41 s → 1.67 s, box 43.09 s → 49.82 s, no manual visible time lost; leave-one-out 16/18, median 2.0 px |
 | 012 — Ball tracking and gap handling | Completed; approved | 2026-10-13 | 158 tests pass; segment_01 ball observed 46%, interpolated 6%, missing 48% (detector misses); 35 static FP tracks separated; competing tracks 0.23 s |
-| 013 — Candidate shot windows | Implemented; awaiting user review | 2026-10-13 | 171 tests pass; segment_01: 5 candidates, both annotated shots covered (2/2), 3 extras reviewed (inbound, stoppage, play in the paint) |
+| 013 — Candidate shot windows | Implemented; awaiting user review | 2026-10-13 | 171 tests pass; segment_01: 5 candidates, both annotated shots covered (2/2), 3 extras confirmed by the user as non-shots (inbound, play in the paint, stoppage) |
 
 ## Current checkpoint
 
-TASK 013 is implemented (record: `docs/TASKS/013-shot-candidates.md`, D019).
-The user reviews the clips in `artifacts/runs/task_013_shot_candidates/clips/`
-(especially cand_0003 at 34.9–38.4 s). Next after approval: TASK 014 temporal
-classification rules v1 — not started.
+TASK 013 is implemented and its candidates were reviewed by the user: only
+cand_0001 (made) and cand_0004 (missed) are real shots; cand_0002/0003/0005
+are non-shots. Next: TASK 014 temporal classification rules v1 — proposal
+pending user approval; not started.
