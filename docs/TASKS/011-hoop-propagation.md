@@ -83,7 +83,25 @@ TASK 012.
 - `opencv-python-headless` bundles GPL codec libraries (redistribution note
   in `docs/DEPENDENCY_LICENSES.md`).
 
+## User review — 2026-10-13
+
+The user noted that the cyan trail can get very long and the box is followed
+up to the picture edge (screenshot at 23.283 s, score 0.69, keyframe-score
+0.58). Checked by eye: the box is on the rim, which is half cut by the right
+edge; the trail is long because the camera pans ≈30 px per frame. Options
+measured on `hoop_track.json`:
+
+- trail/speed threshold (>450 px over 20 frames): −0.33 s, but also removes
+  the verified-correct pan at 13.9–14.0 s;
+- edge margin 96 px on the sides + `min_score` 0.75: −≈0.55 s (6.1–6.2,
+  15.5–15.7, 23.2–23.3, 26.5–26.8 s), exactly the leaving/uncertain frames;
+- shorter drawn trail (display only).
+
+The user chose to keep the current behaviour for now and proceed. The edge
+margin is the first candidate if partial hoops at the picture edge cause
+problems in TASK 013.
+
 ## Status
 
-IMPLEMENTED — awaiting the user's visual review of
-`artifacts/runs/task_011_hoop_track/hoop_track.mp4` and approval.
+COMPLETED — approved by the user on 2026-10-13 ("lasciamo così e
+proseguiamo").
