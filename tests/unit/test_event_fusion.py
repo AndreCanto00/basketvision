@@ -279,3 +279,15 @@ def test_clip_must_have_positive_length() -> None:
 def test_repository_config_is_valid() -> None:
     config = load_event_fusion_config(DEFAULT_EVENT_FUSION_CONFIG)
     assert (config.clip_pre_sec, config.clip_post_sec) == (5.0, 2.0)  # D024
+
+
+def test_evidence_interval_is_rounded_before_frames_are_selected() -> None:
+    from basketvision.events.fusion_run import evidence_interval
+
+    lo, hi = evidence_interval(10.0, 20.0, 13.3456789, 1.0)
+    assert (lo, hi) == (12.346, 14.346)
+    # A frame just above the unrounded lower bound lies outside the stored one;
+    # selecting against the returned bounds keeps it out of the evidence.
+    frame_sec = 12.345700
+    assert frame_sec > 13.3456789 - 1.0 and not lo <= frame_sec <= hi
+    assert evidence_interval(10.0, 20.0, 10.5, 1.0) == (10.0, 11.5)

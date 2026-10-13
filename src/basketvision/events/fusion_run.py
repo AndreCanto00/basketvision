@@ -60,6 +60,20 @@ def _int_box(box: Any) -> tuple[int, int, int, int]:
     return (x1, y1, x2, y2)
 
 
+def evidence_interval(
+    start_sec: float, end_sec: float, anchor_sec: float, half_window_sec: float
+) -> tuple[float, float]:
+    """Evidence bounds around the anchor, inside the shot window, in ms.
+
+    Rounded before frames are selected: frame times carry 6 decimals, so a
+    frame chosen against unrounded bounds can fall outside the stored ones.
+    """
+    return (
+        round(max(start_sec, anchor_sec - half_window_sec), 3),
+        round(min(end_sec, anchor_sec + half_window_sec), 3),
+    )
+
+
 def drafts_from_shots(
     shots_path: Path, half_window_sec: float
 ) -> tuple[list[Draft], list[dict[str, Any]], dict[str, Any], list[RunInput]]:
@@ -122,14 +136,15 @@ def drafts_from_shots(
             continue
         candidate = by_candidate[shot["candidate_id"]]
         anchor, anchor_type, crossing = anchor_for(shot, candidate)
-        lo = max(shot["start_sec"], anchor - half_window_sec)
-        hi = min(shot["end_sec"], anchor + half_window_sec)
+        lo, hi = evidence_interval(
+            shot["start_sec"], shot["end_sec"], anchor, half_window_sec
+        )
         frames = [f for f in observed if lo <= f["source_time_sec"] <= hi]
         clip = shot.get("clip")
         evidence = Evidence(
             kind="ball_rim_trajectory",
-            start_sec=round(lo, 3),
-            end_sec=round(hi, 3),
+            start_sec=lo,
+            end_sec=hi,
             frame_refs=[
                 FrameRef(
                     decode_index=f["decode_index"], source_time_sec=f["source_time_sec"]
