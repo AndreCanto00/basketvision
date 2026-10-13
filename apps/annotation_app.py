@@ -144,6 +144,45 @@ def _precision_frame(video_path: str, local_time_sec: float) -> bytes:
     return completed.stdout
 
 
+PLAYER_PROXY_MIN_BYTES = 60_000_000
+
+
+def _player_video(clip_path: Path) -> Path:
+    """Lighter copy of a long clip for the browser player only.
+
+    ``st.video`` keeps the whole file in server memory and the browser
+    downloads it; a whole-game clip (~160 MB) makes the page stall. The proxy
+    keeps the presentation timestamps (passthrough), is 1280 px wide and has a
+    keyframe every 0.5 s for scrubbing. Precision frames still read the
+    original clip.
+    """
+    if clip_path.stat().st_size < PLAYER_PROXY_MIN_BYTES:
+        return clip_path
+    proxy = clip_path.parent / "player" / f"{clip_path.stem}_player.mp4"
+    if proxy.is_file() and proxy.stat().st_mtime >= clip_path.stat().st_mtime:
+        return proxy
+    ffmpeg = shutil.which("ffmpeg")
+    if ffmpeg is None:
+        return clip_path
+    proxy.parent.mkdir(parents=True, exist_ok=True)
+    partial = proxy.with_suffix(".partial.mp4")
+    command = [
+        ffmpeg, "-hide_banner", "-loglevel", "error", "-y", "-i", str(clip_path),
+        "-an", "-copyts", "-fps_mode", "passthrough", "-vf", "scale=1280:-2",
+        "-c:v", "libx264", "-preset", "veryfast", "-crf", "26",
+        "-force_key_frames", "expr:gte(t,n_forced*0.5)", "-pix_fmt", "yuv420p",
+        "-movflags", "+faststart", str(partial),
+    ]  # fmt: skip
+    with st.spinner("Preparo una copia leggera del video per il player…"):
+        completed = subprocess.run(command, check=False, capture_output=True)
+    if completed.returncode != 0:
+        partial.unlink(missing_ok=True)
+        st.warning("Copia leggera non riuscita: uso il video originale.")
+        return clip_path
+    partial.replace(proxy)
+    return proxy
+
+
 def _ground_truth_ui(
     selection: SegmentManifest,
     extracted_directory: Path,
@@ -235,7 +274,7 @@ def _ground_truth_ui(
         "player sono locali al segmento e possono essere inseriti direttamente "
         "nei campi dell'annotazione."
     )
-    st.video(str(clip_path), start_time=int(local_cursor))
+    st.video(str(_player_video(clip_path)), start_time=int(local_cursor))
     if st.toggle(
         "Mostra frame di precisione al cursore numerico",
         value=False,
