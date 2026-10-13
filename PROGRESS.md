@@ -19,11 +19,11 @@ Normative source: `BasketVision_AI_MVP_Spec.md` version 1.0 (2026-10-12).
 | 013 — Candidate shot windows | Implemented; candidates reviewed by the user | 2026-10-13 | 171 tests pass; segment_01: 5 candidates, both annotated shots covered (2/2), 3 extras confirmed by the user as non-shots (inbound, play in the paint, stoppage) |
 | 014 — Temporal classification rules v1 | Completed; approved | 2026-10-13 | 181 tests pass; segment_01: made (0.88), missed (0.69), 3× not_a_shot — 5/5 agree with the user's labels (thresholds set on these 2 shots: a check, not a validation) |
 | 015 — Event fusion, schema and de-duplication | Completed; approved | 2026-10-13 | 205 tests pass; segment_01 events.json: ev_0001 made (anchor 19.52 s, observed rim crossing), ev_0002 missed (anchor 44.15 s, closest observed approach); release null; 3 candidates discarded |
-| 016 — Metrics and matching | Implemented; baseline awaiting user review | 2026-10-13 | 215 tests pass; segment_01 baseline: made TP 1 / FP 0 / FN 0, time error +0.52 s; missed→missed; n=1 made shot, not an estimate |
+| 016 — Metrics and matching | Completed; baseline approved | 2026-10-13 | 215 tests pass; segment_01 baseline: made TP 1 / FP 0 / FN 0, time error +0.52 s; missed→missed; n=1 made shot, not an estimate |
+| 017 — Clip generator | Implemented; awaiting user review | 2026-10-13 | 220 tests pass; made clip ev_0001 (11.52–23.52 s, frame-aligned, anchor at 7.97 s) + debug missed clip; checks passed |
 
 ## Current checkpoint
 
-TASK 016 is implemented (record: `docs/TASKS/016-metrics-matching.md`, D022).
-The user reviews the baseline in
-`artifacts/runs/task_016_evaluation/evaluation.md`. Next after approval:
-TASK 017 clip generator — not started.
+TASK 017 is implemented (record: `docs/TASKS/017-clip-generator.md`, D023).
+The user reviews `artifacts/exports/task_017_clips/`. Next after approval:
+TASK 018 montage generator — not started.

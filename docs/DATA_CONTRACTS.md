@@ -479,3 +479,20 @@ Written by `basketvision evaluate` (TASK 016) with `evaluation.md` next to it.
     `not_evaluable`/`none` × predicted `made`/`missed`/`uncertain`/`none`)
     and `rows` with timestamps.
 
+## `clips_manifest.json` — schema version 1.0
+
+Written by `basketvision export clips` (TASK 017) at the root of the output
+directory, with `README.md` and the clips in `made/`, `review/` and (opt-in)
+`debug_missed/`.
+
+- `events_path`, `events_sha256`, `events_run_id`; `source_video` (`id`,
+  `path`, `duration_sec`, `width_px`, `height_px`, `has_audio`); `config`,
+  `config_path`; `ffmpeg_version`; `include_missed`.
+- `clips[]`: `event_id`, `status`, `kind` (`individual`), `path` (relative),
+  `sha256`, `source_start_sec`, `source_end_sec`, `first_frame_source_sec`
+  (source time = first frame + clip time), `anchor_sec`, `anchor_type`,
+  `anchor_offset_in_clip_sec`, `overlaps_with[]`, `probe` (duration, codecs,
+  size, stream durations), `checks` (`duration_error_sec`,
+  `audio_video_drift_sec`), `encode_sec`.
+- `not_exported[]`: `event_id`, `status`, `reason`.
+

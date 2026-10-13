@@ -1,0 +1,17 @@
+# TASK 017 clip export. Clip windows come from events.json (spec:
+# [anchor - 8 s, anchor + 4 s], clipped to the source); this file sets the
+# encoding and checks. Every value is recorded in clips_manifest.json.
+schema_version: "1.0"
+
+# H.264/AAC MP4 at the original resolution, no effects (spec §0).
+video_codec: libx264
+preset: medium
+crf: 18
+audio_codec: aac
+audio_bitrate: 192k
+
+# Checks on every written clip (ffprobe).
+max_duration_error_sec: 0.15     # |clip duration - window length|
+max_audio_video_drift_sec: 0.1   # |audio duration - video duration|, if audio
+
+ffmpeg_timeout_sec: 600

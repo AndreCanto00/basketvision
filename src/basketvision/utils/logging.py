@@ -16,4 +16,3 @@ def configure_logging(verbosity: int = 0) -> None:
         level = logging.DEBUG
 
     logging.basicConfig(level=level, format=_LOG_FORMAT, force=True)
-

@@ -70,4 +70,4 @@ is the first baseline.
 
 ## Status
 
-IMPLEMENTED — results awaiting the user's review (STOP per spec).
+COMPLETED — baseline reviewed and approved by the user on 2026-10-13.

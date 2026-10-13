@@ -1,2 +1,1 @@
 """Shared BasketVision utilities."""
-

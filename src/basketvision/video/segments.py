@@ -16,7 +16,7 @@ from pathlib import Path
 from basketvision.annotation.schema import SourceVideo
 from basketvision.annotation.storage import SegmentStorageError, load_manifest
 from basketvision.utils.files import sha256_file
-from basketvision.utils.process import resolve_executable
+from basketvision.utils.process import resolve_executable, tool_version
 from basketvision.video.metadata import VideoInspectionError, inspect_video
 
 PRECISE_DURATION_TOLERANCE_SEC = 0.1
@@ -67,21 +67,6 @@ class TimeMapping:
     @property
     def duration_sec(self) -> float:
         return self.source_end_sec - self.source_start_sec
-
-
-
-
-def _ffmpeg_version(ffmpeg: str) -> str:
-    completed = subprocess.run(
-        [ffmpeg, "-version"],
-        check=False,
-        capture_output=True,
-        text=True,
-        timeout=10,
-    )
-    if completed.returncode != 0:
-        raise SegmentExtractionError("Unable to read the FFmpeg version.")
-    return completed.stdout.splitlines()[0].strip()
 
 
 def _build_command(
@@ -307,7 +292,7 @@ def extract_segments(
         )
 
     ffmpeg = resolve_executable(ffmpeg_executable, SegmentExtractionError)
-    ffmpeg_version = _ffmpeg_version(ffmpeg)
+    ffmpeg_version = tool_version(ffmpeg, SegmentExtractionError)
     destination.parent.mkdir(parents=True, exist_ok=True)
     staging = Path(
         tempfile.mkdtemp(prefix=f".{destination.name}-", dir=destination.parent)

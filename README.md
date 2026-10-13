@@ -14,16 +14,16 @@ benchmark) is approved, TASK 010 (per-scene hoop ROI) is approved, and
 TASK 011 (hoop propagation) is approved, and TASK 012 (ball tracking) is
 approved, TASK 013 (shot candidates) is implemented and reviewed, and TASK 014 (shot
 classification rules) is approved, TASK 015 (event fusion) is
-approved, and TASK 016 (metrics and matching) is implemented and awaiting
-review. The
+approved, TASK 016 (metrics and matching)
+is approved, and TASK 017 (clip generator) is implemented and awaiting review. The
 repository provides metadata inspection, PTS-aware JPEG sampling, contact
 sheets, validated atomic segment storage, precise or stream-copy segment
 extraction, source-time event annotation, and offline RF-DETR detection of
 `sports ball` and `person` on sampled frames, manual per-scene hoop ROIs and
 their frame-by-frame propagation, and camera-compensated ball tracking, and
 recall-oriented shot candidate windows classified by explicit rules as made,
-missed, uncertain or not a shot, fused into a validated `events.json` and evaluated against the annotations. It
-does not yet export clips or highlights.
+missed, uncertain or not a shot, fused into a validated `events.json` and evaluated against the annotations, and
+individual event clips. It does not yet build the highlights montage.
 
 ## Requirements
 
@@ -98,6 +98,8 @@ uv run basketvision events fuse \
 uv run basketvision evaluate --pred artifacts/runs/events/run_001/events.json \
   --gt data/annotations/ground_truth.json \
   --out artifacts/runs/events/run_001/evaluation.json
+uv run basketvision export clips --events artifacts/runs/events/run_001/events.json \
+  --out artifacts/exports/run_001_clips/
 ```
 
 The inspect command validates the local MP4, calculates its SHA-256, and writes
@@ -143,6 +145,10 @@ de-duplication and clip windows; discarded candidates go to a separate file.
 `evaluate` (config `configs/evaluation.yaml`) matches predicted and annotated
 events 1:1 within a tolerance and writes precision/recall/F1, FP per minute,
 time errors and a confusion summary to `evaluation.json` and `evaluation.md`.
+`export clips` (config `configs/clips.yaml`) writes one frame-accurate H.264
+clip per made event to `made/`, uncertain ones to `review/` (missed only with
+`--include-missed`), checks each with ffprobe and lists them in
+`clips_manifest.json`.
 
 The Streamlit app reads the existing metadata/contact sheet, keeps video loading
 opt-in, and atomically writes `data/annotations/segments.json`. Standard mode
@@ -206,3 +212,5 @@ import/export.
   `events.json` schema, fusion and results.
 - [`docs/TASKS/016-metrics-matching.md`](docs/TASKS/016-metrics-matching.md):
   TASK 016 matching strategy, metrics and baseline.
+- [`docs/TASKS/017-clip-generator.md`](docs/TASKS/017-clip-generator.md): TASK
+  017 clip export, checks and results.

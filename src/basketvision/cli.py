@@ -223,6 +223,50 @@ def _evaluate_command(args: argparse.Namespace) -> int:
     return 0
 
 
+def _export_clips_command(args: argparse.Namespace) -> int:
+    from basketvision.export.clips import export_clips
+
+    print(
+        export_clips(
+            args.events,
+            args.out,
+            config_path=args.config,
+            include_missed=args.include_missed,
+            source_path=args.video,
+        )
+    )
+    return 0
+
+
+def _add_export_commands(commands: argparse._SubParsersAction) -> None:
+    export_parser = commands.add_parser("export", help="video exports from events")
+    export_commands = export_parser.add_subparsers(dest="export_command", required=True)
+    clips_parser = export_commands.add_parser(
+        "clips", help="individual event clips and manifest (TASK 017)"
+    )
+    clips_parser.add_argument("--events", type=Path, required=True, help="events.json")
+    clips_parser.add_argument(
+        "--video",
+        type=Path,
+        help="source video (default: the path recorded in events.json)",
+    )
+    clips_parser.add_argument(
+        "--config",
+        type=Path,
+        default=Path("configs/clips.yaml"),
+        help="clip configuration (default: configs/clips.yaml)",
+    )
+    clips_parser.add_argument(
+        "--include-missed",
+        action="store_true",
+        help="debug opt-in: also export missed shots to debug_missed/",
+    )
+    clips_parser.add_argument(
+        "--out", type=Path, required=True, help="new output directory"
+    )
+    clips_parser.set_defaults(handler=_export_clips_command)
+
+
 def _add_evaluate_command(commands: argparse._SubParsersAction) -> None:
     parser = commands.add_parser(
         "evaluate", help="match events.json against the ground truth (TASK 016)"
@@ -630,6 +674,7 @@ def build_parser() -> argparse.ArgumentParser:
     _add_shots_commands(commands)
     _add_events_commands(commands)
     _add_evaluate_command(commands)
+    _add_export_commands(commands)
     return parser
 
 

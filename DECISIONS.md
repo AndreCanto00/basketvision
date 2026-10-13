@@ -417,3 +417,20 @@
 - **Consequences:** New direct dependency SciPy (BSD-3-Clause, already
   installed via rfdetr). Results are a baseline without pass/fail thresholds.
 
+## D023 — Re-encoded individual clips with probe checks and a time map
+
+- **Status:** Accepted through TASK 017 authorization
+- **Date:** 2026-10-13
+- **Context:** Clips must start exactly at [anchor − 8 s], be H.264/AAC at the
+  original resolution without effects, keep audio in sync when present, and be
+  reproducible; the source is VFR.
+- **Decision:** Accurate seek and re-encode (libx264 CRF 18, AAC 192k only if
+  the source has audio, `-fps_mode passthrough`) one file per exported event,
+  named from its ID; probe every clip and abort on any failed check; record
+  the first source frame of each clip so clip time maps exactly to source
+  time. Overlaps are listed, not merged.
+- **Alternatives:** stream copy (fast, lossless, but cuts only at keyframes —
+  the clip would start up to a GOP early).
+- **Consequences:** Clips are frame-accurate and verifiable; encoding costs a
+  few seconds per clip.
+
