@@ -60,6 +60,7 @@ downloadable RF-DETR versions of the same project are v13, v8, v6, v5, v2
 | Cache | `models/cache/roboflow/` (gitignored); loads offline from the local package directory |
 | License | dataset/model page: **CC BY 4.0** (attribution to the Roboflow Universe project required); RF-DETR code Apache-2.0; Roboflow Public Plan terms: internal, non-commercial use |
 | Access | Roboflow API key from the macOS Keychain (`basketvision-roboflow`), passed only as an environment variable to the download process; never written to files or logs |
+| Reproducible acquisition (TASK 022) | `ROBOFLOW_API_KEY=… basketvision models fetch basketball_rfdetr_v13 --accept-license` downloads the pinned package with `inference-models` into `models/cache/roboflow/`, copies the five package files to `models/cache/basketball_rfdetr_v13/13/`, verifies size, MD5 and SHA-256, and writes `provenance.json` without the key |
 
 Attribution: "basketball-player-detection-3" by Roboflow (roboflow-jvuqo),
 Roboflow Universe, CC BY 4.0.

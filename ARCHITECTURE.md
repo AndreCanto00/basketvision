@@ -1,5 +1,30 @@
 # Architecture
 
+## End-to-end pipeline (TASK 022)
+
+```text
+basketvision run --out RUN            (basketvision.pipeline.run_pipeline)
+  01_hoop_track    tracking.hoop_track_run      manual keyframes -> rim box per frame
+  02_ball_detect   tracking.segment_detect      detector adapter (registry) + camera motion
+  03_ball_track    tracking.ball_track_run      tracks, gaps, static false positives
+  04_candidates    events.shot_candidates_run   windows with the ball near the rim
+  05_shots         events.shot_rules_run        made / missed / uncertain / not a shot
+  06_events        events.fusion_run            validated events.json + provenance
+  07_evaluation    evaluation.run               only with a ground truth
+  08_clips         export.clips
+  09_montage       export.montage
+  10_debug         export.debug_video
+  pipeline.json    stages ran / reused, inputs, outputs
+```
+
+Each stage writes a new directory and refuses to overwrite it; downstream
+stages verify their inputs by SHA-256. The pipeline reuses a stage whose
+result file exists and moves an incomplete stage directory aside before
+recomputing it (per-stage resume, D031). Detectors are built through
+`models.registry` from `configs/models.yaml`; `models fetch` acquires and
+verifies weights (HTTPS for RF-DETR COCO, `inference-models` for the Roboflow
+package, D032).
+
 ## Implemented scope through TASK 010
 
 The implemented system is deliberately limited to the bootstrap layer:
@@ -150,9 +175,10 @@ resolution, the environment, and the lockfile. Unit tests live separately under
 
 ## Deferred architecture
 
-Full-video processing is defined by the normative specification but not yet
-run; it first needs hoop keyframes for the whole video. Those components require their
-respective approved tasks.
+The whole 2:55 pilot video runs as one segment (TASK 021, D031). Chunked
+processing with overlap for longer games, resume inside a stage, automatic rim
+localisation, release-time estimation and team/player identification (D027)
+are not implemented.
 
 ## Runtime constraints
 

@@ -580,3 +580,23 @@
   completed stage.
 - **Consequences:** No resume inside a stage. Longer games will need
   chunking; event fusion already merges duplicates across segments (TASK 015).
+
+## D032 — One-command run and reproducible model acquisition
+
+- **Status:** Recorded by Claude on 2026-10-13 (TASK 022); open to the user's review
+- **Context:** TASK 022 requires a documented end-to-end command and a flow
+  the user can repeat from a clean checkout. The basketball package was
+  acquired by hand in TASK 020A.
+- **Decision:**
+  1. `basketvision run` chains every stage into numbered directories of one
+     run directory, with per-stage resume (D031) and a `pipeline.json`
+     summary. Stage configurations come from `--config-dir` (default
+     `configs/`), the detector from `--ball-config`.
+  2. `models fetch` handles `roboflow_inference` entries: it downloads the
+     pinned package (`provider_model_id`, `provider_package_id` in
+     `configs/models.yaml`) with `inference-models`, reading the API key only
+     from `ROBOFLOW_API_KEY`, verifies size/MD5/SHA-256 and records provenance
+     without the key.
+- **Consequences:** Reproducing the pilot needs the video, the three
+  annotation files, a Roboflow API key and network access once; afterwards
+  everything runs offline.

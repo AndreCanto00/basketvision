@@ -1,0 +1,122 @@
+{
+ "schema_version": "1.0",
+ "created_at_utc": "2026-10-13T20:34:03+00:00",
+ "events_path": "artifacts/runs/repro/06_events/events.json",
+ "events_sha256": "0dc11853fa54787ebdf8e347f603260ac8c029085a78eb6ddc1f4cc1283e2805",
+ "events_run_id": "06_events",
+ "config_path": "configs/montage.yaml",
+ "config": {
+  "schema_version": "1.0",
+  "encoding_config": "configs/clips.yaml",
+  "merge_gap_sec": 0.0,
+  "max_duration_error_sec": 0.2
+ },
+ "encoding": {
+  "schema_version": "1.0",
+  "video_codec": "libx264",
+  "preset": "medium",
+  "crf": 18,
+  "audio_codec": "aac",
+  "audio_bitrate": "192k",
+  "max_duration_error_sec": 0.15,
+  "max_audio_video_drift_sec": 0.1,
+  "ffmpeg_timeout_sec": 600
+ },
+ "excluded_events": [
+  {
+   "event_id": "ev_0002",
+   "status": "missed"
+  },
+  {
+   "event_id": "ev_0003",
+   "status": "uncertain"
+  },
+  {
+   "event_id": "ev_0004",
+   "status": "uncertain"
+  },
+  {
+   "event_id": "ev_0006",
+   "status": "missed"
+  },
+  {
+   "event_id": "ev_0007",
+   "status": "missed"
+  }
+ ],
+ "status": "generated",
+ "source_video": {
+  "id": "56c2401a02c71922",
+  "path": "data/raw/game.mp4",
+  "duration_sec": 175.18099,
+  "width_px": 2204,
+  "height_px": 1484,
+  "has_audio": false
+ },
+ "ffmpeg_version": "ffmpeg version 8.1.1 Copyright (c) 2000-2026 the FFmpeg developers",
+ "pieces": [
+  {
+   "source_start_sec": 14.495,
+   "source_end_sec": 21.495,
+   "event_ids": [
+    "ev_0001"
+   ],
+   "first_frame_source_sec": 14.516667,
+   "frames": 274,
+   "duration_sec": 6.983333,
+   "output_start_sec": 0.0,
+   "output_end_sec": 6.983333
+  },
+  {
+   "source_start_sec": 83.343,
+   "source_end_sec": 90.343,
+   "event_ids": [
+    "ev_0005"
+   ],
+   "first_frame_source_sec": 83.35,
+   "frames": 249,
+   "duration_sec": 7.0,
+   "output_start_sec": 6.983333,
+   "output_end_sec": 13.983333
+  },
+  {
+   "source_start_sec": 139.374,
+   "source_end_sec": 146.374,
+   "event_ids": [
+    "ev_0008"
+   ],
+   "first_frame_source_sec": 139.381667,
+   "frames": 248,
+   "duration_sec": 7.0,
+   "output_start_sec": 13.983333,
+   "output_end_sec": 20.983333
+  },
+  {
+   "source_start_sec": 158.023,
+   "source_end_sec": 165.023,
+   "event_ids": [
+    "ev_0009"
+   ],
+   "first_frame_source_sec": 158.048333,
+   "frames": 263,
+   "duration_sec": 7.0,
+   "output_start_sec": 20.983333,
+   "output_end_sec": 27.983333
+  }
+ ],
+ "output": {
+  "path": "highlights.mp4",
+  "sha256": "9faf1e6b44b37f132e856ce27009a661ab03211b860e304007fc8ed22aabf633",
+  "probe": {
+   "duration_sec": 28.0,
+   "video_codec": "h264",
+   "width_px": 2204,
+   "height_px": 1484,
+   "video_duration_sec": 28.0,
+   "audio_codec": null,
+   "audio_duration_sec": null
+  },
+  "duration_error_sec": 0.017,
+  "audio_video_drift_sec": null
+ }
+}
