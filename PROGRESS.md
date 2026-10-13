@@ -24,10 +24,11 @@ Normative source: `BasketVision_AI_MVP_Spec.md` version 1.0 (2026-10-12).
 | 018 — Montage generator | Completed; approved | 2026-10-13 | 226 tests pass; highlights.mp4 = ev_0001 (14.52–21.52 s), 6.98 s, original resolution; merging/audio/empty case covered by tests; built in 3.9 s |
 | 019 — Debug overlay and review UI | Completed; approved | 2026-10-13 | 233 tests pass; debug_segment_01.mp4 (1,996 frames) checked at anchors and a rejected candidate; review app works on the real run; reviewed_events.json separate, bound by SHA-256 |
 | 020 — Comparative report and decision gate | Completed; gate passed (D027) | 2026-10-13 | `docs/TASKS/020-decision-report.md`; recommends B (label the rest of the 2:55 video, widen the pilot segment to 0–175 s) then TASK 021 on the whole video |
+| 020A — Basketball detector comparison | Implemented; awaiting user decision | 2026-10-13 | v13 offline, 56 vs 102 ms/frame; same decisions on segment_01 with fewer false candidates (3 vs 5); rim and jump-shot not reliable |
 
 ## Current checkpoint
 
-Task 020A in progress: basketball RF-DETR v13 (CC BY 4.0) downloaded and
-verified offline (D029; v18 is cloud-only). Quick check promising (more ball
-in flight, rim found steadily). Next: systematic comparison on the whole video
-(rim vs approved hoop track, ball coverage, jump-shot vs releases).
+Task 020A comparison done (`docs/TASKS/020A-basketball-detector.md`). Awaiting
+the user's decision: adopt the basketball v13 detector for the ball, use its
+rim only as proposals for the hoop draft, then step B (annotate the rest of
+the video) and TASK 021.
