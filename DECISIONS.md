@@ -434,3 +434,17 @@
 - **Consequences:** Clips are frame-accurate and verifiable; encoding costs a
   few seconds per clip.
 
+## D024 — Event clip window 5 s before / 2 s after the anchor
+
+- **Status:** Accepted — chosen by the user on 2026-10-13 after reviewing the
+  first TASK 017 clips
+- **Context:** The spec default is [event_time − 8 s, event_time + 4 s]; the
+  user found the 12 s clips too long.
+- **Decision:** `configs/event_fusion.yaml` sets `clip_pre_sec: 5.0` and
+  `clip_post_sec: 2.0`; `events.json` carries the window and the clip export
+  uses it unchanged. Unit tests use explicit values, a separate test pins the
+  repository config.
+- **Consequences:** 7 s clips; on `segment_01` the annotated releases (18 s,
+  42 s) stay inside the windows (14.52–21.52 s, 39.15–46.15 s). Longer shot
+  build-ups may be cut; the window can be changed in one place.
+

@@ -7,6 +7,7 @@ from basketvision.annotation.schema import SourceVideo
 from basketvision.events.fusion import (
     DEFAULT_EVENT_FUSION_CONFIG,
     Draft,
+    EventFusionConfig,
     anchor_for,
     fuse,
     load_event_fusion_config,
@@ -25,7 +26,14 @@ from basketvision.events.schema import (
     RunInput,
 )
 
-CONFIG = load_event_fusion_config(DEFAULT_EVENT_FUSION_CONFIG)
+# Explicit values so the tests do not depend on the tunable repository config.
+CONFIG = EventFusionConfig(
+    schema_version="1.0",
+    clip_pre_sec=8.0,
+    clip_post_sec=4.0,
+    dedupe_window_sec=2.0,
+    evidence_half_window_sec=1.0,
+)
 SHA = "a" * 64
 PROVENANCE = (Provenance(stage="shot_rules", file="shots.json", sha256=SHA),)
 
@@ -266,3 +274,8 @@ def test_review_reason_is_readable() -> None:
 def test_clip_must_have_positive_length() -> None:
     with pytest.raises(ValidationError):
         Clip(start_sec=5.0, end_sec=5.0)
+
+
+def test_repository_config_is_valid() -> None:
+    config = load_event_fusion_config(DEFAULT_EVENT_FUSION_CONFIG)
+    assert (config.clip_pre_sec, config.clip_post_sec) == (5.0, 2.0)  # D024

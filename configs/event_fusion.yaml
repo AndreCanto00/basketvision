@@ -1,10 +1,11 @@
 # TASK 015 event fusion. Every value is recorded in the run (config snapshot).
 schema_version: "1.0"
 
-# Event clip around the anchor (spec: [event_time - 8 s, event_time + 4 s]),
-# clipped to the source video.
-clip_pre_sec: 8.0
-clip_post_sec: 4.0
+# Event clip around the anchor, clipped to the source video. The spec default
+# is [event_time - 8 s, event_time + 4 s]; the user chose 5 s / 2 s after
+# reviewing the first clips (2026-10-13, D024).
+clip_pre_sec: 5.0
+clip_post_sec: 2.0
 
 # Two events of the same hoop side whose anchors are this close are one shot
 # (e.g. the same shot found in two overlapping segments or chunks).

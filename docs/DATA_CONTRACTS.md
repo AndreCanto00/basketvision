@@ -449,8 +449,9 @@ Written by `basketvision events fuse` (TASK 015), validated by
     `ball_tracks_sha256`, `debug_clip`;
   - `provenance[]`: `stage`, `file`, `sha256`, and for the detector
     `model_key`, `variant`, `revision`, `weights_sha256`, `device`;
-  - `clip`: `{start_sec, end_sec}` = [anchor − 8 s, anchor + 4 s] clipped to
-    the video, containing the anchor;
+  - `clip`: `{start_sec, end_sec}` = [anchor − `clip_pre_sec`, anchor +
+    `clip_post_sec`] (5 s / 2 s, D024) clipped to the video, containing the
+    anchor;
   - `review_reason`: readable text, required for and only for `uncertain`.
 - `discarded_candidates.json`: `discarded[]` with `candidate_id`,
   `segment_id`, `reason` (`not_a_shot` | `anchor_outside_segment`) and the

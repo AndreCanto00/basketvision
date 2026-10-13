@@ -56,6 +56,21 @@ audio sync checked, individual clips distinct from the montage (TASK 018).
 - Visual check of the made clip around 7.6–8.3 s: the ball enters the rim and
   drops through the net at the anchor.
 
+## Window change — 2026-10-13 (D024)
+
+After watching the first clips the user asked for 5 s before and 2 s after the
+anchor. Only `configs/event_fusion.yaml` changed; `events.json`, the
+evaluation (unchanged: TP 1, FP 0, FN 0) and the clips were regenerated:
+
+| Event | Status | Clip | Window (s) | First frame (s) | Anchor in clip (s) | Duration (s) |
+|---|---|---|---|---:|---:|---:|
+| ev_0001 | made | `made/ev_0001_made_0019.520s.mp4` | 14.520–21.520 | 14.550 | 4.970 | 6.983 |
+| ev_0002 | missed (debug) | `debug_missed/ev_0002_missed_0044.150s.mp4` | 39.150–46.150 | 39.150 | 5.000 | 7.000 |
+
+The annotated releases (18 s and 42 s) remain inside the clips; a contact
+sheet of the made clip shows the build-up, the jump shot and the ball through
+the net.
+
 ## Known limitations
 
 - The source has no audio, so the AAC path is verified only on synthetic

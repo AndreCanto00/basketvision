@@ -231,7 +231,13 @@ def test_shots_classify_cli(project: dict[str, Path], tmp_path: Path) -> None:
 
 
 def test_events_fuse_cli(project: dict[str, Path], tmp_path: Path) -> None:
+    from basketvision.events.fusion import (
+        DEFAULT_EVENT_FUSION_CONFIG,
+        load_event_fusion_config,
+    )
     from basketvision.events.schema import EventsManifest
+
+    fusion = load_event_fusion_config(DEFAULT_EVENT_FUSION_CONFIG)
 
     candidates, shots, events = (tmp_path / n for n in ("cand", "shots", "events"))
     common = [
@@ -265,8 +271,8 @@ def test_events_fuse_cli(project: dict[str, Path], tmp_path: Path) -> None:
     assert 19.9 <= event.anchor_sec <= 20.05
     assert event.shot_release_sec is None
     assert (event.clip.start_sec, event.clip.end_sec) == (
-        pytest.approx(event.anchor_sec - 8),
-        pytest.approx(event.anchor_sec + 4),
+        pytest.approx(event.anchor_sec - fusion.clip_pre_sec),
+        pytest.approx(event.anchor_sec + fusion.clip_post_sec),
     )
     evidence = event.evidence[0]
     assert evidence.frame_refs and len(evidence.frame_refs) == len(
