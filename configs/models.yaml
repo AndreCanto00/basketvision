@@ -65,10 +65,12 @@ models:
         Roboflow Public Plan terms: internal, non-commercial use only.
     weights:
       # Package files (weights.pth, model_config.json, class_names.txt,
-      # inference_config.json, model_type.json) are copied from the
-      # inference-models download into models/cache/basketball_rfdetr_v13/13/.
-      # `models fetch` cannot download them: the Roboflow API (key from the
-      # macOS Keychain) is required; see docs/MODEL_LICENSES.md.
+      # inference_config.json, model_type.json) are downloaded by
+      # `models fetch basketball_rfdetr_v13 --accept-license` through
+      # inference-models (needs ROBOFLOW_API_KEY in the environment) and copied
+      # into models/cache/basketball_rfdetr_v13/13/; see docs/MODEL_LICENSES.md.
+      provider_model_id: basketball-player-detection-3-ycjdo/13
+      provider_package_id: 8b8da2fe824240522a39f3cde41aafae
       filename: weights.pth
       url: https://universe.roboflow.com/roboflow-jvuqo/basketball-player-detection-3-ycjdo
       md5: 01bcdd06ed2e2e13355bf0cf97b391f6  # provider hash, verified on download

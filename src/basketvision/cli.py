@@ -63,9 +63,16 @@ def _models_fetch_command(args: argparse.Namespace) -> int:
 
     config = load_models_config(args.config)
     key, entry = config.entry(args.model)
-    path = fetch_weights(
-        config.cache_dir, key, entry, accept_license=args.accept_license
-    )
+    if entry.adapter == "roboflow_inference":
+        from basketvision.models.roboflow_fetch import fetch_roboflow_package
+
+        path = fetch_roboflow_package(
+            config.cache_dir, key, entry, accept_license=args.accept_license
+        )
+    else:
+        path = fetch_weights(
+            config.cache_dir, key, entry, accept_license=args.accept_license
+        )
     print(path)
     return 0
 
@@ -261,6 +268,83 @@ def _export_debug_command(args: argparse.Namespace) -> int:
         )
     )
     return 0
+
+
+def _run_command(args: argparse.Namespace) -> int:
+    from basketvision.pipeline import PipelineInputs, run_pipeline
+
+    inputs = PipelineInputs(
+        source_video=args.input,
+        segments=args.segments,
+        segment_id=args.segment,
+        hoop_rois=args.rois,
+        ground_truth=None if args.no_ground_truth else args.ground_truth,
+        ball_config=args.ball_config,
+        config_dir=args.config_dir,
+        device=Device(args.device) if args.device else None,
+        include_missed=not args.no_missed_clips,
+        videos=not args.no_videos,
+    )
+    print(run_pipeline(inputs, args.out))
+    return 0
+
+
+def _add_run_command(commands: argparse._SubParsersAction) -> None:
+    parser = commands.add_parser(
+        "run",
+        help="end-to-end run of one segment (resumes completed stages)",
+        description=(
+            "Hoop track, ball detection and tracking, shot candidates, rules, "
+            "events, evaluation (with a ground truth), clips, montage and debug "
+            "video, each in a numbered directory under --out. Running the same "
+            "command again reuses completed stages."
+        ),
+    )
+    parser.add_argument(
+        "--input", type=Path, default=Path("data/raw/game.mp4"),
+        help="source video (default: data/raw/game.mp4)",
+    )  # fmt: skip
+    parser.add_argument(
+        "--segments", type=Path, default=Path("data/annotations/segments.json"),
+        help="segment selection (default: data/annotations/segments.json)",
+    )  # fmt: skip
+    parser.add_argument(
+        "--segment", default="segment_01", help="segment ID (default: segment_01)"
+    )
+    parser.add_argument(
+        "--rois", type=Path, default=Path("data/annotations/hoop_rois.json"),
+        help="hoop keyframes (default: data/annotations/hoop_rois.json)",
+    )  # fmt: skip
+    parser.add_argument(
+        "--ground-truth", type=Path,
+        default=Path("data/annotations/ground_truth.json"),
+        help="annotated shots for the evaluation "
+        "(default: data/annotations/ground_truth.json)",
+    )  # fmt: skip
+    parser.add_argument(
+        "--no-ground-truth", action="store_true",
+        help="skip the evaluation and the ground-truth reports",
+    )  # fmt: skip
+    parser.add_argument(
+        "--ball-config", type=Path, default=Path("configs/ball_tracking.yaml"),
+        help="ball detector and tracking configuration "
+        "(default: configs/ball_tracking.yaml, basketball model)",
+    )  # fmt: skip
+    parser.add_argument(
+        "--config-dir", type=Path, default=Path("configs"),
+        help="directory with the other stage configurations (default: configs)",
+    )  # fmt: skip
+    parser.add_argument("--device", choices=["mps", "cpu"], help="override the device")
+    parser.add_argument(
+        "--no-missed-clips", action="store_true",
+        help="do not export missed shots to debug_missed/",
+    )  # fmt: skip
+    parser.add_argument(
+        "--no-videos", action="store_true",
+        help="skip overlay videos, debug clips and the debug video",
+    )  # fmt: skip
+    parser.add_argument("--out", type=Path, required=True, help="run directory")
+    parser.set_defaults(handler=_run_command)
 
 
 def _add_export_commands(commands: argparse._SubParsersAction) -> None:
@@ -734,6 +818,7 @@ def build_parser() -> argparse.ArgumentParser:
     _add_events_commands(commands)
     _add_evaluate_command(commands)
     _add_export_commands(commands)
+    _add_run_command(commands)
     return parser
 
 

@@ -47,6 +47,10 @@ class WeightsSource(StrictConfig):
     md5: str | None = Field(default=None, pattern=r"^[0-9a-f]{32}$")
     sha256: str | None = Field(default=None, pattern=r"^[0-9a-f]{64}$")
     size_bytes: int | None = Field(default=None, gt=0)
+    # Roboflow packages only: provider model ID ("project/version") and the
+    # pinned package ID that `models fetch` downloads with inference-models.
+    provider_model_id: str | None = None
+    provider_package_id: str | None = Field(default=None, pattern=r"^[0-9a-f]{32}$")
 
 
 class InferenceSettings(StrictConfig):
