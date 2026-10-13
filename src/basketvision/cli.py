@@ -215,6 +215,7 @@ def _players_track_command(args: argparse.Namespace) -> int:
             args.input,
             args.out,
             video=not args.no_video,
+            crop_labels=args.crop_labels,
             progress=lambda message: print(message, file=sys.stderr),
         )
     )
@@ -658,6 +659,11 @@ def _add_players_commands(commands: argparse._SubParsersAction) -> None:
     )
     track_parser.add_argument(
         "--no-video", action="store_true", help="skip the overlay video"
+    )
+    track_parser.add_argument(
+        "--crop-labels",
+        type=Path,
+        help="reviewed team_crop_labels.json to check tracks against (TASK 025)",
     )
     track_parser.add_argument(
         "--out", type=Path, required=True, help="new output directory"

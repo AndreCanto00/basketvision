@@ -1,6 +1,6 @@
 # Task 026 — Player tracking
 
-**Status:** run done; waiting for the user's visual check of the overlay (DoD).
+**Status:** BLOCKED — the user found identity switches (shots 2, 5, 6, 8, 9); an appearance tracker was tried (D037); next step to be chosen.
 
 ## Authorization
 
@@ -85,3 +85,25 @@ Ruff clean.
 - `supervision.ByteTrack` is removed in 0.31: an upgrade needs a migration.
 - No identity check against labels: the fragmentation counts mix real
   splits with people entering or leaving the picture.
+
+## User check and second attempt (2026-10-14)
+
+The user watched `player_tracks.mp4` and found identity switches in shots
+2, 5, 6, 8 and 9 (DoD not met), advising other trackers. The user chose an
+own appearance-aware tracker (D037).
+
+| Run | Tracks | Confident boxes tracked | Tracks holding both teams (crop labels) |
+|---|---|---|---|
+| ByteTrack (`task_026_player_tracks_bytetrack`) | 137 | 13,674 / 14,188 | 4 (9, 21, 78, 93) |
+| Appearance (`task_026_player_tracks_appearance`) | 199 | 14,153 / 14,188 | 3 (9, 68, 120) |
+
+The crop-label check uses the 185 reviewed crops that fall in the windows
+(170 / 151 attached to a track point); it sees only cross-team switches.
+Claude's look at the shooters (crops of the overlay around the release):
+shot 5 — no swap with the appearance tracker, but the shooter gets a new
+ID at the jump; shot 9 — the shooter, hidden behind a team-mate, reappears
+with a new ID in both trackers. The three remaining conflicts are boxes
+that cover two overlapping players.
+
+Tests: 318 pass (crossing jerseys, appearance gate, both methods through a
+fast pan).

@@ -216,7 +216,7 @@ def test_players_track_links_probe_detections(project, tmp_path: Path) -> None:
     assert main(argv) == 0
 
     payload = json.loads((out / "player_tracks.json").read_text())
-    assert payload["tracker"]["name"] == "supervision.ByteTrack"
+    assert payload["tracker"]["name"].startswith("basketvision appearance")
     (window,) = payload["windows"]
     # Two static players and one referee; the number box is not tracked.
     assert (window["player_tracks"], window["referee_tracks"]) == (2, 1)

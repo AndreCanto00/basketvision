@@ -23,11 +23,15 @@ from typing import Any
 
 from PIL import Image, ImageDraw, ImageFont
 
+from basketvision.annotation.schema import SourceVideo
+from basketvision.annotation.teams import load_team_crops
 from basketvision.errors import BasketVisionError
+from basketvision.players.appearance import torso_histogram
 from basketvision.players.probe import SHOT_WINDOWS
 from basketvision.players.tracking import (
     PlayerTrackingConfig,
     WindowFrame,
+    crop_label_check,
     cumulative_offsets,
     load_player_tracking_config,
     summarize_window,
@@ -80,8 +84,9 @@ def _render_report(payload: dict[str, Any]) -> str:
         "",
         f"> {DISCLAIMER}",
         "",
-        f"- Tracker: supervision {payload['tracker']['version']} ByteTrack, "
-        f"{payload['tracker']['parameters']}",
+        f"- Tracker: {payload['tracker']['name']}"
+        + (f" {payload['tracker']['version']}" if payload["tracker"]["version"] else "")
+        + f", {payload['tracker']['parameters']}",
         f"- Detections: `{payload['inputs']['probe_path']}` (TASK 024 probe), "
         f"classes {', '.join(payload['config']['detections']['classes'])}",
         f"- Windows: {len(payload['windows'])}, frames {total['frames']}, tracks "
@@ -118,12 +123,27 @@ def _render_report(payload: dict[str, Any]) -> str:
         f"than {payload['config']['analysis']['jump_flag_box_heights']} box "
         "heights between consecutive observations (see `max_jump_sec`).",
         "",
+        _crop_check_lines(payload.get("crop_label_check")),
         "`player_tracks.mp4`: the 9 windows in order; coloured boxes are tracked "
         "detections with their track ID (R = referee majority), thin grey boxes "
         "are detections ≥ the activation threshold left outside every track.",
         "",
     ]
     return "\n".join(lines)
+
+
+def _crop_check_lines(check: dict[str, Any] | None) -> str:
+    if check is None:
+        return "No crop-label check (no `--crop-labels`).\n"
+    conflicts = ", ".join(map(str, check["tracks_with_both_teams"])) or "none"
+    return (
+        "**Check against the human crop labels (TASK 025):** "
+        f"{check['crops_matched_to_a_track']} of {check['crops']} reviewed crops "
+        "in the windows fall on a track point; "
+        f"{check['tracks_with_two_or_more_team_crops']} tracks hold 2+ team crops; "
+        f"tracks holding both teams (certain cross-team switch): {conflicts}. "
+        "Same-team switches are not visible to this check.\n"
+    )
 
 
 def run_player_tracking(
@@ -133,6 +153,7 @@ def run_player_tracking(
     output_directory: str | Path,
     *,
     video: bool = True,
+    crop_labels: str | Path | None = None,
     progress: Callable[[str], None] | None = None,
 ) -> Path:
     destination = Path(output_directory)
@@ -168,13 +189,24 @@ def run_player_tracking(
 
     _, _, timeline = read_frame_timeline(source, ffprobe_executable="ffprobe")
     by_index = {p.decode_index: p for p in timeline}
+    by_record = {r["decode_index"]: r for r in records}
     points = [by_index[r["decode_index"]] for r in records]
 
     # Pass 1: camera shift per frame, restarting at each window.
     shifts: dict[int, tuple[tuple[float, float] | None, float | None]] = {}
     estimators: dict[str, CameraMotionEstimator] = {}
     event_of = {r["decode_index"]: r["shot_event_id"] for r in records}
+    detections_of: dict[int, list[dict[str, Any]]] = {}
+    appearance = config.appearance
     for point, frame in iter_frames(source, points, width_px=width, height_px=height):
+        detections = [dict(d) for d in by_record[point.decode_index]["detections"]]
+        if config.method == "appearance":
+            for detection in detections:
+                if detection["class_name"] in config.detections.classes:
+                    detection["appearance"] = torso_histogram(
+                        frame, detection["bbox_xyxy"], appearance.torso, appearance.bins
+                    )
+        detections_of[point.decode_index] = detections
         event_id = event_of[point.decode_index]
         estimator = estimators.setdefault(
             event_id, CameraMotionEstimator(roi, config.camera.downscale)
@@ -201,7 +233,7 @@ def run_player_tracking(
             WindowFrame(
                 decode_index=r["decode_index"],
                 source_time_sec=r["source_time_sec"],
-                detections=r["detections"],
+                detections=detections_of[r["decode_index"]],
                 camera_offset_px=offset,
             )
             for r, offset in zip(rows, offsets, strict=True)
@@ -223,6 +255,27 @@ def run_player_tracking(
         window_rows.append(
             summarize_window(summary_window, frames, tracks, reliable, config)
         )
+
+    crop_check = None
+    if crop_labels is not None:
+        labels_file = Path(crop_labels)
+        manifest = load_team_crops(
+            labels_file,
+            SourceVideo(
+                id=info["id"], path=info["path"], duration_sec=info["duration_sec"]
+            ),
+        )
+        reviewed = [
+            {"decode_index": c.decode_index, "box_xyxy": c.box_xyxy, "label": c.label}
+            for c in manifest.crops
+            if c.reviewed and c.decode_index in event_of
+        ]
+        crop_check = {
+            "path": labels_file.as_posix(),
+            "sha256": sha256_file(labels_file),
+            "complete": manifest.is_complete,
+            **crop_label_check(all_tracks, reviewed, {"team_a", "team_b"}),
+        }
 
     destination.parent.mkdir(parents=True, exist_ok=True)
     staging = Path(
@@ -255,6 +308,7 @@ def run_player_tracking(
             offsets_by_index,
             time.perf_counter() - started,
         )
+        payload["crop_label_check"] = crop_check
         (staging / "player_tracks.json").write_text(
             json.dumps(payload, indent=1) + "\n", encoding="utf-8"
         )
@@ -290,7 +344,7 @@ def _write_overlay(
     record_by_index = {r["decode_index"]: r for r in records}
     label_of = {w["event_id"]: w["label"] for w in window_rows}
     font, small = _font(22), _font(15)
-    threshold = config.bytetrack.track_activation_threshold
+    threshold = config.activation_threshold
 
     def to_view(box: list[int]) -> list[float]:
         return [
@@ -369,11 +423,19 @@ def _payload(
         "disclaimer": DISCLAIMER,
         "config_path": Path(config_path).as_posix(),
         "config": config.model_dump(mode="json"),
-        "tracker": {
-            "name": "supervision.ByteTrack",
-            "version": version("supervision"),
-            "parameters": config.bytetrack.model_dump(),
-        },
+        "tracker": (
+            {
+                "name": "basketvision appearance tracker (D037)",
+                "version": None,
+                "parameters": config.appearance.model_dump(mode="json"),
+            }
+            if config.method == "appearance"
+            else {
+                "name": "supervision.ByteTrack",
+                "version": version("supervision"),
+                "parameters": config.bytetrack.model_dump(),
+            }
+        ),
         "inputs": {
             "source_video": {
                 **info,

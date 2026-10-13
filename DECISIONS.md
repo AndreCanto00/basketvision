@@ -725,3 +725,28 @@
   (own tracker or `trackers`). SAM2 was not proposed (slow, MPS support
   unverified). Tracks exist only inside the shot windows.
 
+## D037 — Appearance-aware tracker on trial after ByteTrack identity switches
+
+- **Status:** Trial, recorded by Claude on 2026-10-14; the method is not yet
+  accepted
+- **Context:** Watching the TASK 026 overlay, the user found identity
+  switches in shots 2, 5, 6, 8 and 9 and advised trying other trackers;
+  the user then chose an own tracker with appearance (no new library) among
+  the options (own appearance tracker, SAM2, `trackers` package).
+- **Decision:** `configs/player_tracking.yaml` gains `method: appearance |
+  bytetrack` (ByteTrack kept for comparison). The appearance tracker
+  (`players/appearance_tracker.py`) uses a torso HSV histogram (Bhattacharyya
+  distance; label-free gate 0.5 from the ByteTrack tracks: same track p95
+  0.38, different people p5 0.42), two-stage association, re-identification
+  of lost tracks, no appearance update from overlapping boxes. A new check
+  uses the TASK 025 crop labels: a track holding crops of both teams
+  certainly switched.
+- **Result so far (both on the same detections):** ByteTrack 137 tracks,
+  4 tracks with both teams; appearance tracker 199 tracks (more
+  fragmentation), 3 tracks with both teams. The remaining conflicts come
+  from detector boxes covering two overlapping players; in shots 5 and 9 the
+  shooter gets a new ID at the jump (fragmentation) with the appearance
+  tracker, and is merged or re-numbered with ByteTrack.
+- **Consequences:** Neither tracker yet meets the DoD; next step is the
+  user's choice (see TASK 026 record).
+

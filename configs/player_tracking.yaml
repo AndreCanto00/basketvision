@@ -1,9 +1,14 @@
 # Player tracking in the 9 shot windows (TASK 026, teams/players extension).
-# Detections come from the TASK 024 probe (every native frame of each window);
-# ByteTrack from supervision 0.30.9 (D036) links them, in camera-compensated
-# coordinates as for the ball (D018). Values are first choices, not tuned.
-# Every value is recorded in player_tracks.json.
+# Detections come from the TASK 024 probe (every native frame of each window)
+# and are linked in camera-compensated coordinates as for the ball (D018).
+# Values are first choices, not tuned. Every value is recorded in
+# player_tracks.json.
 schema_version: "1.0"
+
+# appearance: own tracker with jersey colour (D037, default after the user
+#   found identity switches with ByteTrack in 5 of 9 windows);
+# bytetrack: supervision 0.30.9 ByteTrack (D036), kept for comparison.
+method: appearance
 
 detections:
   # Tracked classes; the detector confuses referees and players, so referees
@@ -36,6 +41,26 @@ bytetrack:
   minimum_matching_threshold: 0.8   # 1 - IoU: matches need IoU >= 0.2
   frame_rate: 33.7            # measured average rate of the source (D005)
   minimum_consecutive_frames: 3
+
+appearance:
+  # Jersey colour: HSV histogram (8 x 4 x 4 bins) of the torso sub-box.
+  torso: {x0: 0.2, x1: 0.8, y0: 0.15, y1: 0.55}
+  bins: [8, 4, 4]
+  high_confidence: 0.5        # starts tracks (D015); weaker boxes only continue them
+  appearance_weight: 0.5      # cost = 0.5 (1 - IoU) + 0.5 appearance distance
+  # Measured on the ByteTrack tracks (label-free): consecutive points of one
+  # track p95 0.38, p99 0.51; two people in the same frame p5 0.42, p50 0.71.
+  max_appearance_distance: 0.5
+  min_iou: 0.2                # confident boxes: IoU with the prediction, or...
+  max_centre_distance_box_heights: 0.5   # ...a close centre (grows while lost)
+  lost_gate_growth_per_frame: 0.03
+  weak_min_iou: 0.4           # weak boxes need a clear overlap
+  lost_buffer_frames: 33      # ~1 s at 33.7 fps
+  confirm_frames: 3
+  appearance_update: 0.1      # running average of the jersey colour
+  occlusion_iou: 0.3          # no appearance update from overlapping boxes
+  velocity_smoothing: 0.7
+  max_prediction_frames: 10   # a lost track is not extrapolated further
 
 analysis:
   edge_sec: 0.2               # starts/ends within this time of the window edge are not fragmentation

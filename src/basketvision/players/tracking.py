@@ -23,6 +23,10 @@ from pydantic import Field, ValidationError
 
 from basketvision.config import ConfigError, StrictConfig
 from basketvision.models.base import Roi
+from basketvision.players.appearance_tracker import (
+    AppearanceTrackerConfig,
+    run_appearance_tracker,
+)
 from basketvision.players.probe import quantiles
 
 
@@ -60,11 +64,20 @@ class TrackingOverlayConfig(StrictConfig):
 
 class PlayerTrackingConfig(StrictConfig):
     schema_version: Literal["1.0"]
+    method: Literal["bytetrack", "appearance"]
     detections: TrackingDetectionsConfig
     camera: TrackingCameraConfig
     bytetrack: ByteTrackConfig
+    appearance: AppearanceTrackerConfig
     analysis: TrackingAnalysisConfig
     overlay: TrackingOverlayConfig
+
+    @property
+    def activation_threshold(self) -> float:
+        """Confidence that starts a track in the selected method."""
+        if self.method == "appearance":
+            return self.appearance.high_confidence
+        return self.bytetrack.track_activation_threshold
 
 
 def load_player_tracking_config(path: str | Path) -> PlayerTrackingConfig:
@@ -153,24 +166,60 @@ def suppress_duplicates(
     return kept
 
 
+def _kept(frame: WindowFrame, config: PlayerTrackingConfig) -> list[dict[str, Any]]:
+    return suppress_duplicates(
+        [
+            d
+            for d in frame.detections
+            if d["class_name"] in config.detections.classes
+            and d["detection_confidence"] >= config.detections.min_confidence
+        ],
+        config.detections.nms_iou,
+    )
+
+
+def _point(frame: WindowFrame, detection: dict[str, Any]) -> dict[str, Any]:
+    return {
+        "decode_index": frame.decode_index,
+        "source_time_sec": frame.source_time_sec,
+        "box": [int(v) for v in detection["bbox_xyxy"]],
+        "class_name": detection["class_name"],
+        "detection_confidence": detection["detection_confidence"],
+        "suppressed_classes": detection["suppressed_classes"],
+    }
+
+
 def track_window(
     frames: list[WindowFrame], event_id: str, config: PlayerTrackingConfig
 ) -> list[Track]:
-    """ByteTrack over one window's frames (time order); local track IDs."""
+    """Track one window's frames (time order) with the configured method."""
+    ordered = sorted(frames, key=lambda f: f.source_time_sec)
+    if config.method == "appearance":
+        kept = [_kept(frame, config) for frame in ordered]
+        tracks = run_appearance_tracker(
+            kept, [f.camera_offset_px for f in ordered], config.appearance
+        )
+        return [
+            Track(
+                number,
+                event_id,
+                [_point(ordered[f], kept[f][d]) for f, d in sorted(pairs)],
+            )
+            for number, pairs in enumerate(tracks, start=1)
+        ]
+    return _track_window_bytetrack(ordered, event_id, config)
+
+
+def _track_window_bytetrack(
+    frames: list[WindowFrame], event_id: str, config: PlayerTrackingConfig
+) -> list[Track]:
+    """ByteTrack (supervision) over one window's frames; local track IDs."""
     import supervision as sv
 
     tracker = new_bytetrack(config.bytetrack)
     tracks: dict[int, Track] = {}
-    for frame in sorted(frames, key=lambda f: f.source_time_sec):
-        kept = suppress_duplicates(
-            [
-                d
-                for d in frame.detections
-                if d["class_name"] in config.detections.classes
-                and d["detection_confidence"] >= config.detections.min_confidence
-            ],
-            config.detections.nms_iou,
-        )
+    for frame in frames:
+        kept = _kept(frame, config)
         ox, oy = frame.camera_offset_px
         if kept:
             boxes = np.array([d["bbox_xyxy"] for d in kept], dtype=np.float32)
@@ -191,18 +240,8 @@ def track_window(
             result.data.get("index", []), result.tracker_id, strict=True
         ):
             detection = kept[int(index)]
-            tracks.setdefault(
-                int(local_id), Track(int(local_id), event_id)
-            ).points.append(
-                {
-                    "decode_index": frame.decode_index,
-                    "source_time_sec": frame.source_time_sec,
-                    "box": [int(v) for v in detection["bbox_xyxy"]],
-                    "class_name": detection["class_name"],
-                    "detection_confidence": detection["detection_confidence"],
-                    "suppressed_classes": detection["suppressed_classes"],
-                }
-            )
+            track = tracks.setdefault(int(local_id), Track(int(local_id), event_id))
+            track.points.append(_point(frame, detection))
     return [tracks[key] for key in sorted(tracks)]
 
 
@@ -300,7 +339,7 @@ def summarize_window(
                     duplicate_pairs.add(tuple(sorted((id_a, id_b))))
                     found = True
         duplicate_frames += found
-    threshold = config.bytetrack.track_activation_threshold
+    threshold = config.activation_threshold
     confident = sum(
         1
         for f in frames
@@ -356,4 +395,52 @@ def summarize_window(
         ],
         "duplicate_frames": duplicate_frames,
         "duplicate_track_pairs": sorted(list(pair) for pair in duplicate_pairs),
+    }
+
+
+def crop_label_check(
+    tracks: list[dict[str, Any]],
+    crops: list[dict[str, Any]],
+    team_labels: set[str],
+    min_iou: float = 0.7,
+) -> dict[str, Any]:
+    """Compare tracks with human crop labels (TASK 025 ground truth).
+
+    A reviewed crop is attached to the track point of the same frame whose
+    box overlaps it (IoU >= ``min_iou``). A track holding crops of two
+    different teams certainly switched identity across teams; same-team
+    switches are invisible to this check.
+    """
+    by_frame: dict[int, list[tuple[int, list[int]]]] = {}
+    for track in tracks:
+        for point in track["points"]:
+            by_frame.setdefault(point["decode_index"], []).append(
+                (track["track_id"], point["box"])
+            )
+    labels: dict[int, list[str]] = {}
+    matched = 0
+    for crop in crops:
+        best = max(
+            (
+                (_iou(list(crop["box_xyxy"]), box), track_id)
+                for track_id, box in by_frame.get(crop["decode_index"], [])
+            ),
+            default=(0.0, None),
+        )
+        if best[1] is not None and best[0] >= min_iou:
+            matched += 1
+            labels.setdefault(best[1], []).append(crop["label"])
+    conflicts = sorted(
+        track_id
+        for track_id, values in labels.items()
+        if len(set(values) & team_labels) > 1
+    )
+    return {
+        "crops": len(crops),
+        "crops_matched_to_a_track": matched,
+        "tracks_with_two_or_more_team_crops": sum(
+            sum(v in team_labels for v in values) >= 2 for values in labels.values()
+        ),
+        "tracks_with_both_teams": conflicts,
+        "labels_by_track": {str(k): v for k, v in sorted(labels.items())},
     }

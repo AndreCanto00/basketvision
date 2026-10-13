@@ -1,7 +1,9 @@
 from __future__ import annotations
 
+from itertools import pairwise
 from pathlib import Path
 
+import numpy as np
 import pytest
 
 from basketvision.config import ConfigError
@@ -83,26 +85,83 @@ def _panning_window(pan_px: float) -> list[WindowFrame]:
     return frames
 
 
-def test_track_window_keeps_identities_through_a_fast_pan() -> None:
+BYTETRACK = CONFIG.model_copy(update={"method": "bytetrack"})
+
+
+@pytest.mark.parametrize(
+    ("config", "first_frame"),
+    [(CONFIG, 0), (BYTETRACK, 2)],
+    ids=["appearance", "bytetrack"],
+)
+def test_track_window_keeps_identities_through_a_fast_pan(config, first_frame) -> None:
     # 70 px per frame: more than a box width, so without compensation the
     # boxes would not overlap between frames.
     frames = _panning_window(70)
-    tracks = track_window(frames, "e", CONFIG)
+    tracks = track_window(frames, "e", config)
+    assert len(tracks) == 2
+    # ByteTrack reports a track from its 3rd frame; the appearance tracker
+    # keeps the tentative points.
+    assert all(len(t.points) == 40 - first_frame for t in tracks)
+    lefts = sorted(min(p["box"][0] for p in t.points) for t in tracks)
+    assert lefts == [300 + first_frame * 70, 420 + first_frame * 70]
+    if config.method == "bytetrack":
+        # Without compensation ByteTrack never confirms a track here. (The
+        # appearance tracker would follow this uniform pan by its velocity.)
+        for f in frames:
+            f.camera_offset_px = (0.0, 0.0)
+        assert len(track_window(frames, "e", config)) == 0
+
+
+def _crossing_window(appearance: bool) -> list[WindowFrame]:
+    """Two players of different jerseys walk through each other."""
+    white = np.zeros(128, dtype=np.float32)
+    white[0] = 1.0
+    blue = np.zeros(128, dtype=np.float32)
+    blue[100] = 1.0
+    frames = []
+    for i in range(40):
+        a = 200 + 8 * i  # moves right
+        b = 520 - 8 * i  # moves left; full overlap around frame 20
+        frames.append(
+            WindowFrame(
+                decode_index=i,
+                source_time_sec=i / 30,
+                detections=[
+                    _det([a, 100, a + 60, 280])
+                    | ({"appearance": white} if appearance else {}),
+                    _det([b, 100, b + 60, 280])
+                    | ({"appearance": blue} if appearance else {}),
+                ],
+            )
+        )
+    return frames
+
+
+def test_appearance_keeps_identities_when_jerseys_cross() -> None:
+    tracks = track_window(_crossing_window(True), "e", CONFIG)
     assert len(tracks) == 2
     for track in tracks:
-        # minimum_consecutive_frames = 3: the first frames are not reported.
-        assert len(track.points) >= 37
-        assert (
-            len(
-                {
-                    p["box"][0] - frames[0].detections[0]["bbox_xyxy"][0]
-                    for p in track.points
-                }
-            )
-            > 1
-        )
-    lefts = sorted(min(p["box"][0] for p in t.points) for t in tracks)
-    assert lefts == [300 + 2 * 70, 420 + 2 * 70]
+        xs = [p["box"][0] for p in track.points]
+        # Each track keeps moving in one direction: no swap at the crossing.
+        steps = {np.sign(b - a) for a, b in pairwise(xs) if b != a}
+        assert len(steps) == 1
+
+
+def test_appearance_gate_refuses_a_different_jersey() -> None:
+    white = np.zeros(128, dtype=np.float32)
+    white[0] = 1.0
+    blue = np.zeros(128, dtype=np.float32)
+    blue[100] = 1.0
+    frames = [
+        WindowFrame(i, i / 30, [_det([100, 100, 160, 280]) | {"appearance": white}])
+        for i in range(5)
+    ] + [
+        WindowFrame(i, i / 30, [_det([100, 100, 160, 280]) | {"appearance": blue}])
+        for i in range(5, 10)
+    ]
+    # Same place, different jersey: a new track, not a continuation.
+    tracks = track_window(frames, "e", CONFIG)
+    assert [len(t.points) for t in tracks] == [5, 5]
 
 
 def test_track_records_and_window_summary() -> None:

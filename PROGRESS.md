@@ -32,7 +32,7 @@ Normative source: `BasketVision_AI_MVP_Spec.md` version 1.0 (2026-10-12).
 | 023 — Contracts, roster and schema 1.1 | Completed; approved (with its three assumptions) | 2026-10-13 | 284 tests pass; `roster.json` 1.0 + editor in the annotation app; ground truth 1.1 and `events.json` 1.1 (shooter); all real 1.0 files reload byte-identical; scope extension D033 |
 | 024 — Player and jersey-number probe | Completed (label-free); approved; GATE: team + number (D035) | 2026-10-13 | 295 tests pass; 1,467 frames, 56 ms/frame; 11 `player*` boxes per frame (p50); number boxes 14–119 px high, p50 30 px, 76–77% ≥ 24 px, 93–98% inside a player box; numbers ≥ ~25 px legible by eye; two clearly distinct jerseys |
 | 025 — Ground truth for teams and shooters | Completed; approved | 2026-10-13 | 307 tests pass; ground truth 1.1 complete: 9 shooters (A 4, B 5, all numbered; 2 numbers added by the user, not legible at release); 300 crops reviewed (A 105, B 89, referee 44, not evaluable 36, other 26); 8/300 drafts changed, no A↔B swap |
-| 026 — Player tracking | Run done; waiting for the user's visual check | 2026-10-14 | 315 tests pass; supervision ByteTrack (D036), camera-compensated, duplicate suppression; 137 tracks in 9 windows (125 player, 12 referee), 96% of confident boxes tracked, 0 duplicate frames, 1 possible ID switch flagged |
+| 026 — Player tracking | BLOCKED: identity switches found by the user; appearance tracker on trial (D037) | 2026-10-14 | 318 tests pass; ByteTrack 137 tracks / 4 cross-team switches; appearance tracker 199 tracks / 3 cross-team switches (crop-label check); shooter fragmentation at the jump |
 
 ## Current checkpoint
 
