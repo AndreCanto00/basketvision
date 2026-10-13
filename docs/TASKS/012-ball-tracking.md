@@ -107,5 +107,4 @@ plausible. Linear interpolation cuts the corner of a dribble bounce.
 
 ## Status
 
-IMPLEMENTED — awaiting the user's review of
-`artifacts/runs/task_012_ball_track/ball_tracks.mp4` and approval.
+COMPLETED — approved by the user on 2026-10-13 ("Molto bene").

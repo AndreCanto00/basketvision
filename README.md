@@ -12,7 +12,7 @@ choice of the official RF-DETR Medium detector, TASK 008 (model registry,
 adapter, and verified weight cache) is approved, and TASK 009 (label-free ball
 benchmark) is approved, TASK 010 (per-scene hoop ROI) is approved, and
 TASK 011 (hoop propagation) is approved, and TASK 012 (ball tracking) is
-implemented and awaiting review. The
+approved. The
 repository provides metadata inspection, PTS-aware JPEG sampling, contact
 sheets, validated atomic segment storage, precise or stream-copy segment
 extraction, source-time event annotation, and offline RF-DETR detection of
