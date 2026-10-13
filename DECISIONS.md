@@ -641,3 +641,28 @@
 - **Consequences:** No new dependency, model or data. New ground-truth files
   are 1.1; the existing 1.0 ground truth stays 1.0 until shooters are
   annotated (TASK 025, via `GroundTruthManifest.upgraded()`).
+
+## D034 — Label-free player probe at the model's native input size
+
+- **Status:** Recorded by Claude on 2026-10-13 (TASK 024); open to the user's
+  review
+- **Context:** TASK 024 asks to run v13 with `player*`, `referee` and
+  `number` on 1 fps of the video and on every frame of the 9 shot windows,
+  with a new configuration, and to judge whether jersey numbers are legible.
+  The spec does not define the shot window.
+- **Decision:**
+  1. A separate command `players probe` with `configs/player_probe.yaml`; the
+     registry gained a per-build `classes` override (like `input_shape`), so
+     `configs/models.yaml` and the ball pipeline are unchanged.
+  2. Model input stays the package's native 640×640. The v13 backbone rejects
+     non-square inputs (704×1248 raised a shape error); on 6 spot-check frames
+     960² and 1280² cost 2–3.5× (≈ 115 / 215 ms vs 60 ms) without more number
+     boxes.
+  3. Shot window = [release − 2 s, anchor + 1 s] (anchor when the release is
+     null): the shooter before and during the release up to just after the
+     rim.
+  4. Floor 0.15, counts at ≥ 0.3 (D015), number ownership by
+     intersection-over-smaller ≥ 0.9 (extension spec, TASK 028).
+- **Consequences:** No new model, library or download. Results are
+  label-free counts, sizes and contact sheets for the user's gate decision.
+

@@ -1,0 +1,158 @@
+from __future__ import annotations
+
+import hashlib
+import json
+import shutil
+import subprocess
+from pathlib import Path
+
+import numpy as np
+import pytest
+from PIL import Image
+
+from basketvision.annotation.schema import GroundTruthManifest
+from basketvision.cli import main
+from basketvision.models.base import DetectorAdapter, RawDetection
+from basketvision.models.registry import register_adapter, unregister_adapter
+from basketvision.video.metadata import inspect_video
+
+WIDTH, HEIGHT, FPS, FRAMES = 320, 240, 10, 60  # 6 s
+WEIGHTS = b"fake-probe-weights"
+REPO_CONFIG = Path(__file__).resolve().parents[2] / "configs" / "player_probe.yaml"
+
+
+class FakePlayerDetector(DetectorAdapter):
+    """Two players, a referee and a number on the first player (crop pixels)."""
+
+    def _predict_raw(self, frame: np.ndarray) -> list[RawDetection]:
+        boxes = [
+            ("player", 0.9, (20, 40, 80, 200)),
+            ("player-in-possession", 0.6, (150, 50, 200, 190)),
+            ("referee", 0.7, (230, 60, 270, 180)),
+            ("number", 0.8, (40, 80, 60, 104)),
+            ("number", 0.2, (300, 10, 310, 20)),  # below the counting floor
+        ]
+        return [
+            RawDetection(class_id=i, class_name=name, confidence=conf,
+                         x1=x1, y1=y1, x2=x2, y2=y2)
+            for i, (name, conf, (x1, y1, x2, y2)) in enumerate(boxes)
+        ]  # fmt: skip
+
+
+@pytest.fixture
+def project(tmp_path: Path):
+    ffmpeg = shutil.which("ffmpeg")
+    if ffmpeg is None:
+        pytest.skip("ffmpeg is required")
+    rng = np.random.default_rng(3)
+    frames = rng.integers(0, 255, size=(FRAMES, HEIGHT, WIDTH, 3), dtype=np.uint8)
+    video = tmp_path / "game.mp4"
+    subprocess.run(
+        [
+            ffmpeg, "-hide_banner", "-loglevel", "error", "-f", "rawvideo",
+            "-pix_fmt", "rgb24", "-s", f"{WIDTH}x{HEIGHT}", "-r", str(FPS),
+            "-i", "pipe:0", "-c:v", "libx264", "-pix_fmt", "yuv420p", str(video),
+        ],
+        input=frames.tobytes(), check=True, capture_output=True, timeout=120,
+    )  # fmt: skip
+    source = inspect_video(video)["source_video"]
+    truth = tmp_path / "ground_truth.json"
+    truth.write_text(
+        GroundTruthManifest.model_validate(
+            {
+                "selection_mode": "short_video_pilot",
+                "source_video": {k: source[k] for k in ("id", "path", "duration_sec")},
+                "segments": [{"id": "s", "start_sec": 0.0, "end_sec": 5.9,
+                              "difficulty": "easy"}],
+                "annotations": [
+                    {"event_id": "event_0001", "segment_id": "s", "label": "made",
+                     "shot_release_sec": 3.0, "rim_crossing_sec": 4.0,
+                     "anchor_sec": 4.0, "annotator": "t"}
+                ],
+            }
+        ).model_dump_json()
+    )  # fmt: skip
+    cache = tmp_path / "cache"
+    (cache / "fake" / "1").mkdir(parents=True)
+    (cache / "fake" / "1" / "fake.pth").write_bytes(WEIGHTS)
+    models = tmp_path / "models.yaml"
+    models.write_text(
+        json.dumps(
+            {
+                "schema_version": "1.0", "active_detector": "fake",
+                "cache_dir": str(cache),
+                "models": {"fake": {
+                    "adapter": "fake_probe", "variant": "Fake", "revision": "1",
+                    "approved": True,
+                    "approval": {"decision": "D999", "date": "2026-10-13"},
+                    "license": {"code": "MIT", "weights": "MIT",
+                                "commercial_use": "permitted"},
+                    "weights": {"filename": "fake.pth",
+                                "url": "https://example.invalid/fake.pth",
+                                "sha256": hashlib.sha256(WEIGHTS).hexdigest()},
+                    "inference": {"device_priority": ["cpu"],
+                                  "min_detection_confidence": 0.5,
+                                  "classes": ["ball"]},
+                }},
+            }
+        )
+    )  # fmt: skip
+    config = tmp_path / "player_probe.yaml"
+    config.write_text(
+        REPO_CONFIG.read_text()
+        .replace("models_config: configs/models.yaml", f"models_config: {models}")
+        .replace("model: basketball_rfdetr_v13", "model: fake")
+        .replace("content_roi: {x1: 115, y1: 109, x2: 2089, y2: 1220}",
+                 f"content_roi: {{x1: 0, y1: 0, x2: {WIDTH}, y2: {HEIGHT}}}")
+        .replace("ground_truth: data/annotations/ground_truth.json",
+                 f"ground_truth: {truth}")
+    )  # fmt: skip
+    register_adapter("fake_probe", lambda p, metadata, e: FakePlayerDetector(metadata))
+    yield {"video": video, "config": config}
+    unregister_adapter("fake_probe")
+
+
+def test_players_probe_writes_statistics_and_sheets(project, tmp_path: Path) -> None:
+    out = tmp_path / "probe"
+    argv = [
+        "players", "probe", "--input", str(project["video"]),
+        "--config", str(project["config"]), "--device", "cpu", "--out", str(out),
+    ]  # fmt: skip
+    assert main(argv) == 0
+
+    payload = json.loads((out / "player_probe.json").read_text())
+    # The probe overrides the registry's classes and floor for this run.
+    assert payload["model"]["classes"][-1] == "number"
+    assert payload["model"]["min_detection_confidence"] == 0.15
+    frames = payload["frames"]
+    assert frames["whole_video_1fps"] == 6
+    # Window [3 - 2, 4 + 1] s at 10 fps; 1 fps frames inside it count in both.
+    assert 39 <= frames["shot_windows"] <= 41
+    both = [r for r in payload["frame_records"] if len(r["sets"]) == 2]
+    assert [r["source_time_sec"] for r in both] == pytest.approx([1, 2, 3, 4, 5])
+    assert frames["total"] == frames["shot_windows"] + 6 - len(both)
+    whole = payload["summary"]["whole_video_1fps"]
+    assert whole["players_per_frame"]["histogram"] == {"2": 6}
+    assert whole["referees_per_frame"]["histogram"] == {"1": 6}
+    numbers = whole["numbers"]
+    assert numbers["counted"] == 6 and numbers["height_px"]["p50"] == 24
+    assert numbers["inside_a_player_box_share"] == 1.0
+    assert numbers["players_with_a_number_share"] == 0.5
+    assert whole["per_class"]["number"]["detections_above_floor"] == 12
+    (shot,) = payload["shot_windows"]
+    assert (
+        shot["event_id"] == "event_0001" and shot["numbers_counted"] == shot["frames"]
+    )
+    assert payload["score_is_calibrated_probability"] is False
+    assert "No box is verified" in payload["disclaimer"]
+
+    sheets = payload["contact_sheets"]
+    assert len(sheets["players.jpg"]) == 12  # 2 players x 6 frames < 48
+    assert len(sheets["numbers_by_shot.jpg"]) == 8
+    for name in ("players.jpg", "numbers.jpg", "numbers_by_shot.jpg"):
+        with Image.open(out / name) as image:
+            assert image.width == 1600
+    report = (out / "report.md").read_text()
+    assert "## shot_windows" in report and "| event_0001 | made |" in report
+
+    assert main(argv) == 2  # never overwrites

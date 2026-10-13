@@ -296,3 +296,10 @@ versions two contracts: ground truth 1.1 (shooter fields) and `events.json`
 1.1 (`shooter`). Both schemas read 1.0 and 1.1 and write 1.0 files back
 without the new keys, so existing files and their SHA-256 bindings are
 unchanged; the pipeline still writes `events.json` 1.0.
+
+TASK 024 adds the `players` package: `players/probe.py` (pure frame selection
+and label-free statistics) and `players/probe_run.py` (one decode for the
+detector, one for the crops, contact sheets, report), behind
+`basketvision players probe`. The detector is the cached v13 built with a
+per-run class override (D034); nothing in the ball pipeline changes.
+

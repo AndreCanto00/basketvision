@@ -405,6 +405,23 @@ def test_switching_active_detector_in_yaml_changes_the_built_model(
     )
 
 
+def test_build_detector_overrides_classes_for_one_build(
+    tmp_path: Path, fake_adapter_registered: list[FakeAdapter]
+) -> None:
+    path = _write_config(tmp_path, {"m": _entry()}, "m")
+    config = load_models_config(path)
+    _, entry = config.entry("m")
+    fetch_weights(
+        config.cache_dir, "m", entry, accept_license=True, opener=_opener(WEIGHTS)
+    )
+
+    default = build_detector(config)
+    probe = build_detector(config, classes=("player", "number"))
+
+    assert default.metadata.classes == tuple(entry.inference.classes)
+    assert probe.metadata.classes == ("player", "number")
+
+
 def test_build_detector_refuses_uncached_weights(
     tmp_path: Path, fake_adapter_registered: list[FakeAdapter]
 ) -> None:

@@ -37,7 +37,7 @@ Nine shots from one video are an anecdote, not an accuracy estimate — see
 git clone <repository> basketvision && cd basketvision
 uv sync --locked
 uv run basketvision --help
-uv run pytest -q          # 284 tests, about 30 s
+uv run pytest -q          # 295 tests, about 30 s
 ```
 
 ## Inputs that are not in Git
@@ -162,6 +162,7 @@ Example outputs (text only, no video) from the pilot run are in
 | `export clips --events …` | `clips.yaml` | one clip per made (and uncertain / missed) event |
 | `export montage --events …` | `montage.yaml` | `highlights.mp4` |
 | `export debug-video --events …` | — | annotated video of every frame |
+| `players probe` | `player_probe.yaml` | label-free player / referee / jersey-number statistics and crop sheets (TASK 024) |
 
 Other commands: `video inspect | frames | extract`, `models list | fetch |
 predict | benchmark`, `hoop render`. Run any command with `--help`.
@@ -207,7 +208,7 @@ Full records: [`docs/MODEL_LICENSES.md`](docs/MODEL_LICENSES.md),
 ## Project records
 
 - [`ARCHITECTURE.md`](ARCHITECTURE.md) — modules and boundaries.
-- [`DECISIONS.md`](DECISIONS.md) — accepted decisions (D001–D033).
+- [`DECISIONS.md`](DECISIONS.md) — accepted decisions (D001–D034).
 - [`PROGRESS.md`](PROGRESS.md) — status of every task and future work.
 - [`docs/DATA_CONTRACTS.md`](docs/DATA_CONTRACTS.md) — JSON contracts.
 - [`docs/TASKS/`](docs/TASKS/) — one record per task with its evidence;

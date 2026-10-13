@@ -165,6 +165,31 @@ def _ball_detect_command(args: argparse.Namespace) -> int:
     return 0
 
 
+def _players_probe_command(args: argparse.Namespace) -> int:
+    from basketvision.models.registry import build_detector
+    from basketvision.players.probe import load_player_probe_config
+    from basketvision.players.probe_run import run_player_probe
+
+    config = load_player_probe_config(args.config).detection
+    detector = build_detector(
+        load_models_config(config.models_config),
+        config.model,
+        device=Device(args.device) if args.device else None,
+        min_detection_confidence=config.min_detection_confidence,
+        classes=tuple(config.classes),
+    )
+    print(
+        run_player_probe(
+            detector,
+            args.config,
+            args.input,
+            args.out,
+            progress=lambda message: print(message, file=sys.stderr),
+        )
+    )
+    return 0
+
+
 def _ball_track_command(args: argparse.Namespace) -> int:
     from basketvision.tracking.ball_track_run import run_ball_track
 
@@ -530,6 +555,38 @@ def _add_shots_commands(commands: argparse._SubParsersAction) -> None:
     classify_parser.set_defaults(handler=_shots_classify_command)
 
 
+def _add_players_commands(commands: argparse._SubParsersAction) -> None:
+    players_parser = commands.add_parser(
+        "players", help="players, teams and jersey numbers (extension)"
+    )
+    players_commands = players_parser.add_subparsers(
+        dest="players_command", required=True
+    )
+    probe_parser = players_commands.add_parser(
+        "probe",
+        help="label-free player and jersey-number feasibility probe (TASK 024)",
+    )
+    probe_parser.add_argument(
+        "--input",
+        type=Path,
+        default=Path("data/raw/game.mp4"),
+        help="source video (default: data/raw/game.mp4)",
+    )
+    probe_parser.add_argument(
+        "--config",
+        type=Path,
+        default=Path("configs/player_probe.yaml"),
+        help="probe configuration (default: configs/player_probe.yaml)",
+    )
+    probe_parser.add_argument(
+        "--device", choices=[d.value for d in Device], help="override the device"
+    )
+    probe_parser.add_argument(
+        "--out", type=Path, required=True, help="new output directory"
+    )
+    probe_parser.set_defaults(handler=_players_probe_command)
+
+
 def _add_ball_commands(commands: argparse._SubParsersAction) -> None:
     ball_parser = commands.add_parser("ball", help="ball detection and tracking")
     ball_commands = ball_parser.add_subparsers(dest="ball_command", required=True)
@@ -814,6 +871,7 @@ def build_parser() -> argparse.ArgumentParser:
     _add_models_commands(commands)
     _add_hoop_commands(commands)
     _add_ball_commands(commands)
+    _add_players_commands(commands)
     _add_shots_commands(commands)
     _add_events_commands(commands)
     _add_evaluate_command(commands)

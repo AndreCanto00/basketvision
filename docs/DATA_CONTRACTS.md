@@ -598,6 +598,34 @@ Written by `basketvision export debug-video` (TASK 019) with one
 - `videos[]`: `segment`, `path`, `frames`, `first_frame_source_sec`,
   `nominal_fps` (source time is printed on every frame).
 
+## `player_probe.json` — schema version 1.0
+
+Written by `basketvision players probe` (TASK 024, `configs/player_probe.yaml`)
+with `report.md`, `players.jpg`, `numbers.jpg` and `numbers_by_shot.jpg` in a
+new directory. Label-free: no field is precision, recall or reading accuracy.
+
+- `disclaimer`, `config_path`, `config`, `model` (provenance as in
+  `detections.json`, with the probe's classes and floor),
+  `score_is_calibrated_probability: false`, `inputs` (source video with frame
+  size, ground-truth path and SHA-256), `bbox_convention`.
+- `frames`: `total`, `whole_video_1fps` (first frame at/after each second),
+  `shot_windows` (every frame of [release − 2 s, anchor + 1 s] per annotated
+  shot, release replaced by the anchor when null); a frame can be in both.
+- `latency_ms` (`mean`, `p50`, `p95`, `max`), `wall_sec`, `resources`.
+- `summary.<set>` for both sets: `frames`, `count_confidence`, `per_class`
+  (boxes above the floor, counted boxes, frames, confidence bands and
+  quantiles, counted box height/width quantiles), `players_per_frame` and
+  `referees_per_frame` (quantiles + histogram; players = every `player*`
+  class), `numbers` (count, frames, height/width quantiles, share at least N
+  px high, boxes inside a player box by intersection-over-smaller, player
+  boxes containing a number). Quantiles are min/p10/p50/p90/max by nearest
+  rank; empty sets give `null`.
+- `shot_windows[]`: per annotated shot the window, frames, players p50 and
+  number statistics.
+- `contact_sheets`: the crops of each sheet (time, class, confidence, box).
+- `frame_records[]`: `decode_index`, `source_time_sec`, `sets`,
+  `shot_event_id`, `latency_ms`, `detections[]`.
+
 ## Draft contracts of the teams/players extension (not implemented)
 
 Recorded in TASK 023 as the agreed shape; each is implemented, with its
