@@ -331,3 +331,44 @@ under `artifacts/runs/` (gitignored), together with `report.md`,
   the neighbours; centre error (px) and IoU against the keyframe box. The
   keyframes are human-accepted, not independent ground truth.
 
+## `segment_detections.json` — schema version 1.0
+
+Written by `basketvision ball detect` (TASK 012) under `artifacts/runs/`.
+
+- `model`, `thresholds` (as in `detections.json`), `roi` (content ROI),
+  `bbox_convention` (source-pixel xyxy).
+- `input`: `source_video` (with `frame_width_px`, `frame_height_px`),
+  `segments_path`, `segments_sha256`; `segment`: `{id, start_sec, end_sec}`.
+- `camera_motion`: method, downscale, convention.
+- `frames[]`, every native frame of the segment in decode order:
+  `decode_index`, `source_time_sec`, `latency_ms`, `camera_shift_px`
+  (`[dx, dy]` content displacement from the previous frame, source px; `null`
+  for the first frame), `camera_response` (phase-correlation peak),
+  `detections[]` (`class_id`, `class_name`, `detection_confidence`,
+  `bbox_xyxy`).
+- `summary`, `resources` as in `detections.json`.
+
+## `ball_tracks.json` — schema version 1.0
+
+Written by `basketvision ball track` (TASK 012) together with `report.md`,
+`timeline.png` and, unless `--no-video`, `ball_tracks.mp4`.
+
+- `config` (the `tracking` section used), `config_path`, `inputs`
+  (`detections_path`, `detections_sha256`, `ground_truth_path`,
+  `source_video`, `model`), `segment`.
+- `camera_offsets_px[]`: cumulative content offset per frame (compensation).
+- `tracks[]`: `track_id`, `class` (`ball` | `static` | `noise`), `start_sec`,
+  `end_sec`, `observations`, `interpolated`, `confidence_sum`,
+  `confidence_mean`, `rejected_jumps`, `duration_sec`,
+  `median_speed_px_per_sec`, `p90_speed_px_per_sec` (camera-compensated),
+  `points[]` (`position`, `decode_index`, `source_time_sec`, `status`
+  `observed` | `interpolated`, `box` source-pixel xyxy floats, `confidence` —
+  `null` for interpolated points).
+- `frames[]`, one per native frame: `decode_index`, `source_time_sec`,
+  `camera_reliable`, `status` (`observed` | `interpolated` | `missing`),
+  `track_id`, `box`, `confidence`, `competing_tracks` (other `ball` tracks
+  present). A `missing` frame has no box.
+- `summary`: seconds by status, competing seconds, track counts, static
+  tracks, longest missing spans, shot windows from the ground truth
+  (label-free coverage only).
+

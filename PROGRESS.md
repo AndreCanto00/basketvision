@@ -15,10 +15,11 @@ Normative source: `BasketVision_AI_MVP_Spec.md` version 1.0 (2026-10-12).
 | 009 — Ball detector benchmark | Completed (label-free); approved; operating point applied (D015) | 2026-10-12 | 3 variants on 351 + 1,996 frames; crop + 704×1248 doubles ball presence around shots at 2× cost; no precision/recall without labels |
 | 010 — Hoop ROI per scene | Completed; approved | 2026-10-13 | 132 tests pass; 20 Claude-draft ROIs on `segment_01` accepted by the user as-is (visible 43.1 s, not visible 8.5 s, unknown 8.4 s); hoop lost in some frames during camera motion (known, TASK 011) |
 | 011 — Hoop propagation | Completed; approved | 2026-10-13 | 143 tests pass; segment_01 unknown 8.41 s → 1.67 s, box 43.09 s → 49.82 s, no manual visible time lost; leave-one-out 16/18, median 2.0 px |
+| 012 — Ball tracking and gap handling | Implemented; awaiting user review | 2026-10-13 | 158 tests pass; segment_01 ball observed 46%, interpolated 6%, missing 48% (detector misses); 35 static FP tracks separated; competing tracks 0.23 s |
 
 ## Current checkpoint
 
-TASK 011 is approved (record: `docs/TASKS/011-hoop-propagation.md`, D017),
-keeping the current thresholds; partial hoops at the picture edge are a known
-candidate for an edge margin later. Next: TASK 012 ball tracking and gap
-handling.
+TASK 012 is implemented (record: `docs/TASKS/012-ball-tracking.md`, D018).
+The user reviews `artifacts/runs/task_012_ball_track/ball_tracks.mp4`,
+`report.md` and `timeline.png`. Next after approval: TASK 013 candidate shot
+windows — not started.

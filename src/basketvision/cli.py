@@ -134,6 +134,112 @@ def _hoop_track_command(args: argparse.Namespace) -> int:
     return 0
 
 
+def _ball_detect_command(args: argparse.Namespace) -> int:
+    from basketvision.models.registry import build_detector
+    from basketvision.tracking.ball_config import load_ball_tracking_config
+    from basketvision.tracking.segment_detect import detect_segment
+
+    config = load_ball_tracking_config(args.config).detection
+    detector = build_detector(
+        load_models_config(config.models_config),
+        config.model,
+        device=Device(args.device) if args.device else None,
+    )
+    print(
+        detect_segment(
+            detector,
+            args.input,
+            args.segments,
+            args.segment,
+            args.out,
+            content_roi=config.content_roi,
+            camera_downscale=config.camera_downscale,
+            progress=lambda message: print(message, file=sys.stderr),
+        )
+    )
+    return 0
+
+
+def _ball_track_command(args: argparse.Namespace) -> int:
+    from basketvision.tracking.ball_track_run import run_ball_track
+
+    print(
+        run_ball_track(
+            args.detections,
+            args.out,
+            config_path=args.config,
+            ground_truth_path=args.ground_truth,
+            write_video=not args.no_video,
+            progress=lambda message: print(message, file=sys.stderr),
+        )
+    )
+    return 0
+
+
+def _add_ball_commands(commands: argparse._SubParsersAction) -> None:
+    ball_parser = commands.add_parser("ball", help="ball detection and tracking")
+    ball_commands = ball_parser.add_subparsers(dest="ball_command", required=True)
+    detect_parser = ball_commands.add_parser(
+        "detect",
+        help="detector + camera motion on every frame of a segment (TASK 012)",
+    )
+    detect_parser.add_argument(
+        "--input",
+        type=Path,
+        default=Path("data/raw/game.mp4"),
+        help="source video (default: data/raw/game.mp4)",
+    )
+    detect_parser.add_argument(
+        "--segments",
+        type=Path,
+        default=Path("data/annotations/segments.json"),
+        help="segment selection (default: data/annotations/segments.json)",
+    )
+    detect_parser.add_argument("--segment", required=True, help="segment ID")
+    detect_parser.add_argument(
+        "--config",
+        type=Path,
+        default=Path("configs/ball_tracking.yaml"),
+        help="ball tracking configuration (default: configs/ball_tracking.yaml)",
+    )
+    detect_parser.add_argument(
+        "--device", choices=[d.value for d in Device], help="override the device"
+    )
+    detect_parser.add_argument(
+        "--out", type=Path, required=True, help="new output directory"
+    )
+    detect_parser.set_defaults(handler=_ball_detect_command)
+    track_parser = ball_commands.add_parser(
+        "track", help="link segment ball detections into tracks (TASK 012)"
+    )
+    track_parser.add_argument(
+        "--detections",
+        type=Path,
+        required=True,
+        help="segment_detections.json written by 'ball detect'",
+    )
+    track_parser.add_argument(
+        "--config",
+        type=Path,
+        default=Path("configs/ball_tracking.yaml"),
+        help="ball tracking configuration (default: configs/ball_tracking.yaml)",
+    )
+    track_parser.add_argument(
+        "--ground-truth",
+        type=Path,
+        default=Path("data/annotations/ground_truth.json"),
+        help="shot windows for the report (default: "
+        "data/annotations/ground_truth.json; skipped if absent)",
+    )
+    track_parser.add_argument(
+        "--out", type=Path, required=True, help="new output directory"
+    )
+    track_parser.add_argument(
+        "--no-video", action="store_true", help="skip the overlay video"
+    )
+    track_parser.set_defaults(handler=_ball_track_command)
+
+
 def _add_hoop_input_arguments(parser: argparse.ArgumentParser) -> None:
     parser.add_argument(
         "--rois",
@@ -355,6 +461,7 @@ def build_parser() -> argparse.ArgumentParser:
     extract_parser.set_defaults(handler=_extract_command)
     _add_models_commands(commands)
     _add_hoop_commands(commands)
+    _add_ball_commands(commands)
     return parser
 
 

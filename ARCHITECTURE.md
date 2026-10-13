@@ -69,6 +69,14 @@ console script `basketvision`
            reacquisition) -> per-frame annotated/propagated/not_visible/unknown
         -> leave-one-out keyframe check
         -> `hoop_track.json`, report, timeline PNG, overlay MP4
+
+console script `basketvision`
+        -> `ball detect` (`configs/ball_tracking.yaml`)
+        -> segment frames (one decode) -> RF-DETR (D015) + phase-correlation
+           camera shift -> `segment_detections.json`
+        -> `ball track` -> camera-compensated linking, confidence-gated gap
+           bridging, flagged interpolation, noise/static/ball classes
+        -> `ball_tracks.json`, report, timeline PNG, overlay MP4
 ```
 
 The package uses a `src/` layout so imports in tests resolve from the installed
@@ -86,13 +94,13 @@ resolution, the environment, and the lockfile. Unit tests live separately under
 - `data/raw/` holds user-provided media and `artifacts/runs/` holds generated
   reports; both remain gitignored, as does `models/cache/` (verified weights).
 - `configs/` holds versioned configuration (`models.yaml`, `benchmark.yaml`,
-  `hoop_tracking.yaml`).
+  `hoop_tracking.yaml`, `ball_tracking.yaml`).
 - Shared helpers live in `basketvision.utils`; every expected failure derives
   from `basketvision.errors.BasketVisionError`.
 
 ## Deferred architecture
 
-Ball tracking, event fusion, evaluation, and export are
+Shot candidates, event classification and fusion, evaluation, and export are
 defined by the normative specification but are not implemented. Those components require their
 respective approved tasks.
 
@@ -179,3 +187,9 @@ tracker never edits `hoop_rois.json`; its per-frame output is a derived
 artifact, and an unreliable frame is `unknown` with a reason (D017). The whole
 segment's working images are held in memory (~0.55 MB per frame at
 half resolution, ≈1 GB for 60 s at 33 fps).
+
+TASK 012 adds `tracking/camera_motion.py`, `tracking/segment_detect.py`,
+`tracking/ball_config.py`, `tracking/ball_tracker.py` (pure) and
+`tracking/ball_track_run.py`. Detection and tracking are separate commands so
+the expensive model pass is cached and tracking can be re-tuned in seconds;
+missing ball time is never filled beyond the configured short gaps (D018).

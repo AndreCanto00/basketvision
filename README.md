@@ -11,13 +11,14 @@ Tasks 001–006 are complete and approved; TASK 007 was closed by the user's
 choice of the official RF-DETR Medium detector, TASK 008 (model registry,
 adapter, and verified weight cache) is approved, and TASK 009 (label-free ball
 benchmark) is approved, TASK 010 (per-scene hoop ROI) is approved, and
-TASK 011 (hoop propagation) is approved. The
+TASK 011 (hoop propagation) is approved, and TASK 012 (ball tracking) is
+implemented and awaiting review. The
 repository provides metadata inspection, PTS-aware JPEG sampling, contact
 sheets, validated atomic segment storage, precise or stream-copy segment
 extraction, source-time event annotation, and offline RF-DETR detection of
 `sports ball` and `person` on sampled frames, manual per-scene hoop ROIs and
-their frame-by-frame propagation. It does not yet track the ball, detect
-events, or generate highlights.
+their frame-by-frame propagation, and camera-compensated ball tracking. It
+does not yet detect shot candidates or events, or generate highlights.
 
 ## Requirements
 
@@ -72,6 +73,11 @@ uv run basketvision hoop render --segment segment_01 \
   --out artifacts/runs/hoop_check/segment_01.mp4
 uv run basketvision hoop track --segment segment_01 \
   --out artifacts/runs/hoop_track/segment_01/
+uv run basketvision ball detect --segment segment_01 \
+  --out artifacts/runs/ball_detect/segment_01/
+uv run basketvision ball track \
+  --detections artifacts/runs/ball_detect/segment_01/segment_detections.json \
+  --out artifacts/runs/ball_track/segment_01/
 ```
 
 The inspect command validates the local MP4, calculates its SHA-256, and writes
@@ -97,6 +103,11 @@ with explicit validity intervals in `data/annotations/hoop_rois.json`;
 (config `configs/hoop_tracking.yaml`) propagates the keyframes to every native
 frame by template matching and writes `hoop_track.json`, a report, a timeline
 PNG and an overlay MP4; unreliable frames stay `unknown` with a reason.
+`ball detect` runs the detector and a camera-motion estimate on every frame of
+a segment; `ball track` (config `configs/ball_tracking.yaml`) links the ball
+detections into tracks, interpolates only short flagged gaps, separates static
+false positives, and writes `ball_tracks.json`, a label-free report, a
+timeline PNG and an overlay MP4.
 
 The Streamlit app reads the existing metadata/contact sheet, keeps video loading
 opt-in, and atomically writes `data/annotations/segments.json`. Standard mode
@@ -150,3 +161,5 @@ import/export.
   ROI annotation tool and check video.
 - [`docs/TASKS/011-hoop-propagation.md`](docs/TASKS/011-hoop-propagation.md):
   TASK 011 hoop propagation, drift checks and results.
+- [`docs/TASKS/012-ball-tracking.md`](docs/TASKS/012-ball-tracking.md): TASK
+  012 ball tracking, gap handling and results.

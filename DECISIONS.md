@@ -324,3 +324,27 @@
   could in principle latch onto the other, similar-looking hoop; the side is
   inherited from the anchor, and the overlay video is the review evidence.
 
+## D018 — Ball tracking in camera-compensated coordinates with confidence-gated gap bridging
+
+- **Status:** Accepted through TASK 012 (user: "proseguiamo" after TASK 011)
+- **Date:** 2026-10-13
+- **Context:** The camera pans continuously, the detector misses the ball in
+  flight for up to ~1.3 s, and weak detections (0.3–0.5, about half balls per
+  D015) include persistent static false positives (bench object, floor marks).
+- **Decision:** Split detection (`ball detect`, model + phase-correlation
+  camera motion in one decode, cached as `segment_detections.json`) from
+  tracking (`ball track`, pure and fast). Track in camera-compensated
+  coordinates; greedy association with a growing gate and gate-relative cost;
+  reject > 3000 px/s jumps; bridge gaps longer than one frame and 0.1 s only
+  between two confident (≥ 0.5) observations; interpolate (flagged) only gaps
+  ≤ 0.35 s and never extrapolate; classify tracks as noise / static (p90
+  compensated speed ≤ 200 px/s) / ball; report competing ball tracks instead
+  of hiding them. Thresholds in `configs/ball_tracking.yaml`.
+- **Alternatives:** Kalman/Hungarian (SORT-style) tracker — more parameters
+  for one ball and no clear benefit at this scale; parabolic gap filling —
+  would invent trajectories through long detector misses.
+- **Consequences:** No new dependency (OpenCV from D017). Missing time stays
+  missing (48% on `segment_01`); a ball held still is classified static.
+  TASK 013 must work from observed/interpolated points and treat missing
+  stretches as unknown.
+
