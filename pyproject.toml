@@ -10,7 +10,8 @@ readme = "README.md"
 requires-python = ">=3.11"
 dependencies = [
     "certifi>=2024.8.30",
-    "opencv-python-headless>=4.10,<5",
+    "inference-models==0.39.3",
+    "opencv-python>=4.10,<5",
     "pillow>=11.3,<13",
     "pydantic>=2.11,<3",
     "pyyaml>=6.0.2,<7",
@@ -47,3 +48,10 @@ allowed-confusables = ["−", "–", "×"]
 
 [tool.uv]
 package = true
+# inference-models needs opencv-python while its easyocr dependency needs
+# opencv-python-headless; both install the same `cv2` package, so they are kept
+# at one identical version (D028).
+constraint-dependencies = [
+    "opencv-python==4.14.0.94",
+    "opencv-python-headless==4.14.0.94",
+]

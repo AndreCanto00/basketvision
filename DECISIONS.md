@@ -497,11 +497,10 @@
     environment only; compare on the whole 2:55 video: `rim` vs the approved
     hoop track (measurable), ball in-flight coverage on the annotated shots
     (label-free proxies), `player-jump-shot` vs the annotated releases.
-  - `inference-models` 0.39.3 conflicts with the project environment
-    (`transformers<5.16` vs 5.19 required by `rfdetr` 1.11.2) and pulls heavy
-    extras; it is run in an isolated environment outside the project
-    dependencies, and its detections are converted into the project's
-    detection format.
+  - ~~`inference-models` 0.39.3 conflicts with the project environment and
+    is run in an isolated environment~~ — **corrected by D028**: the conflict
+    was a misreading (`rfdetr` accepts `transformers>=5.1,<6`); the user asked
+    to fix the project environment instead.
   - Team and player identification (team classification, jersey numbers),
     excluded by spec §0, is a future scope extension requested by the user; it
     is not started now, and `team_id` / `player_id` / `points` stay null until
@@ -509,4 +508,23 @@
 - **Consequences:** The spec's exclusion of individual player recognition is
   lifted for a later phase by the user's decision; any jersey-number or team
   output will need its own annotations and evaluation.
+
+## D028 — `inference-models` in the project environment
+
+- **Status:** Accepted — requested by the user on 2026-10-13 ("sistema l'env")
+- **Context:** D027 claimed `inference-models` 0.39.3 (`transformers<5.16`)
+  conflicted with `rfdetr` 1.11.2. Wrong: `rfdetr` requires
+  `transformers>=5.1,<6`; 5.19 was only the resolved version.
+- **Decision:** Add `inference-models==0.39.3` as a project dependency;
+  `transformers` resolves to 5.15.1. `inference-models` needs `opencv-python`
+  and its `easyocr` dependency needs `opencv-python-headless`; both install the
+  same `cv2` package, so the direct dependency becomes `opencv-python>=4.10,<5`
+  and `[tool.uv] constraint-dependencies` pins both at 4.14.0.94 (the version
+  all TASK 011–019 results were produced with; OpenCV 5.0 was avoided).
+- **Verification:** RF-DETR Medium on 5 frames of `segment_01` gives detections
+  identical to the TASK 012 run (same boxes, confidence difference 0.0) after
+  the `transformers` downgrade; 233 tests pass.
+- **Consequences:** 66 new transitive packages (SAM2, GroundingDINO, EasyOCR,
+  doctr, diffusers, …), mostly permissive; three LGPL and four without a
+  declared license (see `docs/DEPENDENCY_LICENSES.md`). Heavier install.
 
