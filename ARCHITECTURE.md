@@ -328,5 +328,9 @@ mode to `players track`, and `players/identity.py` (pure: Hellinger
 vectors, seeded k-means, nearest cluster with an ambiguity ratio,
 player-list proposal per jersey) with `players/identity_run.py`
 (`players enrol`: one decode of every tracked frame for torso histograms
-and number readings, then clusters and the proposal).
+and number readings, then clusters and the proposal). The identity step is
+`players/identity_assign.py` (`players identify`: team per fragment, new
+numbers, cuts, conflicts, crop and shooter checks, overlay video) with the
+contracts `annotation/player_list.py` and `annotation/identity_labels.py`
+and `apps/identity_crops_app.py`.
 

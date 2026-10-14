@@ -8,11 +8,16 @@ import pytest
 from basketvision.players.identity import (
     Fragment,
     FragmentReading,
+    Segment,
+    fragment_team,
     hellinger,
     kmeans,
     load_player_identity_config,
     nearest_cluster,
+    new_numbers,
     propose_player_list,
+    resolve_conflicts,
+    segment_fragment,
 )
 
 CONFIG = load_player_identity_config(
@@ -90,3 +95,68 @@ def test_player_list_proposal_counts_fragments_and_readings() -> None:
     assert "9" not in dark and dark["34"]["fragment_ids"] == [7]
     # Readings count for the jersey of their own number box.
     assert [r["number"] for r in proposal["light"]] == ["0"]
+
+
+def test_fragment_team_prefers_the_jersey_of_its_readings() -> None:
+    identity = CONFIG.identity
+    jerseys = {"light": "team_a", "dark": "team_b"}
+    dark = _fragment(1, ["4", "4", "34"], jersey="dark")
+    assert fragment_team(dark, "team_a", jerseys, CONFIG, identity) == "team_b"
+    few = _fragment(2, ["4"], jersey="dark")  # too few readings: the cluster
+    assert fragment_team(few, "team_a", jerseys, CONFIG, identity) == "team_a"
+    referee = _fragment(3, [])
+    referee.majority_class = "referee"
+    assert fragment_team(referee, "team_a", jerseys, CONFIG, identity) == "referee"
+
+
+def test_new_numbers_need_votes_and_no_listed_match() -> None:
+    fragments = [
+        _fragment(1, ["21"] * 4, jersey="dark"),
+        _fragment(2, ["21"] * 3, jersey="dark"),
+        _fragment(3, ["2"] * 4, jersey="dark"),  # one digit of 22: not new
+        _fragment(4, ["2"] * 4, jersey="dark"),
+        _fragment(5, ["9"] * 4, jersey="dark"),  # one fragment only
+    ]
+    added = new_numbers(
+        fragments,
+        {"team_b": {"22", "4"}},
+        {"light": "team_a", "dark": "team_b"},
+        CONFIG,
+        CONFIG.identity,
+    )
+    assert added == {"team_b": {"21"}}
+
+
+def test_segment_fragment_cuts_between_two_confirmed_numbers() -> None:
+    fragment = _fragment(7, ["2"] * 4 + ["6"] * 4)  # times 1.0 ... 1.233
+    fragment.end_sec = 1.3
+    parts = segment_fragment(fragment, "team_a", {"2", "6"}, "light", CONFIG)
+    assert [(p.number, p.status) for p in parts] == [
+        ("2", "identified"),
+        ("6", "identified"),
+    ]
+    assert parts[0].end_sec == parts[1].start_sec == pytest.approx((3 + 4) / 60 + 1)
+    # A navy "2" read on a team_b fragment is the 22 of the closed set.
+    (part,) = segment_fragment(
+        _fragment(8, ["2"] * 3, jersey="dark"), "team_b", {"22", "4"}, "dark", CONFIG
+    )
+    assert part.label == "team_b#22"
+    # Readings of the other jersey (a neighbour's number) are ignored.
+    (part,) = segment_fragment(
+        _fragment(9, ["6"] * 5), "team_b", {"22", "4"}, "dark", CONFIG
+    )
+    assert (part.label, part.status) == ("team_b#?", "no_number")
+
+
+def test_conflicts_keep_the_best_supported_unless_same_place() -> None:
+    def seg(track_id: int, support: int) -> Segment:
+        return Segment(
+            track_id, 0.0, 2.0, "team_a", "6", support, support, "identified"
+        )
+
+    a, b = seg(1, 10), seg(2, 4)
+    resolve_conflicts([a, b], CONFIG.identity)
+    assert (a.number, b.number, b.status) == ("6", None, "conflict")
+    c, d = seg(3, 10), seg(4, 4)
+    resolve_conflicts([c, d], CONFIG.identity, lambda x, y: True)
+    assert (c.number, d.number) == ("6", "6")

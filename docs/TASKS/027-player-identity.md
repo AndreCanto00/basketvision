@@ -1,7 +1,7 @@
 # Task 027 (revised, D038) — Player identity on the whole video
 
-**Status:** IN PROGRESS — part (b): the player list proposal waits for the
-user's confirmation.
+**Status:** IN PROGRESS — part (c): identities computed; waiting for the
+user's review of the 300 identity crops, then the measurement.
 
 ## Authorization
 
@@ -66,3 +66,53 @@ Claude's proposal after looking at `numbers.jpg`: Squadra A (white,
 cluster 1) 0, 2, 3, 6, 11; Squadra B (navy, cluster 0) 00, 4, 22, 34, 64.
 Numbers labelled or annotated later in the video but not seen in 0-30 s:
 A #5 (one crop), B #21 (shooter of shot 9).
+
+The user confirmed on 2026-10-14 ("si confermo"): cluster 1 = Squadra A,
+cluster 0 = Squadra B, the list above, A #5 and B #21 as new players when
+read consistently. Stored in `data/annotations/player_list.json`
+(`annotation/player_list.py`, bound to `enrolment.json` by SHA-256).
+
+## (c) Identities
+
+Test labels (before any identity run): `players sample-identity-crops`
+sampled 300 player/referee boxes (≥ 0.5) evenly in 30-175.2 s
+(`data/annotations/identity_crop_labels.json`, `annotation/identity_labels.py`:
+`team_a#6`, `team_a#?`, `referee`, `other`, `not_evaluable`). Claude drafted
+them by eye: 85 with a visible number (A: 0 ×7, 2 ×18, 3 ×17, 5 ×1, 6 ×12,
+11 ×9; B: 21 ×1, 22 ×10, 34 ×3, 64 ×7), 126 team with the number hidden,
+46 referees, 13 other, 30 not evaluable. Review app
+`apps/identity_crops_app.py` (`a6`, `b?`, `r`, `o`, `x`).
+
+`players identify` (`players/identity.py`, `players/identity_assign.py`):
+
+- Team of a fragment: referee by class; else the jersey of its number
+  readings when ≥ 3 agree at ≥ 80%; else its colour cluster.
+- New numbers: outside the list and not one digit of a listed number,
+  voted by ≥ 2 fragments: B #21 added (A #5 not).
+- Each fragment is cut where two confirmed numbers (≥ 3 readings each)
+  alternate; each part resolves its readings of the team's jersey in the
+  closed set (≥ 3 supporting, ≤ 40% against; unresolvable readings count
+  against).
+- One identity cannot be in two places: of two segments with the same
+  identity overlapping > 0.2 s, the less supported loses its number, unless
+  their boxes overlap (IoU ≥ 0.3: two fragments on one player). A first run
+  without this exception had 110 conflicts, 40 of them two fragments on one
+  player.
+
+Run `artifacts/runs/task_027_identities/` (3 min with the video): 700
+segments (188 identified, 246 no number, 78 conflict, 163 no team, 25
+referee), 54 fragments cut. Tracked observations: identified 41%, no
+number 25%, conflict 17%, no team 8%, referee 8%. `identities.mp4` shows
+every frame with "team number · fragment" labels.
+
+Annotated shooters, identity present from release − 1 s to release + 0.5 s
+(presence in the scene, not attribution): 4 of the 8 test shots (shot 1 is
+in the enrolment span). Missing: shot 2 B #34, shot 3 B #4, shot 7 B #22,
+shot 9 B #21.
+
+## Tests
+
+346 pass: identity unit tests (Hellinger, k-means, ambiguity, proposal per
+jersey, team of a fragment, new numbers, cuts, conflicts), apps
+(`test_identity_crops_app.py`), and probe → whole-video track → enrol →
+identity crops → identify end to end (fake detector and reader).

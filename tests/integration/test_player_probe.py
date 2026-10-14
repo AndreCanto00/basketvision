@@ -400,3 +400,79 @@ def test_whole_video_detection_tracking_and_enrolment(
     for name in ("report.md", "clusters.jpg", "numbers.jpg"):
         assert (out / name).stat().st_size > 0
     assert main(argv) == 2  # never overwrites
+    _identify(project, tmp_path, probe, tracks, out, identity)
+
+
+def _identify(project, tmp_path: Path, probe: Path, tracks: Path, enrolment: Path,
+              config: Path) -> None:  # fmt: skip
+    from basketvision.annotation.player_list import (
+        ListedTeam,
+        PlayerList,
+        save_player_list,
+    )
+    from basketvision.annotation.schema import SourceVideo
+    from basketvision.utils.files import sha256_file
+
+    source = inspect_video(project["video"])["source_video"]
+    players = save_player_list(
+        PlayerList(
+            source_video=SourceVideo(
+                id=source["id"], path=source["path"],
+                duration_sec=source["duration_sec"],
+            ),
+            enrolment_path=str(enrolment / "enrolment.json"),
+            enrolment_sha256=sha256_file(enrolment / "enrolment.json"),
+            enrolment_span_sec=(0.0, 3.0),
+            teams=[
+                ListedTeam(team_id="team_a", cluster=0, jersey="light", numbers=["7"]),
+                ListedTeam(team_id="team_b", cluster=1, jersey="dark", numbers=["8"]),
+            ],
+            confirmed_by="test",
+            confirmed_on="2026-10-14",
+        ),
+        tmp_path / "player_list.json",
+    )  # fmt: skip
+    labels = tmp_path / "identity_crop_labels.json"
+    assert (
+        main(
+            ["players", "sample-identity-crops", "--probe",
+             str(probe / "player_probe.json"), "--input", str(project["video"]),
+             "--labels", str(labels), "--start", "3", "--end", "6", "--count", "6"]
+        )
+        == 0
+    )  # fmt: skip
+    saved = json.loads(labels.read_text())
+    assert all(c["sample_set"] == "all_frames" for c in saved["crops"])
+    for crop in saved["crops"]:
+        # The fake player 1 box is (20, 40, 80, 200) and carries the number.
+        first = crop["box_xyxy"] == [20, 40, 80, 200]
+        label = (
+            "team_a#7"
+            if first
+            else "referee"
+            if crop["detector_class"] == "referee"
+            else "team_a#?"
+        )
+        crop |= {"label": label, "annotator": "u", "reviewed": True}
+    labels.write_text(json.dumps(saved))
+    truth = next(tmp_path.glob("ground_truth.json"))
+    out = tmp_path / "identities"
+    argv = [
+        "players", "identify", "--enrolment", str(enrolment),
+        "--tracks", str(tracks / "player_tracks.json"),
+        "--player-list", str(players), "--crop-labels", str(labels),
+        "--ground-truth", str(truth), "--input", str(project["video"]),
+        "--config", str(config), "--out", str(out),
+    ]  # fmt: skip
+    assert main(argv) == 0
+    payload = json.loads((out / "identities.json").read_text())
+    assert [r["label"] for r in payload["identities"]] == ["team_a#7"]
+    assert payload["segment_status"]["referee"] == 1
+    check = payload["crop_check"]
+    numbered = [r for r in check["rows"] if r["label"] == "team_a#7"]
+    assert numbered and all(r["predicted"] == "team_a#7" for r in numbered)
+    assert check["number"]["correct"] == len(numbered)
+    # The annotated shot has no shooter in this fixture.
+    assert payload["shooter_check"]["shots"] == []
+    assert (out / "identities.mp4").stat().st_size > 0
+    assert main(argv) == 2  # never overwrites

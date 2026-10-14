@@ -711,6 +711,35 @@ Written by `basketvision players enrol` (TASK 027) with `report.md`,
   jersey: number, fragments voting it, readings, fragment IDs,
   `proposed`). A proposal, not ground truth: the user confirms the list.
 
+## `player_list.json` — schema version 1.0
+
+The user's confirmation of a `players enrol` proposal
+(`annotation/player_list.py`, gitignored under `data/annotations/`):
+`source_video`, `enrolment_path` + `enrolment_sha256`,
+`enrolment_span_sec`, two `teams` (`team_id`, `cluster`, `jersey`
+light/dark, `numbers`), `new_players` policy (`add_when_consistent`),
+`confirmed_by`, `confirmed_on`, `notes`.
+
+## `identity_crop_labels.json` — schema version 1.0
+
+`players sample-identity-crops` (TASK 027): the team-crop contract with
+`crop_id` `idc_NNNN`, `sample_set` `all_frames`, and labels
+`<team_id>#<number>`, `<team_id>#?` (number not visible in the crop),
+`referee`, `other`, `not_evaluable` (`annotation/identity_labels.py`).
+
+## `identities.json` — schema version 1.0
+
+`players identify` (TASK 027) with `report.md` and `identities.mp4`:
+config, inputs with SHA-256 (enrolment, fragments, tracks, player list),
+`listed_numbers`, `new_numbers`, `segments[]` (`track_id`, `start_sec`,
+`end_sec`, `team_id` or `referee` or null, `number`, `label`, `support`,
+`readings`, `status` identified / no_number / conflict / referee /
+no_team), `segment_status`, `point_status` (tracked observations),
+`fragments_cut`, `identities` (label, segments, seconds), `crop_check`
+(with `--crop-labels`: team and number outcomes, errors, rows) and
+`shooter_check` (with `--ground-truth`: identities present around each
+annotated release).
+
 ## `shooter_drafts.json` — schema version 1.0
 
 Claude's draft of the shooter per annotated shot (TASK 025, D035), at

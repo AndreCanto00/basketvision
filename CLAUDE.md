@@ -43,13 +43,14 @@ checkpoint" says where work stands), and the record of the last task in
 
 ```bash
 uv sync --locked
-uv run pytest -q                      # 341 tests, ~40 s
+uv run pytest -q                      # 346 tests, ~40 s
 uv run ruff check src tests apps && uv run ruff format --check src tests
 uv run basketvision run --out artifacts/runs/<name>   # whole pipeline, resumable
 uv run streamlit run apps/annotation_app.py           # segments, ground truth, roster
 uv run streamlit run apps/hoop_roi_app.py             # rim keyframes
 uv run streamlit run apps/team_crops_app.py           # team labels of player crops
 uv run streamlit run apps/number_crops_app.py         # jersey-number labels of number crops
+uv run streamlit run apps/identity_crops_app.py       # team + number labels of player crops
 BASKETVISION_EVENTS_PATH=<events.json> uv run streamlit run apps/review_app.py
 ```
 
@@ -67,7 +68,9 @@ BASKETVISION_EVENTS_PATH=<events.json> uv run streamlit run apps/review_app.py
   shots. `team_crop_labels.json` + `team_crop_labels/` — 300 crops, reviewed and
   complete. `shooter_drafts.json` — Claude's drafts (kept for audit, not ground
   truth). `number_crop_labels.json` + `number_crop_labels/` — 200
-  jersey-number crops, reviewed and complete (TASK 028).
+  jersey-number crops, reviewed and complete (TASK 028). `player_list.json` —
+  the confirmed player list (TASK 027). `identity_crop_labels.json` +
+  `identity_crop_labels/` — 300 crops of 30-175 s with Claude's drafts.
 - `models/cache/` — `rfdetr_medium_coco`, `basketball_rfdetr_v13` (default) and
   `easyocr_english_g2` (hard link of `~/.EasyOCR/model/english_g2.pth`, D038),
   verified by SHA-256; refetch the first two with

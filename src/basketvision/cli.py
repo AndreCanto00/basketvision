@@ -253,6 +253,42 @@ def _players_enrol_command(args: argparse.Namespace) -> int:
     return 0
 
 
+def _players_sample_identity_crops_command(args: argparse.Namespace) -> int:
+    from basketvision.players.crops import write_identity_crops
+
+    print(
+        write_identity_crops(
+            args.probe,
+            args.input,
+            args.labels,
+            span_sec=(args.start, args.end),
+            count=args.count,
+            min_confidence=args.min_confidence,
+        )
+    )
+    return 0
+
+
+def _players_identify_command(args: argparse.Namespace) -> int:
+    from basketvision.players.identity_assign import run_player_identity
+
+    print(
+        run_player_identity(
+            args.config,
+            args.enrolment,
+            args.tracks,
+            args.player_list,
+            args.input,
+            args.out,
+            crop_labels=args.crop_labels,
+            ground_truth=args.ground_truth,
+            video=not args.no_video,
+            progress=lambda message: print(message, file=sys.stderr),
+        )
+    )
+    return 0
+
+
 def _players_track_command(args: argparse.Namespace) -> int:
     from basketvision.players.tracking_run import run_player_tracking
 
@@ -809,6 +845,78 @@ def _add_players_commands(commands: argparse._SubParsersAction) -> None:
         "--out", type=Path, required=True, help="new output directory"
     )
     enrol_parser.set_defaults(handler=_players_enrol_command)
+    identity_crops_parser = players_commands.add_parser(
+        "sample-identity-crops",
+        help="sample player crops of the test span for identity labels (TASK 027)",
+    )
+    identity_crops_parser.add_argument(
+        "--probe", type=Path, required=True, help="player_probe.json (all_frames)"
+    )
+    identity_crops_parser.add_argument(
+        "--input",
+        type=Path,
+        default=Path("data/raw/game.mp4"),
+        help="source video (default: data/raw/game.mp4)",
+    )
+    identity_crops_parser.add_argument(
+        "--labels",
+        type=Path,
+        default=Path("data/annotations/identity_crop_labels.json"),
+        help="new labels file; crops go to a directory named after it",
+    )
+    identity_crops_parser.add_argument("--start", type=float, default=30.0)
+    identity_crops_parser.add_argument("--end", type=float, default=175.2)
+    identity_crops_parser.add_argument("--count", type=int, default=300)
+    identity_crops_parser.add_argument("--min-confidence", type=float, default=0.5)
+    identity_crops_parser.set_defaults(handler=_players_sample_identity_crops_command)
+    identify_parser = players_commands.add_parser(
+        "identify",
+        help="team + number identities of the whole-video fragments (TASK 027)",
+    )
+    identify_parser.add_argument(
+        "--enrolment", type=Path, required=True, help="output of `players enrol`"
+    )
+    identify_parser.add_argument(
+        "--tracks",
+        type=Path,
+        required=True,
+        help="player_tracks.json of `players track --whole-video`",
+    )
+    identify_parser.add_argument(
+        "--player-list",
+        type=Path,
+        default=Path("data/annotations/player_list.json"),
+        help="the user-confirmed player list",
+    )
+    identify_parser.add_argument(
+        "--crop-labels",
+        type=Path,
+        help="reviewed identity_crop_labels.json to measure against",
+    )
+    identify_parser.add_argument(
+        "--ground-truth",
+        type=Path,
+        help="ground_truth.json 1.1: look up the annotated shooters",
+    )
+    identify_parser.add_argument(
+        "--input",
+        type=Path,
+        default=Path("data/raw/game.mp4"),
+        help="source video (default: data/raw/game.mp4)",
+    )
+    identify_parser.add_argument(
+        "--config",
+        type=Path,
+        default=Path("configs/player_identity.yaml"),
+        help="identity configuration (default: configs/player_identity.yaml)",
+    )
+    identify_parser.add_argument(
+        "--no-video", action="store_true", help="skip the overlay video"
+    )
+    identify_parser.add_argument(
+        "--out", type=Path, required=True, help="new output directory"
+    )
+    identify_parser.set_defaults(handler=_players_identify_command)
 
 
 def _add_ball_commands(commands: argparse._SubParsersAction) -> None:

@@ -37,7 +37,7 @@ Nine shots from one video are an anecdote, not an accuracy estimate — see
 git clone <repository> basketvision && cd basketvision
 uv sync --locked
 uv run basketvision --help
-uv run pytest -q          # 341 tests, about 40 s
+uv run pytest -q          # 346 tests, about 40 s
 ```
 
 ## Inputs that are not in Git
@@ -54,6 +54,8 @@ provided locally:
 | `data/annotations/roster.json` | the two teams and jersey colours (teams/players extension) | `apps/annotation_app.py`, "Roster delle squadre" |
 | `data/annotations/team_crop_labels.json` (+ directory) | ≈ 300 labelled player crops for team evaluation | `players sample-crops`, then `apps/team_crops_app.py` |
 | `data/annotations/number_crop_labels.json` (+ directory) | ≈ 200 labelled jersey-number crops for reader evaluation | `players sample-number-crops`, then `apps/number_crops_app.py` |
+| `data/annotations/player_list.json` | the user-confirmed player list (team clusters, numbers) | `players enrol`, then confirmation |
+| `data/annotations/identity_crop_labels.json` (+ directory) | ≈ 300 crops of 30-175 s with team + number | `players sample-identity-crops`, then `apps/identity_crops_app.py` |
 | `data/annotations/shooter_drafts.json` | Claude's draft shooter per shot (not ground truth) | written in TASK 025 |
 | `models/cache/` | verified model weights | `basketvision models fetch` (below) |
 
@@ -173,6 +175,8 @@ Example outputs (text only, no video) from the pilot run are in
 | `players probe --config configs/player_detections.yaml` | `player_detections.yaml` | v13 player / referee / number boxes on every frame (TASK 027) |
 | `players track --whole-video --probe …` | `player_tracking.yaml` | fragments on the whole video (TASK 027) |
 | `players enrol --probe … --tracks …` | `player_identity.yaml` | fragment features, team clusters, player-list proposal from 0-30 s (TASK 027) |
+| `players sample-identity-crops --probe …` | — | player crops of 30-175 s and an empty `identity_crop_labels.json` (TASK 027) |
+| `players identify --enrolment … --tracks …` | `player_identity.yaml` | team + number identities, crop and shooter checks, overlay video (TASK 027) |
 
 Other commands: `video inspect | frames | extract`, `models list | fetch |
 predict | benchmark`, `hoop render`. Run any command with `--help`.

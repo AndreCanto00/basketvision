@@ -18,6 +18,10 @@ from typing import Any
 
 from PIL import Image
 
+from basketvision.annotation.identity_labels import (
+    IdentityCrop,
+    IdentityCropManifest,
+)
 from basketvision.annotation.numbers import NumberCrop, NumberCropManifest
 from basketvision.annotation.schema import SourceVideo
 from basketvision.annotation.teams import (
@@ -27,7 +31,7 @@ from basketvision.annotation.teams import (
     TeamLabelStorageError,
     save_atomic,
 )
-from basketvision.players.probe import SHOT_WINDOWS, WHOLE_VIDEO
+from basketvision.players.probe import ALL_FRAMES, SHOT_WINDOWS, WHOLE_VIDEO
 from basketvision.utils.files import sha256_file
 from basketvision.video.decode import iter_frames
 from basketvision.video.metadata import inspect_video
@@ -78,6 +82,35 @@ def sample_boxes(
     chosen = evenly_spaced(by_set[WHOLE_VIDEO], first)
     chosen += evenly_spaced(by_set[SHOT_WINDOWS], count - len(chosen))
     return sorted(chosen, key=lambda c: (c["source_time_sec"], c["box_index"]))
+
+
+def sample_span_boxes(
+    frame_records: list[dict[str, Any]],
+    *,
+    count: int,
+    classes: list[str],
+    min_confidence: float,
+    start_sec: float,
+    end_sec: float,
+) -> list[dict[str, Any]]:
+    """``count`` boxes of the all-frames set inside [start_sec, end_sec),
+    spread evenly over (time, box index)."""
+    pool = [
+        {
+            "sample_set": ALL_FRAMES,
+            "decode_index": record["decode_index"],
+            "source_time_sec": record["source_time_sec"],
+            "box_index": index,
+            "detection": detection,
+        }
+        for record in sorted(frame_records, key=lambda r: r["source_time_sec"])
+        if ALL_FRAMES in record["sets"]
+        and start_sec <= record["source_time_sec"] < end_sec
+        for index, detection in enumerate(record["detections"])
+        if detection["class_name"] in classes
+        and detection["detection_confidence"] >= min_confidence
+    ]
+    return evenly_spaced(pool, count)
 
 
 def _crop(frame: Any, box: list[int], margin: float) -> Image.Image:
@@ -141,6 +174,38 @@ def write_number_crops(
     )
 
 
+def write_identity_crops(
+    probe_path: str | Path,
+    source_path: str | Path,
+    labels_path: str | Path,
+    *,
+    span_sec: tuple[float, float],
+    count: int = 300,
+    min_confidence: float = 0.5,
+    margin: float = 0.1,
+) -> Path:
+    """Player and referee crops of the test span (all-frames probe), for
+    team + number labels (TASK 027)."""
+    return _write_crops(
+        probe_path,
+        source_path,
+        labels_path,
+        count=count,
+        classes=None,
+        min_confidence=min_confidence,
+        margin=margin,
+        prefix="idc",
+        crop_model=IdentityCrop,
+        manifest_model=IdentityCropManifest,
+        span_sec=span_sec,
+        method=(
+            f"all-frames boxes of the listed classes at or above min_confidence "
+            f"in [{span_sec[0]:g}, {span_sec[1]:g}) s, ordered by (time, box "
+            "index), taken at evenly spaced ranks"
+        ),
+    )
+
+
 def _write_crops(
     probe_path: str | Path,
     source_path: str | Path,
@@ -153,6 +218,8 @@ def _write_crops(
     prefix: str,
     crop_model: type[TeamCrop],
     manifest_model: type[TeamCropManifest],
+    span_sec: tuple[float, float] | None = None,
+    method: str = SAMPLING_METHOD,
 ) -> Path:
     labels_file = Path(labels_path)
     crops_dir = labels_file.parent / labels_file.stem
@@ -169,11 +236,22 @@ def _write_crops(
     classes = classes or [
         c for c in probe["model"]["classes"] if c.startswith("player") or c == "referee"
     ]
-    chosen = sample_boxes(
-        probe["frame_records"],
-        count=count,
-        classes=classes,
-        min_confidence=min_confidence,
+    chosen = (
+        sample_boxes(
+            probe["frame_records"],
+            count=count,
+            classes=classes,
+            min_confidence=min_confidence,
+        )
+        if span_sec is None
+        else sample_span_boxes(
+            probe["frame_records"],
+            count=count,
+            classes=classes,
+            min_confidence=min_confidence,
+            start_sec=span_sec[0],
+            end_sec=span_sec[1],
+        )
     )
     width = int(report["probe"]["video_stream"]["width_px"])
     height = int(report["probe"]["video_stream"]["height_px"])
@@ -220,12 +298,12 @@ def _write_crops(
             sampling=CropSampling(
                 probe_path=probe_file.as_posix(),
                 probe_sha256=sha256_file(probe_file),
-                method=SAMPLING_METHOD,
+                method=method,
                 classes=classes,
                 min_confidence=min_confidence,
                 per_set={
                     s: sum(1 for c in crops if c.sample_set == s)
-                    for s in (WHOLE_VIDEO, SHOT_WINDOWS)
+                    for s in sorted({c.sample_set for c in crops})
                 },
                 margin=margin,
             ),

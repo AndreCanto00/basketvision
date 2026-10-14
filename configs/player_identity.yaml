@@ -30,3 +30,16 @@ enrolment:
   end_sec: 30.0               # the user's choice: list from the first 30 s
   min_fragments: 2            # a number is proposed when >= 2 fragments vote it...
   min_readings: 6             # ...or it is read >= 6 times
+
+identity:
+  # A fragment's team comes from the jersey of its number readings when
+  # >= min_support readings agree at this share; else from its colour cluster.
+  jersey_min_share: 0.8
+  new_players:
+    min_fragments: 2          # a number outside the list voted by >= 2 fragments
+  # Same identity in two overlapping segments for longer than this is a
+  # conflict (the less supported loses its number)...
+  max_same_identity_overlap_sec: 0.2
+  # ...unless the two boxes overlap (IoU at the middle of the overlap):
+  # two fragments on one player.
+  same_place_min_iou: 0.3
