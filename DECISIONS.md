@@ -854,3 +854,30 @@
   consecutive checks** (Roboflow's `ConsecutiveValueTracker(n_consecutive=3)`),
   a switch 3 as well, and is carried at most 33 frames (~1 s) beyond its
   checks. SAM2 is not adopted for now (the user: no reason seen).
+
+## D041 — Roboflow's fine-tuned jersey VLM measured, EasyOCR kept
+
+- **Status:** Measured on 2026-10-14 after the user approved the download
+  ("Va bene procedi"); recommendation for the user's gate
+- **Context:** The user still saw reading errors and asked to inspect
+  Roboflow's notebook, which reads numbers with `basketball-jersey-numbers-ocr/3`
+  (SmolVLM-256M + LoRA, trained on NBA crops).
+- **Decision:** A pluggable recognizer (`recognizer.package:
+  inference-models`, `configs/number_reading_vlm.yaml`, `VlmNumberReader`,
+  confidence = product of the generated tokens' probabilities, run locally
+  on MPS, weights verified by SHA-256). On the 200 reviewed number crops,
+  same scoring as TASK 028 (closed set = the confirmed list):
+
+  | Operating point | EasyOCR ok / wrong / false | VLM ok / wrong / false |
+  |---|---|---|
+  | every box | 100 / 11 / 49 | 90 / 14 / 39 |
+  | detector ≥ 0.7 | 71 / 1 / 3 | 62 / 8 / 3 |
+  | D040 clear (det ≥ 0.7, conf ≥ 0.7, ≥ 24 px) | 61 / 0 / 0 | 57 / 5 / 2 |
+  | det ≥ 0.7, conf ≥ 0.9 | 62 / 0 / 1 | 58 / 4 / 1 |
+
+  With BGR input (as the notebook's OpenCV frames), det ≥ 0.7, conf ≥ 0.7:
+  63 / 3 / 1 (RGB 60 / 6 / 1). EasyOCR stays the reader; the VLM is kept
+  as a configuration, not used.
+- **Consequences:** 1.36 s per crop (EasyOCR ~10 ms): reading the 4,940
+  number boxes of the video would take ~2 h. The remaining identity errors
+  are not reading errors of accepted readings (D040).

@@ -39,8 +39,24 @@ from pydantic import Field, ValidationError, model_validator
 
 from basketvision.config import ConfigError, StrictConfig
 
-Variant = Literal["gray", "gray_or_inverted", "jersey_colour"]
+# rgb: the colour crop as is (VLM reader only).
+Variant = Literal["gray", "gray_or_inverted", "jersey_colour", "rgb"]
 Jersey = Literal["light", "dark"]
+
+
+class VlmRecognizerConfig(StrictConfig):
+    """Roboflow's fine-tuned SmolVLM jersey reader, run locally (D041)."""
+
+    package: Literal["inference-models"]
+    package_version: str = Field(min_length=1)
+    model_id: str = Field(min_length=1)
+    package_id: str = Field(min_length=1)
+    package_dir: str = Field(min_length=1)
+    adapter_sha256: str = Field(pattern=r"^[0-9a-f]{64}$")
+    base_sha256: str = Field(pattern=r"^[0-9a-f]{64}$")
+    prompt: str = Field(min_length=1)
+    max_new_tokens: int = Field(ge=1)
+    device: Literal["cpu", "mps"] = "cpu"
 
 
 class RecognizerConfig(StrictConfig):
@@ -71,7 +87,7 @@ class JerseyConfig(StrictConfig):
 
 class NumberReadingConfig(StrictConfig):
     schema_version: Literal["1.0"] = "1.0"
-    recognizer: RecognizerConfig
+    recognizer: RecognizerConfig | VlmRecognizerConfig = Field(discriminator="package")
     margin: float = Field(ge=0)
     variants: list[Variant] = Field(min_length=1)
     operating_confidence: float = Field(ge=0, le=1)
@@ -211,6 +227,75 @@ class NumberReader:
         readings = [self.read_grey(g) for g in grey_variants(crop_rgb, variant, jersey)]
         valid = [r for r in readings if r.text is not None]
         return max(valid or readings, key=lambda r: r.confidence)
+
+
+class VlmNumberReader:
+    """Roboflow's ``basketball-jersey-numbers-ocr`` (SmolVLM-256M + LoRA),
+    offline from the local package, weights verified by SHA-256. Reads the
+    colour crop; the confidence is the product of the probabilities of the
+    generated tokens (greedy decoding)."""
+
+    def __init__(self, config: VlmRecognizerConfig) -> None:
+        package = Path(config.package_dir)
+        for name, expected in (
+            ("adapter_model.safetensors", config.adapter_sha256),
+            ("base/model.safetensors", config.base_sha256),
+        ):
+            path = package / name
+            if not path.is_file():
+                raise ConfigError(f"Missing VLM weights '{path}'.")
+            digest = hashlib.sha256()
+            with path.open("rb") as handle:
+                for block in iter(lambda: handle.read(1 << 20), b""):
+                    digest.update(block)
+            if digest.hexdigest() != expected:
+                raise ConfigError(f"SHA-256 mismatch for '{path}'.")
+        import torch
+        from inference_models.models.smolvlm.smolvlm_hf import SmolVLMHF
+
+        self.config = config
+        self._torch = torch
+        self._model = SmolVLMHF.from_pretrained(
+            str(package), device=torch.device(config.device)
+        )
+
+    def read(
+        self, crop_rgb: np.ndarray, variant: Variant = "rgb", jersey: Jersey = "light"
+    ) -> Reading:
+        model = self._model
+        inputs = model.pre_process_generation(
+            images=np.ascontiguousarray(crop_rgb),
+            prompt=self.config.prompt,
+            input_color_format="rgb",
+        )
+        with self._torch.inference_mode():
+            output = model._model.generate(
+                **inputs,
+                do_sample=False,
+                max_new_tokens=self.config.max_new_tokens,
+                pad_token_id=model._processor.tokenizer.pad_token_id,
+                eos_token_id=model._processor.tokenizer.eos_token_id,
+                output_scores=True,
+                return_dict_in_generate=True,
+            )
+        start = inputs["input_ids"].shape[-1]
+        tokens = output.sequences[0, start:]
+        confidence = 1.0
+        for step, scores in enumerate(output.scores):
+            probabilities = self._torch.softmax(scores[0].float(), dim=-1)
+            confidence *= float(probabilities[tokens[step]])
+        raw = model._processor.batch_decode(tokens[None], skip_special_tokens=True)[
+            0
+        ].strip()
+        return Reading(normalize(raw), confidence, raw)
+
+
+def make_reader(
+    config: RecognizerConfig | VlmRecognizerConfig,
+) -> NumberReader | VlmNumberReader:
+    if isinstance(config, VlmRecognizerConfig):
+        return VlmNumberReader(config)
+    return NumberReader(config)
 
 
 def compatible(text: str, number: str) -> bool:

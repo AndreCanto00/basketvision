@@ -28,7 +28,6 @@ from basketvision.annotation.numbers import NumberCrop, is_number, load_number_c
 from basketvision.annotation.schema import SourceVideo
 from basketvision.errors import BasketVisionError
 from basketvision.players.numbers import (
-    NumberReader,
     NumberReadingConfig,
     Reading,
     band_key,
@@ -36,6 +35,7 @@ from basketvision.players.numbers import (
     crop_box,
     jersey_of,
     load_number_reading_config,
+    make_reader,
     resolve,
     score,
     vote,
@@ -150,7 +150,7 @@ def run_number_reading(
             jobs.update(track_jobs)
     say(f"{len(crops)} reviewed crops, {len(jobs)} number boxes to read")
 
-    reader = NumberReader(config.recognizer)
+    reader = make_reader(config.recognizer)
     width = int(report["probe"]["video_stream"]["width_px"])
     height = int(report["probe"]["video_stream"]["height_px"])
     _, _, timeline = read_frame_timeline(source, ffprobe_executable="ffprobe")
@@ -500,8 +500,14 @@ def _render_report(payload: dict[str, Any]) -> str:
             f"{j}: {', '.join(n)}"
             for j, n in sorted(payload["oracle_numbers_by_jersey"].items())
         ),
-        f"- Recognizer: EasyOCR {config['recognizer']['package_version']} "
-        f"`{config['recognizer']['model']}`, digits only, margin {config['margin']}",
+        (
+            f"- Recognizer: EasyOCR {config['recognizer']['package_version']} "
+            f"`{config['recognizer']['model']}`, digits only, margin {config['margin']}"
+            if config["recognizer"]["package"] == "easyocr"
+            else f"- Recognizer: `{config['recognizer']['model_id']}` (SmolVLM LoRA, "
+            f"inference-models {config['recognizer']['package_version']}), prompt "
+            f'"{config["recognizer"]["prompt"]}", margin {config["margin"]}'
+        ),
         f"- Number boxes read: {payload['number_boxes_read']} "
         f"({payload['read_sec']} s of OCR, {payload['ms_per_reading']} ms per "
         "reading)",

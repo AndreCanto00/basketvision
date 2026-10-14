@@ -226,6 +226,15 @@ Number errors left: A 6 → A 2 (×2), B 64 → A ?, A 6 → B ?, A 2 → B 34.
 The reader proposal (Roboflow's fine-tuned SmolVLM) is recorded in
 `docs/MODEL_LICENSES.md` as proposed, not approved; nothing downloaded.
 
+## (f) Roboflow's jersey VLM (D041)
+
+Downloaded after the user's approval (disk freed first: `uv cache prune`,
+and the user ran `docker image prune -a`). `configs/number_reading_vlm.yaml`
+→ `artifacts/runs/task_028_number_reading_vlm/` (200 crops in 272 s on MPS).
+At the D040 clear point EasyOCR reads 61 correct / 0 wrong / 0 false, the
+VLM 57 / 5 / 2; it is worse at every operating point and ~135× slower
+(table in D041). Not adopted.
+
 ## Tests
 
 353 pass: identity tracker unit tests (clear readings, checks, switches, carry, gates, re-link, take-away), identity unit tests (Hellinger, k-means, ambiguity, proposal per

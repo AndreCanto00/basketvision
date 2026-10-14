@@ -91,7 +91,20 @@ cache. Only the recognizer is used; the CRAFT text detector is not loaded
 Fallback if the measurement is insufficient: a small VLM (e.g. SmolVLM2),
 to be proposed with its own record before any download.
 
-## Jersey-number VLM — PROPOSED, not approved (2026-10-14, TASK 027)
+## Jersey-number VLM — measured, not adopted (2026-10-14, TASK 027, D041)
+
+Download approved by the user on 2026-10-14 ("Va bene procedi"); v3 fetched
+with `inference-models` into `models/cache/roboflow/` (gitignored), package
+`140248272b004184149f4941aba02152`: `adapter_model.safetensors` 6,242,288 B,
+SHA-256 `f7b243abcdaaeee2a5ae6888cd86872c1046ee4187ccaf7de2c05b5f1c1f32ba`;
+`base/model.safetensors` (SmolVLM-256M) 513,028,808 B, SHA-256
+`74dea5904032e5ae99a2e0eef5179e6ac0f1dedc3ab0c7c2a5d4d387c843203e`. The base
+model card states **Apache-2.0** (Hugging Face; base models SmolLM2-135M-
+Instruct and SigLIP base patch16-512); the adapter card has no license text.
+Measured on the 200 reviewed number crops: less accurate than EasyOCR and
+~135× slower (1.36 s per crop on MPS); not adopted (D041).
+
+### Proposal record
 
 Proposed after the user asked to inspect Roboflow's basketball notebook
 (`roboflow-ai/notebooks`, "basketball-ai-how-to-detect-track-and-identify-

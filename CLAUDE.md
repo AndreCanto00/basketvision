@@ -43,7 +43,7 @@ checkpoint" says where work stands), and the record of the last task in
 
 ```bash
 uv sync --locked
-uv run pytest -q                      # 353 tests, ~40 s
+uv run pytest -q                      # 354 tests, ~40 s
 uv run ruff check src tests apps && uv run ruff format --check src tests
 uv run basketvision run --out artifacts/runs/<name>   # whole pipeline, resumable
 uv run streamlit run apps/annotation_app.py           # segments, ground truth, roster

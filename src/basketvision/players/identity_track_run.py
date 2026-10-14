@@ -46,10 +46,10 @@ from basketvision.players.identity_tracker import (
     point_identities,
 )
 from basketvision.players.numbers import (
-    NumberReader,
     crop_box,
     jersey_of,
     load_number_reading_config,
+    make_reader,
 )
 from basketvision.players.probe import ALL_FRAMES, intersection_over_smaller
 from basketvision.players.tracking import (
@@ -123,7 +123,7 @@ def run_identity_features(
     by_index = {p.decode_index: p for p in timeline}
     by_record = {r["decode_index"]: r for r in records}
     points = [by_index[r["decode_index"]] for r in records]
-    reader = NumberReader(reading.recognizer)
+    reader = make_reader(reading.recognizer)
     estimator = CameraMotionEstimator(roi, tracking.camera.downscale)
     features = config.features
     appearance = tracking.appearance

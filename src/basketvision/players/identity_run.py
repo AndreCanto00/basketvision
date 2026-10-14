@@ -40,10 +40,10 @@ from basketvision.players.identity import (
     propose_player_list,
 )
 from basketvision.players.numbers import (
-    NumberReader,
     crop_box,
     jersey_of,
     load_number_reading_config,
+    make_reader,
 )
 from basketvision.players.probe import ALL_FRAMES, intersection_over_smaller
 from basketvision.utils.files import sha256_file
@@ -110,7 +110,7 @@ def run_player_enrolment(
         for point in track["points"]:
             points_of[point["decode_index"]].append((track["track_id"], point))
 
-    reader = NumberReader(reading_config.recognizer)
+    reader = make_reader(reading_config.recognizer)
     width = int(report["probe"]["video_stream"]["width_px"])
     height = int(report["probe"]["video_stream"]["height_px"])
     _, _, timeline = read_frame_timeline(source, ffprobe_executable="ffprobe")

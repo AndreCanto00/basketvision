@@ -291,7 +291,7 @@ def test_sample_number_crops_and_read_numbers(
 
     import basketvision.players.numbers_run as numbers_run
 
-    monkeypatch.setattr(numbers_run, "NumberReader", FakeReader)
+    monkeypatch.setattr(numbers_run, "make_reader", FakeReader)
     out = tmp_path / "reading"
     argv = [
         "players", "read-numbers", "--probe", str(probe / "player_probe.json"),
@@ -368,7 +368,7 @@ def test_whole_video_detection_tracking_and_enrolment(
 
     import basketvision.players.identity_run as identity_run
 
-    monkeypatch.setattr(identity_run, "NumberReader", FakeReader)
+    monkeypatch.setattr(identity_run, "make_reader", FakeReader)
     identity = tmp_path / "player_identity.yaml"
     identity.write_text(
         (REPO_CONFIG.parent / "player_identity.yaml")
@@ -408,7 +408,7 @@ def _track_identities(project, tmp_path: Path, probe: Path, tracking: Path,
                       enrolment: Path, monkeypatch) -> None:  # fmt: skip
     import basketvision.players.identity_track_run as track_run
 
-    monkeypatch.setattr(track_run, "NumberReader", FakeReader)
+    monkeypatch.setattr(track_run, "make_reader", FakeReader)
     config = tmp_path / "identity_tracking.yaml"
     config.write_text(
         (REPO_CONFIG.parent / "identity_tracking.yaml")

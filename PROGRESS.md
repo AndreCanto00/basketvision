@@ -47,9 +47,10 @@ identity crops reviewed by the user (`artifacts/runs/task_027_identities_eval/`)
 The user then asked for the number in the tracking loop (D040):
 `artifacts/runs/task_027_tracked_identities/`; compared with Roboflow's
 notebook, point 1 applied (3 consecutive checks, carry ≤ 1 s, readings in
-the overlay): `artifacts/runs/task_027_tracked_identities_v2/`. Waiting for
-the user's decision on the proposed reader (Roboflow's fine-tuned SmolVLM,
-`docs/MODEL_LICENSES.md`, nothing downloaded).
+the overlay): `artifacts/runs/task_027_tracked_identities_v2/`. Roboflow's
+fine-tuned SmolVLM reader measured on the 200 number crops (D041): worse
+than EasyOCR and ~135× slower, not adopted. GATE: the user decides how to
+continue TASK 027 or moves on to TASK 029.
 
 ## Future tasks
 

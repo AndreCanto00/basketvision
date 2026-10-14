@@ -1,0 +1,52 @@
+# VLM reader variant (D041) of the jersey-number reading on the detector's `number` boxes (TASK 028, D038).
+# Measured against the reviewed number_crop_labels.json. Values are first
+# choices, not tuned. Every value is recorded in number_reading.json.
+schema_version: "1.0"
+
+recognizer:
+  # Roboflow's fine-tuned jersey reader (D041): SmolVLM-256M + LoRA, the model
+  # of Roboflow's basketball notebook, run locally from its package; weights
+  # verified before use (docs/MODEL_LICENSES.md). Never the cloud endpoint.
+  package: inference-models
+  package_version: "0.39.3"
+  model_id: basketball-jersey-numbers-ocr/3
+  package_id: 140248272b004184149f4941aba02152
+  package_dir: models/cache/roboflow/models-cache/v2-basketball-jersey-numbers-ocr-3-c2d1097211d0ff0603d27a33e276109d/140248272b004184149f4941aba02152
+  adapter_sha256: f7b243abcdaaeee2a5ae6888cd86872c1046ee4187ccaf7de2c05b5f1c1f32ba
+  base_sha256: 74dea5904032e5ae99a2e0eef5179e6ac0f1dedc3ab0c7c2a5d4d387c843203e
+  prompt: Read the number.    # the notebook's prompt
+  max_new_tokens: 8
+  device: mps                 # ~1.6 s per crop (cpu ~6.6 s)
+
+margin: 0.3                   # of the number box, each side (~10 px, as the notebook)
+variants: [rgb]              # the colour crop as is
+operating_confidence: 0.5     # OCR confidence that accepts a single reading
+# Boxes below this detector confidence abstain (first measurement: most
+# false readings came from boxes < 0.5; >= 0.7 gave precision 0.91).
+operating_detection_confidence: 0.7
+jersey:
+  # Median brightness (mean of R, G, B) of a ring of jersey around the number
+  # box (TASK 027: the box itself is mostly the digit, so big red "0"s read
+  # dark). On the 125 labelled numbers: navy max 56, white min 72.
+  ring_margin: 0.3
+  dark_max_brightness: 64
+# open: any 1-2 digit reading; labels_by_jersey: closed set of the numbers
+# labelled on crops of the same jersey (an oracle player list, an upper bound
+# for the list built from the first 30 s in TASK 027).
+set_modes: [open, labels_by_jersey]
+confidence_sweep: [0.0, 0.3, 0.5, 0.7, 0.9]
+height_bands_px: [24, 32]     # number box height bands (TASK 024: legible from ~25 px)
+detection_confidence_bands: [0.5, 0.7]
+
+temporal:
+  # Readings of the number boxes of one player track (TASK 026 tracks) within
+  # +-window_sec of the labelled crop.
+  window_sec: 0.5
+  min_player_ios: 0.9         # number box inside the track's player box
+  min_detection_confidence: 0.7
+  min_ocr_confidence: 0.5
+  # The number needs >= 3 supporting readings (equal, or compatible in a
+  # closed set: "2" for 22), a unique best, and at most 40% readings against
+  # it (a track holding two players abstains).
+  min_support: 3
+  max_contradiction_share: 0.4

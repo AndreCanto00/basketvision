@@ -205,3 +205,22 @@ def test_reader_refuses_unverified_weights(tmp_path: Path) -> None:
     config = CONFIG.recognizer.model_copy(update={"weights_path": str(weights)})
     with pytest.raises(ConfigError, match="SHA-256"):
         NumberReader(config)
+
+
+def test_vlm_reader_config_and_weights_check(tmp_path: Path) -> None:
+    from basketvision.players.numbers import VlmRecognizerConfig, make_reader
+
+    vlm = load_number_reading_config(REPO / "configs" / "number_reading_vlm.yaml")
+    assert isinstance(vlm.recognizer, VlmRecognizerConfig)
+    assert vlm.variants == ["rgb"]
+    # Missing or altered weights are refused before any model is loaded.
+    package = tmp_path / "package"
+    (package / "base").mkdir(parents=True)
+    config = vlm.recognizer.model_copy(update={"package_dir": str(package)})
+    with pytest.raises(ConfigError, match="Missing"):
+        make_reader(config)
+    (package / "adapter_model.safetensors").write_bytes(b"x")
+    with pytest.raises(ConfigError, match="SHA-256"):
+        make_reader(config)
+    # The EasyOCR config still selects EasyOCR.
+    assert not isinstance(CONFIG.recognizer, VlmRecognizerConfig)
