@@ -471,9 +471,15 @@ Written by `basketvision shots classify` (TASK 014) with `report.md` and
 
 Written by `basketvision events fuse` (TASK 015), validated by
 `basketvision.events.schema.EventsManifest`; with `discarded_candidates.json`,
-`config_snapshot.yaml` and `report.md`. The fusion stage writes 1.0; the
-schema reads both versions and 1.1 is written once shooters are produced
-(TASK 030).
+`config_snapshot.yaml` and `report.md`. The fusion stage writes 1.0, or
+1.1 with `--shooters` (`players attribute-shooters`, TASK 030; `run` with the
+player stages): the shooter of each event's candidate (`method`
+`ball_ascent_holder (D042)`, `track_id`, team and number when known, one
+evidence frame with the player box, provenance of `shooters.json` and
+`tracked_points.json`, scores null), null when the attribution is null.
+`shooters.json` must have been computed from the fused `shots.json`
+(SHA-256). The report adds a shooter column and the made baskets per
+shooter team (counts, not points).
 
 - `source_video`: `{id, path, duration_sec}`.
 - `run`: `id` (output directory name), `created_at_utc`, `config_snapshot`,
@@ -575,9 +581,10 @@ there is at least one made event, `highlights.mp4`.
   time − output start)), `output` (`path`, `sha256`, `probe`,
   `duration_error_sec`, `audio_video_drift_sec`).
 
-## `reviewed_events.json` — schema version 1.0
+## `reviewed_events.json` — schema versions 1.0 and 1.1
 
 Written by `apps/review_app.py` (TASK 019), next to `events.json` by default.
+New files are 1.1 (TASK 030); 1.0 files load unchanged.
 
 - `events_path`, `events_sha256` (must equal the current `events.json`, or
   the file is refused), `events_run_id`.
@@ -587,7 +594,10 @@ Written by `apps/review_app.py` (TASK 019), next to `events.json` by default.
     corrected), `note`, `reviewer`, `reviewed_at_utc`;
   - addition: `added_id` (`add_0001`…), `reviewed_status` (not
     `not_a_shot`), `anchor_sec` (required), `note`, `reviewer`,
-    `reviewed_at_utc`.
+    `reviewed_at_utc`;
+  - 1.1, both kinds: `shooter_reviewed` (default false) and, only with it,
+    `shooter_team_id` and `shooter_number` (each nullable: unknown), which
+    replace the predicted shooter in the reviewed view.
 
 ## `debug_manifest.json` — schema version 1.0
 

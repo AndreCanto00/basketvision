@@ -7,13 +7,17 @@ basketvision run --out RUN            (basketvision.pipeline.run_pipeline)
   01_hoop_track    tracking.hoop_track_run      manual keyframes -> rim box per frame
   02_ball_detect   tracking.segment_detect      detector adapter (registry) + camera motion
   03_ball_track    tracking.ball_track_run      tracks, gaps, static false positives
-  04_candidates    events.shot_candidates_run   windows with the ball near the rim
-  05_shots         events.shot_rules_run        made / missed / uncertain / not a shot
-  06_events        events.fusion_run            validated events.json + provenance
-  07_evaluation    evaluation.run               only with a ground truth
-  08_clips         export.clips
-  09_montage       export.montage
-  10_debug         export.debug_video
+  04_identity_features  players.identity_track_run  colour + numbers per detection *
+  05_player_identities  players.identity_track_run  number-in-the-loop tracking (D040) *
+  06_candidates    events.shot_candidates_run   windows with the ball near the rim
+  07_shots         events.shot_rules_run        made / missed / uncertain / not a shot
+  08_shooters      players.shooter_run          holder of the ball's ascent (D042) *
+  09_events        events.fusion_run            validated events.json (1.1 with shooters)
+  10_evaluation    evaluation.run               only with a ground truth
+  11_clips         export.clips
+  12_montage       export.montage
+  13_debug         export.debug_video
+  * only with --enrolment and --player-list (TASK 030)
   pipeline.json    stages ran / reused, inputs, outputs
 ```
 

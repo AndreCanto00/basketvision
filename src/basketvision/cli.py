@@ -414,7 +414,11 @@ def _shots_classify_command(args: argparse.Namespace) -> int:
 def _events_fuse_command(args: argparse.Namespace) -> int:
     from basketvision.events.fusion_run import run_event_fusion
 
-    print(run_event_fusion(args.shots, args.out, config_path=args.config))
+    print(
+        run_event_fusion(
+            args.shots, args.out, config_path=args.config, shooters_path=args.shooters
+        )
+    )
     return 0
 
 
@@ -479,6 +483,8 @@ def _run_command(args: argparse.Namespace) -> int:
         device=Device(args.device) if args.device else None,
         include_missed=not args.no_missed_clips,
         videos=not args.no_videos,
+        enrolment=args.enrolment,
+        player_list=args.player_list,
     )
     print(run_pipeline(inputs, args.out))
     return 0
@@ -528,6 +534,15 @@ def _add_run_command(commands: argparse._SubParsersAction) -> None:
     parser.add_argument(
         "--config-dir", type=Path, default=Path("configs"),
         help="directory with the other stage configurations (default: configs)",
+    )  # fmt: skip
+    parser.add_argument(
+        "--enrolment", type=Path,
+        help="`players enrol` output confirmed by the player list: with "
+        "--player-list, adds the player stages and the shooters (TASK 030)",
+    )  # fmt: skip
+    parser.add_argument(
+        "--player-list", type=Path,
+        help="the user-confirmed player list (data/annotations/player_list.json)",
     )  # fmt: skip
     parser.add_argument("--device", choices=["mps", "cpu"], help="override the device")
     parser.add_argument(
@@ -652,6 +667,11 @@ def _add_events_commands(commands: argparse._SubParsersAction) -> None:
     )
     fuse_parser.add_argument(
         "--out", type=Path, required=True, help="new output directory"
+    )
+    fuse_parser.add_argument(
+        "--shooters",
+        type=Path,
+        help="shooters.json of `players attribute-shooters`: events schema 1.1",
     )
     fuse_parser.set_defaults(handler=_events_fuse_command)
 

@@ -7,7 +7,10 @@ exact ``events.json`` by SHA-256 and holds:
   (``made`` | ``missed`` | ``uncertain`` | ``not_a_shot``), optional corrected
   anchor time, note, reviewer, time;
 * **additions** of shots the pipeline did not produce (``event_id`` null,
-  ``added_id`` ``add_0001``…): status and time.
+  ``added_id`` ``add_0001``…): status and time;
+* optionally (schema 1.1, TASK 030) the **shooter**: with
+  ``shooter_reviewed`` the reviewed team and number (each may be null:
+  unknown) replace the predicted shooter.
 
 :func:`effective_events` derives the reviewed view without touching the
 originals; every row says whether it comes from the prediction unchanged,
@@ -23,7 +26,11 @@ from typing import Any, Literal
 
 from pydantic import Field, ValidationError, model_validator
 
-from basketvision.annotation.schema import StrictModel
+from basketvision.annotation.schema import (
+    ID_PATTERN,
+    JERSEY_NUMBER_PATTERN,
+    StrictModel,
+)
 from basketvision.errors import BasketVisionError
 from basketvision.events.schema import EventsManifest
 from basketvision.utils.files import atomic_write_text, sha256_file
@@ -49,9 +56,16 @@ class Review(StrictModel):
     note: str = Field(default="", max_length=2000)
     reviewer: str = Field(min_length=1, max_length=200)
     reviewed_at_utc: str
+    shooter_reviewed: bool = False
+    shooter_team_id: str | None = Field(default=None, pattern=ID_PATTERN)
+    shooter_number: str | None = Field(default=None, pattern=JERSEY_NUMBER_PATTERN)
 
     @model_validator(mode="after")
     def consistent(self) -> Review:
+        if not self.shooter_reviewed and (
+            self.shooter_team_id is not None or self.shooter_number is not None
+        ):
+            raise ValueError("a shooter team or number needs shooter_reviewed")
         if (self.event_id is None) == (self.added_id is None):
             raise ValueError("a review targets either a predicted event or an addition")
         if self.added_id is not None:
@@ -67,7 +81,8 @@ class Review(StrictModel):
 
 
 class ReviewManifest(StrictModel):
-    schema_version: Literal["1.0"] = "1.0"
+    # 1.1 (TASK 030) adds the reviewed shooter; 1.0 files load unchanged.
+    schema_version: Literal["1.0", "1.1"] = "1.1"
     events_path: str
     events_sha256: str = Field(pattern=r"^[0-9a-f]{64}$")
     events_run_id: str
@@ -154,6 +169,13 @@ def next_added_id(manifest: ReviewManifest) -> str:
     return f"add_{index:04d}"
 
 
+def shooter_label(team_id: str | None, number: str | None) -> str | None:
+    """``team_a#6``, ``team_a#?`` or ``?#6``; None when nothing is known."""
+    if team_id is None and number is None:
+        return None
+    return f"{team_id or '?'}#{number or '?'}"
+
+
 def effective_events(
     events: EventsManifest, reviews: ReviewManifest
 ) -> list[dict[str, Any]]:
@@ -162,6 +184,12 @@ def effective_events(
     rows = []
     for event in events.events:
         review = by_key.get(event.id)
+        predicted_shooter = (
+            None
+            if event.shooter is None
+            else shooter_label(event.shooter.team_id, event.shooter.jersey_number)
+        )
+        shooter_fixed = review is not None and review.shooter_reviewed
         rows.append(
             {
                 "key": event.id,
@@ -175,6 +203,14 @@ def effective_events(
                 else review.anchor_sec,
                 "predicted_anchor_sec": event.anchor_sec,
                 "note": "" if review is None else review.note,
+                "predicted_shooter": predicted_shooter,
+                "shooter": shooter_label(review.shooter_team_id, review.shooter_number)
+                if shooter_fixed and review is not None
+                else predicted_shooter,
+                "shooter_team_id": review.shooter_team_id
+                if shooter_fixed and review is not None
+                else event.team_id,
+                "shooter_origin": "corrected" if shooter_fixed else "prediction",
             }
         )
     for review in reviews.reviews:
@@ -188,6 +224,23 @@ def effective_events(
                     "anchor_sec": review.anchor_sec,
                     "predicted_anchor_sec": None,
                     "note": review.note,
+                    "predicted_shooter": None,
+                    "shooter": shooter_label(
+                        review.shooter_team_id, review.shooter_number
+                    ),
+                    "shooter_team_id": review.shooter_team_id,
+                    "shooter_origin": "corrected" if review.shooter_reviewed else None,
                 }
             )
     return sorted(rows, key=lambda r: (r["anchor_sec"], r["key"]))
+
+
+def made_by_team(rows: list[dict[str, Any]]) -> dict[str, int]:
+    """Made baskets per shooter team in the reviewed view (counts, not
+    points); ``unknown`` when the shooter's team is null."""
+    counts: dict[str, int] = {}
+    for row in rows:
+        if row["status"] == ReviewedStatus.MADE.value:
+            key = row["shooter_team_id"] or "unknown"
+            counts[key] = counts.get(key, 0) + 1
+    return dict(sorted(counts.items()))

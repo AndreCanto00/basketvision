@@ -23,8 +23,8 @@ BALL = 10
 WEIGHTS = b"fake-pipeline-weights"
 REPO_CONFIGS = Path(__file__).resolve().parents[2] / "configs"
 STAGES = [
-    "01_hoop_track", "02_ball_detect", "03_ball_track", "04_candidates",
-    "05_shots", "06_events", "08_clips", "09_montage", "10_debug",
+    "01_hoop_track", "02_ball_detect", "03_ball_track", "06_candidates",
+    "07_shots", "09_events", "11_clips", "12_montage", "13_debug",
 ]  # fmt: skip
 
 
@@ -180,8 +180,8 @@ def test_run_chains_every_stage_and_resumes(project, tmp_path: Path) -> None:
     summary = json.loads((out / "pipeline.json").read_text())
     assert [s["stage"] for s in summary["stages"]] == STAGES
     assert {s["status"] for s in summary["stages"]} == {"ran"}
-    assert not (out / "07_evaluation").exists()  # no ground truth
-    events = json.loads((out / "06_events" / "events.json").read_text())
+    assert not (out / "10_evaluation").exists()  # no ground truth
+    events = json.loads((out / "09_events" / "events.json").read_text())
     assert events["events"] == []  # the ball never goes above the rim
     ball = json.loads((out / "03_ball_track" / "ball_tracks.json").read_text())
     assert ball["inputs"]["model"]["model_key"] == "fake"
@@ -190,14 +190,14 @@ def test_run_chains_every_stage_and_resumes(project, tmp_path: Path) -> None:
 
     # Interrupted montage: its directory lacks the result file. Rerunning reuses
     # every completed stage and recomputes only the montage.
-    (out / "09_montage" / "montage_manifest.json").unlink()
+    (out / "12_montage" / "montage_manifest.json").unlink()
     assert main(argv) == 0
     summary = json.loads((out / "pipeline.json").read_text())
     statuses = {s["stage"]: s["status"] for s in summary["stages"]}
-    assert statuses.pop("09_montage") == "ran"
+    assert statuses.pop("12_montage") == "ran"
     assert set(statuses.values()) == {"reused"}
-    assert len(list(out.glob("09_montage.failed-*"))) == 1
-    assert (out / "09_montage" / "montage_manifest.json").is_file()
+    assert len(list(out.glob("12_montage.failed-*"))) == 1
+    assert (out / "12_montage" / "montage_manifest.json").is_file()
 
 
 def test_run_refuses_missing_inputs(project, tmp_path: Path) -> None:
@@ -208,3 +208,114 @@ def test_run_refuses_missing_inputs(project, tmp_path: Path) -> None:
     ]  # fmt: skip
     assert main(argv) == 2
     assert not (tmp_path / "run").exists()
+
+
+class PlayersDetector(WhiteSquareDetector):
+    """The white ball plus one player with a jersey number."""
+
+    def _predict_raw(self, frame: np.ndarray) -> list[RawDetection]:
+        boxes = [
+            ("player", 0.9, (20, 40, 80, 200)),
+            ("number", 0.8, (40, 80, 60, 104)),
+        ]
+        return super()._predict_raw(frame) + [
+            RawDetection(class_id=i + 1, class_name=name, confidence=conf,
+                         x1=x1, y1=y1, x2=x2, y2=y2)
+            for i, (name, conf, (x1, y1, x2, y2)) in enumerate(boxes)
+        ]  # fmt: skip
+
+
+class SevenReader:
+    def __init__(self, config) -> None:
+        pass
+
+    def read(self, crop_rgb, variant, jersey="light"):
+        from basketvision.players.numbers import Reading
+
+        return Reading("7", 0.95, "7")
+
+
+def test_run_with_player_stages(project, tmp_path: Path, monkeypatch) -> None:
+    import basketvision.players.identity_track_run as track_run
+    from basketvision.annotation.player_list import (
+        ListedTeam,
+        PlayerList,
+        save_player_list,
+    )
+    from basketvision.utils.files import sha256_file
+
+    configs = project["configs"]
+    register_adapter(
+        "fake_pipeline", lambda path, metadata, entry: PlayersDetector(metadata)
+    )
+    monkeypatch.setattr(track_run, "make_reader", SevenReader)
+    models = json.loads((configs / "models.yaml").read_text())
+    models["models"]["fake"]["inference"]["classes"] = ["ball", "player", "number"]
+    (configs / "models.yaml").write_text(json.dumps(models))
+    roi = f"content_roi: {{x1: 0, y1: 0, x2: {WIDTH}, y2: {HEIGHT}}}"
+    tracking = configs / "player_tracking.yaml"
+    tracking.write_text(
+        tracking.read_text().replace(
+            "content_roi: {x1: 115, y1: 109, x2: 2089, y2: 1220}", roi
+        )
+    )
+    identity = configs / "identity_tracking.yaml"
+    identity.write_text(
+        identity.read_text()
+        .replace("tracking_config: configs/player_tracking.yaml",
+                 f"tracking_config: {tracking}")
+        .replace("number_reading_config: configs/number_reading.yaml",
+                 f"number_reading_config: {configs / 'number_reading.yaml'}")
+    )  # fmt: skip
+    enrolment = tmp_path / "enrolment"
+    enrolment.mkdir()
+    (enrolment / "enrolment.json").write_text(
+        json.dumps({"centroids": np.full((2, 128), 128**-0.5).tolist()})
+    )
+    source = inspect_video(project["video"])["source_video"]
+    players = save_player_list(
+        PlayerList(
+            source_video=SourceVideo(
+                id=source["id"], path=source["path"],
+                duration_sec=source["duration_sec"],
+            ),
+            enrolment_path=str(enrolment / "enrolment.json"),
+            enrolment_sha256=sha256_file(enrolment / "enrolment.json"),
+            enrolment_span_sec=(0.0, 30.0),
+            teams=[
+                ListedTeam(team_id="team_a", cluster=0, jersey="light", numbers=["7"]),
+                ListedTeam(team_id="team_b", cluster=1, jersey="dark", numbers=["8"]),
+            ],
+            confirmed_by="test",
+            confirmed_on="2026-10-14",
+        ),
+        tmp_path / "player_list.json",
+    )  # fmt: skip
+    out = tmp_path / "run_players"
+    argv = [
+        "run", "--input", str(project["video"]), "--segments", str(project["segments"]),
+        "--rois", str(project["rois"]), "--no-ground-truth",
+        "--config-dir", str(configs),
+        "--ball-config", str(configs / "ball_tracking.yaml"),
+        "--enrolment", str(enrolment), "--player-list", str(players),
+        "--device", "cpu", "--no-videos", "--out", str(out),
+    ]  # fmt: skip
+    assert main(argv) == 0
+    summary = json.loads((out / "pipeline.json").read_text())
+    assert [s["stage"] for s in summary["stages"]] == [
+        "01_hoop_track", "02_ball_detect", "03_ball_track", "04_identity_features",
+        "05_player_identities", "06_candidates", "07_shots", "08_shooters",
+        "09_events", "11_clips", "12_montage",
+    ]  # fmt: skip
+    identities = json.loads(
+        (out / "05_player_identities" / "identities.json").read_text()
+    )
+    assert [r["label"] for r in identities["identities"]] == ["team_a#7"]
+    shooters = json.loads((out / "08_shooters" / "shooters.json").read_text())
+    assert shooters["shots"] == []  # the ball never goes above the rim
+    events = json.loads((out / "09_events" / "events.json").read_text())
+    assert events["schema_version"] == "1.1" and events["events"] == []
+    # Only one of the two player inputs: refused before running.
+    argv_one = [a for a in argv if a not in ("--enrolment", str(enrolment))]
+    argv_one[argv_one.index(str(out))] = str(tmp_path / "run_one")
+    assert main(argv_one) == 2

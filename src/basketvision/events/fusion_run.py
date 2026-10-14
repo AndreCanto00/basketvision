@@ -26,6 +26,7 @@ from basketvision.events.fusion import (
     review_reason,
 )
 from basketvision.events.schema import (
+    Event,
     EventsManifest,
     EventStatus,
     Evidence,
@@ -33,6 +34,8 @@ from basketvision.events.schema import (
     Provenance,
     RunInfo,
     RunInput,
+    Shooter,
+    ShooterFrame,
 )
 from basketvision.events.shot_candidates_run import load_json_file
 from basketvision.utils.files import atomic_write_text, sha256_file
@@ -190,6 +193,82 @@ def drafts_from_shots(
     return drafts, discarded, ball["inputs"]["source_video"], files
 
 
+SHOOTER_METHOD = "ball_ascent_holder (D042)"
+
+
+def attach_shooters(
+    events: list[Event], shooters_path: Path, shots_paths: list[Path]
+) -> tuple[list[Event], RunInput]:
+    """Events with the shooter of their candidate from ``shooters.json``
+    (TASK 029), which must have been computed from one of ``shots_paths``.
+    A null attribution (ambiguous, no ball) leaves the shooter null."""
+    payload = load_json_file(shooters_path, "shooters")
+    used = payload["inputs"]["shots_sha256"]
+    if used not in {sha256_file(p) for p in shots_paths}:
+        raise EventFusionError(
+            f"'{shooters_path}' was computed from a different shots.json "
+            "(SHA-256 mismatch)."
+        )
+    points = payload["inputs"]
+    by_candidate = {r["candidate_id"]: r for r in payload["shots"]}
+    sha = sha256_file(shooters_path)
+    provenance = [
+        Provenance(stage="shooter_attribution", file=shooters_path.as_posix(),
+                   sha256=sha),
+        Provenance(stage="player_identities", file=points["tracked_points_path"],
+                   sha256=points["tracked_points_sha256"]),
+    ]  # fmt: skip
+    out = []
+    for event in events:
+        result = next(
+            (
+                by_candidate[c]
+                for c in [event.candidate_id, *event.merged_candidate_ids]
+                if c in by_candidate and by_candidate[c]["shooter"] is not None
+            ),
+            None,
+        )
+        if result is None:
+            out.append(event)
+            continue
+        holder = result["shooter"]
+        shooter = Shooter(
+            track_id=holder["track_id"],
+            team_id=result["shooter_team_id"],
+            jersey_number=result["shooter_number"],
+            method=SHOOTER_METHOD,
+            evidence_frames=[
+                ShooterFrame(
+                    decode_index=holder["last_holding_decode_index"],
+                    source_time_sec=holder["last_holding_sec"],
+                    player_box_xyxy=_int_box(holder["box_xyxy"]),
+                )
+            ],
+            provenance=provenance,
+        )
+        out.append(
+            Event.model_validate(
+                event.model_dump()
+                | {
+                    "shooter": shooter.model_dump(),
+                    "team_id": shooter.team_id,
+                    "player_id": shooter.player_id,
+                }
+            )
+        )
+    return out, RunInput(path=shooters_path.as_posix(), sha256=sha)
+
+
+def made_by_team(manifest: EventsManifest) -> dict[str, int]:
+    """Made baskets per shooter team (``unknown`` without a team); not points."""
+    counts: dict[str, int] = {}
+    for event in manifest.events:
+        if event.status is EventStatus.MADE:
+            key = event.team_id or "unknown"
+            counts[key] = counts.get(key, 0) + 1
+    return dict(sorted(counts.items()))
+
+
 def _render_report(manifest: EventsManifest, discarded: list[dict[str, Any]]) -> str:
     lines = [
         f"# Events — run {manifest.run.id}",
@@ -201,8 +280,8 @@ def _render_report(manifest: EventsManifest, discarded: list[dict[str, Any]]) ->
         "null by design. `event_score` is a heuristic, not a probability.",
         "",
         "| Event | Status | Anchor (s) | Anchor type | Rim crossing (s) | Score | "
-        "Clip (s) | Candidate | Review reason |",
-        "|---|---|---:|---|---:|---:|---|---|---|",
+        "Clip (s) | Candidate | Review reason | Shooter |",
+        "|---|---|---:|---|---:|---:|---|---|---|---|",
     ]
     for e in manifest.events:
         crossing = "–" if e.rim_crossing_sec is None else f"{e.rim_crossing_sec:.3f}"
@@ -214,8 +293,26 @@ def _render_report(manifest: EventsManifest, discarded: list[dict[str, Any]]) ->
             f"| {e.id} | {e.status.value} | {e.anchor_sec:.3f} | "
             f"{e.anchor_type.value} | "
             f"{crossing} | {score} | {e.clip.start_sec:.2f}–{e.clip.end_sec:.2f} | "
-            f"{e.segment_id}/{e.candidate_id}{merged} | {e.review_reason or '–'} |"
+            f"{e.segment_id}/{e.candidate_id}{merged} | {e.review_reason or '–'} | "
+            + (
+                "–"
+                if e.shooter is None
+                else f"{e.shooter.team_id or '?'} #{e.shooter.jersey_number or '?'} "
+                f"(track {e.shooter.track_id})"
+            )
+            + " |"
         )
+    if manifest.schema_version == "1.1":
+        lines += [
+            "",
+            "Made baskets per shooter team (counts, not points; `unknown` when "
+            "the shooter or its team is null): "
+            + (
+                ", ".join(f"{k} {v}" for k, v in made_by_team(manifest).items())
+                or "none"
+            )
+            + ".",
+        ]
     lines += [
         "",
         "Evidence frames per event (observed ball boxes): "
@@ -240,7 +337,10 @@ def run_event_fusion(
     output_directory: str | Path,
     *,
     config_path: str | Path,
+    shooters_path: str | Path | None = None,
 ) -> Path:
+    """Fuse shots into ``events.json`` (1.0); with ``shooters_path``
+    (TASK 029) the events carry their shooter (schema 1.1)."""
     destination = Path(output_directory)
     if destination.exists():
         raise EventFusionError(
@@ -267,7 +367,13 @@ def run_event_fusion(
     assert source is not None
     events, filtered = fuse(drafts, config, duration_sec=source["duration_sec"])
     discarded += filtered
+    if shooters_path is not None:
+        events, shooters_input = attach_shooters(
+            events, Path(shooters_path), [Path(p) for p in shots_paths]
+        )
+        inputs[shooters_input.path] = shooters_input
     manifest = EventsManifest(
+        schema_version="1.0" if shooters_path is None else "1.1",
         source_video=SourceVideo(
             id=source["id"], path=source["path"], duration_sec=source["duration_sec"]
         ),

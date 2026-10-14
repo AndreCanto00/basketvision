@@ -84,3 +84,24 @@ def test_review_app_refuses_reviews_of_changed_predictions(
     )
     app = AppTest.from_file(str(APP), default_timeout=30).run()
     assert any("SHA-256" in e.value for e in app.error)
+
+
+def test_review_app_corrects_the_shooter(
+    tmp_path: Path, project: dict[str, Path], monkeypatch
+) -> None:
+    from test_reviews import write_events
+
+    events = write_events(tmp_path / "events_shooters.json", shooters=True)
+    monkeypatch.setenv("BASKETVISION_EVENTS_PATH", str(events))
+    monkeypatch.setenv("BASKETVISION_ROSTER_PATH", str(tmp_path / "no_roster.json"))
+    app = AppTest.from_file(str(APP), default_timeout=30).run()
+    assert not app.exception
+    assert any("Tiratore predetto" in m.value for m in app.markdown)
+    assert any("team_a 1" in c.value for c in app.caption)
+    app.checkbox[0].check()
+    next(t for t in app.text_input if t.label.startswith("Numero")).set_value("11")
+    app.button[0].click().run()  # "Salva revisione"
+    assert not app.exception
+    (review,) = json.loads(project["reviews"].read_text())["reviews"]
+    assert review["shooter_reviewed"] is True
+    assert (review["shooter_team_id"], review["shooter_number"]) == ("team_a", "11")

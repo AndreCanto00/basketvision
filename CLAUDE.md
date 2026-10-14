@@ -43,7 +43,7 @@ checkpoint" says where work stands), and the record of the last task in
 
 ```bash
 uv sync --locked
-uv run pytest -q                      # 360 tests, ~40 s
+uv run pytest -q                      # 363 tests, ~40 s
 uv run ruff check src tests apps && uv run ruff format --check src tests
 uv run basketvision run --out artifacts/runs/<name>   # whole pipeline, resumable
 uv run streamlit run apps/annotation_app.py           # segments, ground truth, roster
@@ -75,7 +75,9 @@ BASKETVISION_EVENTS_PATH=<events.json> uv run streamlit run apps/review_app.py
   `easyocr_english_g2` (hard link of `~/.EasyOCR/model/english_g2.pth`, D038),
   verified by SHA-256; refetch the first two with
   `basketvision models fetch <key> --accept-license`.
-- Reference results: `artifacts/runs/task_021_*` and `artifacts/exports/task_021_*`.
+- Reference results: `artifacts/runs/task_021_*` and `artifacts/exports/task_021_*`;
+  with shooters: `artifacts/runs/task_030_run/` (`run --enrolment
+  artifacts/runs/task_027_enrolment --player-list data/annotations/player_list.json`).
 
 ## Pitfalls seen in this repository
 

@@ -855,6 +855,24 @@
   a switch 3 as well, and is carried at most 33 frames (~1 s) beyond its
   checks. SAM2 is not adopted for now (the user: no reason seen).
 
+## D043 — One detector pass feeds the ball and the player stages
+
+- **Status:** Implemented in TASK 030 (2026-10-14), after the user approved
+  TASK 030 ("Si sono convinto")
+- **Context:** The player stages need the v13 `player*`, `referee` and
+  `number` boxes on every frame. `02_ball_detect` already runs v13 on every
+  frame but kept only 5 classes; a second pass (the probe) would cost about
+  6 more minutes and needs a ground truth for its shot windows.
+- **Decision:** The v13 entry of `configs/models.yaml` keeps also
+  `player-in-possession`, `player-layup-dunk`, `player-shot-block`,
+  `referee` and `number`; `players identity-features` reads either a
+  whole-video probe or `segment_detections.json`. Ball tracking already
+  filters the `ball` class, so its result does not change. Stages are
+  renumbered (`04_identity_features` … `13_debug`); the player stages run
+  only with `--enrolment` and `--player-list`.
+- **Consequences:** `segment_detections.json` is larger; runs written
+  before are not resumed (other stage names).
+
 ## D042 — Shooter = holder of the ball's final ascent
 
 - **Status:** Implemented in TASK 029 (2026-10-14); waiting for the user's

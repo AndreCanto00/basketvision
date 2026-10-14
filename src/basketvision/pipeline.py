@@ -4,8 +4,14 @@ Chains the stage functions in order, each into its own numbered directory
 under the run directory:
 
 ``01_hoop_track`` → ``02_ball_detect`` → ``03_ball_track`` →
-``04_candidates`` → ``05_shots`` → ``06_events`` → ``07_evaluation`` (only
-with a ground truth) → ``08_clips`` → ``09_montage`` → ``10_debug``.
+``04_identity_features`` → ``05_player_identities`` → ``06_candidates`` →
+``07_shots`` → ``08_shooters`` → ``09_events`` → ``10_evaluation`` (only with
+a ground truth) → ``11_clips`` → ``12_montage`` → ``13_debug``.
+
+The player stages (04, 05, 08; TASK 030) run only with a player list and its
+enrolment (the user's confirmation, TASK 027); they reuse the detections of
+``02_ball_detect`` (the detector keeps the player and number classes, D043).
+Without them ``events.json`` is schema 1.0 with no shooters.
 
 Resume is per stage: a stage whose result file exists is skipped, and a stage
 directory left without its result (an interrupted stage) is renamed to
@@ -56,6 +62,14 @@ class PipelineInputs:
     include_missed: bool = True
     videos: bool = True
     debug_width_px: int = 1280
+    # Player stages (TASK 030): the enrolment directory of `players enrol` and
+    # the user-confirmed player list bound to it. Both or neither.
+    enrolment: Path | None = None
+    player_list: Path | None = None
+
+    @property
+    def players(self) -> bool:
+        return self.enrolment is not None and self.player_list is not None
 
 
 @dataclass(frozen=True)
@@ -69,9 +83,12 @@ def _stages(inputs: PipelineInputs, run_dir: Path, log: Callable[[str], None]):
     hoop = run_dir / "01_hoop_track" / "hoop_track.json"
     detections = run_dir / "02_ball_detect" / "segment_detections.json"
     ball = run_dir / "03_ball_track" / "ball_tracks.json"
-    candidates = run_dir / "04_candidates" / "candidates.json"
-    shots = run_dir / "05_shots" / "shots.json"
-    events = run_dir / "06_events" / "events.json"
+    features = run_dir / "04_identity_features"
+    identities = run_dir / "05_player_identities"
+    candidates = run_dir / "06_candidates" / "candidates.json"
+    shots = run_dir / "07_shots" / "shots.json"
+    shooters = run_dir / "08_shooters" / "shooters.json"
+    events = run_dir / "09_events" / "events.json"
     gt = inputs.ground_truth
 
     def cfg(default: Path) -> Path:
@@ -108,6 +125,32 @@ def _stages(inputs: PipelineInputs, run_dir: Path, log: Callable[[str], None]):
             write_video=inputs.videos, progress=log,
         )  # fmt: skip
 
+    def identity_features(out: Path) -> Any:
+        from basketvision.players.identity_track_run import run_identity_features
+
+        return run_identity_features(
+            cfg(Path("identity_tracking.yaml")), detections, inputs.source_video, out,
+            progress=log,
+        )  # fmt: skip
+
+    def player_identities(out: Path) -> Any:
+        from basketvision.players.identity_track_run import run_identity_tracking
+
+        assert inputs.enrolment is not None and inputs.player_list is not None
+        return run_identity_tracking(
+            cfg(Path("identity_tracking.yaml")), features, inputs.enrolment,
+            inputs.player_list, inputs.source_video, out, ground_truth=gt,
+            video=inputs.videos, progress=log,
+        )  # fmt: skip
+
+    def shooter_attribution(out: Path) -> Any:
+        from basketvision.players.shooter_run import run_shooter_attribution
+
+        return run_shooter_attribution(
+            cfg(Path("shooter_attribution.yaml")), shots, ball, identities,
+            inputs.source_video, out, ground_truth=gt, progress=log,
+        )  # fmt: skip
+
     def shot_candidates(out: Path) -> Any:
         from basketvision.events.shot_candidates_run import run_shot_candidates
 
@@ -128,8 +171,9 @@ def _stages(inputs: PipelineInputs, run_dir: Path, log: Callable[[str], None]):
         from basketvision.events.fusion_run import run_event_fusion
 
         return run_event_fusion(
-            [shots], out, config_path=cfg(DEFAULT_EVENT_FUSION_CONFIG)
-        )
+            [shots], out, config_path=cfg(DEFAULT_EVENT_FUSION_CONFIG),
+            shooters_path=shooters if inputs.players else None,
+        )  # fmt: skip
 
     def evaluate(out: Path) -> Any:
         from basketvision.evaluation.run import run_evaluation
@@ -170,18 +214,27 @@ def _stages(inputs: PipelineInputs, run_dir: Path, log: Callable[[str], None]):
         Stage("01_hoop_track", "hoop_track.json", hoop_track),
         Stage("02_ball_detect", "segment_detections.json", ball_detect),
         Stage("03_ball_track", "ball_tracks.json", ball_track),
-        Stage("04_candidates", "candidates.json", shot_candidates),
-        Stage("05_shots", "shots.json", shot_rules),
-        Stage("06_events", "events.json", fuse),
     ]
-    if gt is not None:
-        stages.append(Stage("07_evaluation", "evaluation.json", evaluate))
+    if inputs.players:
+        stages += [
+            Stage("04_identity_features", "features.json", identity_features),
+            Stage("05_player_identities", "identities.json", player_identities),
+        ]
     stages += [
-        Stage("08_clips", "clips_manifest.json", clips),
-        Stage("09_montage", "montage_manifest.json", montage),
+        Stage("06_candidates", "candidates.json", shot_candidates),
+        Stage("07_shots", "shots.json", shot_rules),
+    ]
+    if inputs.players:
+        stages.append(Stage("08_shooters", "shooters.json", shooter_attribution))
+    stages.append(Stage("09_events", "events.json", fuse))
+    if gt is not None:
+        stages.append(Stage("10_evaluation", "evaluation.json", evaluate))
+    stages += [
+        Stage("11_clips", "clips_manifest.json", clips),
+        Stage("12_montage", "montage_manifest.json", montage),
     ]
     if inputs.videos:
-        stages.append(Stage("10_debug", "debug_manifest.json", debug))
+        stages.append(Stage("13_debug", "debug_manifest.json", debug))
     return stages
 
 
@@ -205,6 +258,14 @@ def run_pipeline(
     ):
         if not path.is_file():
             raise PipelineError(f"{label} '{path}' does not exist")
+    if (inputs.enrolment is None) != (inputs.player_list is None):
+        raise PipelineError("the player stages need both --enrolment and --player-list")
+    if inputs.players:
+        assert inputs.enrolment is not None and inputs.player_list is not None
+        if not (inputs.enrolment / "enrolment.json").is_file():
+            raise PipelineError(f"enrolment '{inputs.enrolment}' has no enrolment.json")
+        if not inputs.player_list.is_file():
+            raise PipelineError(f"player list '{inputs.player_list}' does not exist")
     if inputs.ground_truth is not None and not inputs.ground_truth.is_file():
         raise PipelineError(
             f"ground truth '{inputs.ground_truth}' does not exist "
@@ -251,15 +312,20 @@ def run_pipeline(
             if inputs.ground_truth is None
             else str(inputs.ground_truth),
             "ball_config": str(inputs.ball_config),
+            "enrolment": None if inputs.enrolment is None else str(inputs.enrolment),
+            "player_list": None
+            if inputs.player_list is None
+            else str(inputs.player_list),
         },
         "stages": report,
         "outputs": {
-            "events": "06_events/events.json",
+            "events": "09_events/events.json",
             "evaluation": None
             if inputs.ground_truth is None
-            else "07_evaluation/evaluation.md",
-            "highlights": "09_montage/highlights.mp4",
-            "clips": "08_clips",
+            else "10_evaluation/evaluation.md",
+            "shooters": "08_shooters/report.md" if inputs.players else None,
+            "highlights": "12_montage/highlights.mp4",
+            "clips": "11_clips",
         },
     }
     return atomic_write_text(

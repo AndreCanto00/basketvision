@@ -37,7 +37,7 @@ Nine shots from one video are an anecdote, not an accuracy estimate — see
 git clone <repository> basketvision && cd basketvision
 uv sync --locked
 uv run basketvision --help
-uv run pytest -q          # 360 tests, about 40 s
+uv run pytest -q          # 363 tests, about 40 s
 ```
 
 ## Inputs that are not in Git
@@ -110,6 +110,13 @@ detector (`configs/ball_tracking.yaml`). Useful options: `--no-ground-truth`
 (no metrics), `--ball-config configs/ball_tracking_coco.yaml` (COCO detector),
 `--device cpu`, `--no-videos` (skip overlay and debug videos), `--segment ID`.
 
+**Shooters (teams/players extension, TASK 030):** add
+`--enrolment artifacts/runs/<enrol run> --player-list data/annotations/player_list.json`
+(the output of `players enrol` and the player list you confirmed for it,
+TASK 027). The run then adds the player stages and writes `events.json` 1.1
+with the shooter of each shot (team and jersey number when observed, null
+otherwise) and the made baskets per team in the events report.
+
 The run writes one numbered directory per stage and a `pipeline.json`:
 
 ```
@@ -117,20 +124,25 @@ artifacts/runs/my_run/
   01_hoop_track/     hoop_track.json, report, timeline, overlay video
   02_ball_detect/    segment_detections.json (every frame, raw boxes)
   03_ball_track/     ball_tracks.json, report, overlay video
-  04_candidates/     candidates.json, one clip per candidate
-  05_shots/          shots.json (decision + reasons per candidate)
-  06_events/         events.json, report.md, discarded_candidates.json
-  07_evaluation/     evaluation.json, evaluation.md (with a ground truth)
-  08_clips/          made/, review/ (uncertain), debug_missed/
-  09_montage/        highlights.mp4
-  10_debug/          debug_segment_01.mp4 (every frame annotated)
+  04_identity_features/  colour + number reading per detection (with players)
+  05_player_identities/  identities.json, tracked_points.json (with players)
+  06_candidates/     candidates.json, one clip per candidate
+  07_shots/          shots.json (decision + reasons per candidate)
+  08_shooters/       shooters.json, shooters.jpg (with players)
+  09_events/         events.json, report.md, discarded_candidates.json
+  10_evaluation/     evaluation.json, evaluation.md (with a ground truth)
+  11_clips/          made/, review/ (uncertain), debug_missed/
+  12_montage/        highlights.mp4
+  13_debug/          debug_segment_01.mp4 (every frame annotated)
   pipeline.json      stages run or reused, inputs, outputs
 ```
 
 **Resume:** if a stage fails or is interrupted, fix the cause and run the same
 command again. Completed stages are reused; an incomplete stage directory is
 renamed `<stage>.failed-<time>` and recomputed. Downstream stages verify their
-inputs by SHA-256. To recompute everything, use a new `--out`.
+inputs by SHA-256. To recompute everything, use a new `--out`. Run
+directories written before TASK 030 used other stage numbers (`04_candidates`
+… `10_debug`) and are not resumed.
 
 On the pilot video (2:55, 5,910 frames, M-series Mac) a full run takes about
 40 minutes, most of it the rim leave-one-out check (≈ 27 min) and detection
@@ -139,13 +151,15 @@ On the pilot video (2:55, 5,910 frames, M-series Mac) a full run takes about
 **3. Review:**
 
 ```bash
-open artifacts/runs/my_run/09_montage/highlights.mp4
-BASKETVISION_EVENTS_PATH=artifacts/runs/my_run/06_events/events.json \
+open artifacts/runs/my_run/12_montage/highlights.mp4
+BASKETVISION_EVENTS_PATH=artifacts/runs/my_run/09_events/events.json \
   uv run streamlit run apps/review_app.py
 ```
 
 The review app plays each event and saves confirmations, corrections and
 missing shots to `reviewed_events.json`; `events.json` is never modified.
+With shooters it shows the predicted shooter, lets you correct its team and
+number, and counts made baskets per team in the reviewed view.
 
 Example outputs (text only, no video) from the pilot run are in
 [`docs/examples/`](docs/examples/).

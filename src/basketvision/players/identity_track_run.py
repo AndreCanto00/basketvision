@@ -106,14 +106,7 @@ def run_identity_features(
     info = report["source_video"]
     probe_file = Path(probe_path)
     probe = json.loads(probe_file.read_text(encoding="utf-8"))
-    if probe["inputs"]["source_video"]["id"] != info["id"]:
-        raise IdentityTrackingError("The probe belongs to a different video.")
-    records = sorted(
-        (r for r in probe["frame_records"] if ALL_FRAMES in r["sets"]),
-        key=lambda r: r["source_time_sec"],
-    )
-    if not records:
-        raise IdentityTrackingError("The probe was not run with all_frames.")
+    records = _detection_records(probe, info["id"])
     width = int(report["probe"]["video_stream"]["width_px"])
     height = int(report["probe"]["video_stream"]["height_px"])
     roi = tracking.camera.content_roi
@@ -242,6 +235,27 @@ def run_identity_features(
         shutil.rmtree(staging, ignore_errors=True)
         raise
     return destination / "features.json"
+
+
+def _detection_records(payload: dict[str, Any], video_id: str) -> list[dict[str, Any]]:
+    """Per-frame detections of a whole-video probe (``all_frames``) or of the
+    pipeline's ``segment_detections.json`` (every frame of a segment)."""
+    if "frame_records" in payload:
+        if payload["inputs"]["source_video"]["id"] != video_id:
+            raise IdentityTrackingError("The probe belongs to a different video.")
+        records = [r for r in payload["frame_records"] if ALL_FRAMES in r["sets"]]
+        if not records:
+            raise IdentityTrackingError("The probe was not run with all_frames.")
+    else:
+        if payload["input"]["source_video"]["id"] != video_id:
+            raise IdentityTrackingError("The detections belong to a different video.")
+        records = payload["frames"]
+        if "number" not in payload["model"].get("classes", ["number"]):
+            raise IdentityTrackingError(
+                "The detections keep no `number` class (D043): extend the "
+                "detector's classes and detect again."
+            )
+    return sorted(records, key=lambda r: r["source_time_sec"])
 
 
 def _read(row: dict[str, Any] | None) -> NumberRead | None:

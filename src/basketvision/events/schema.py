@@ -229,7 +229,7 @@ class RunInfo(StrictModel):
 
 
 class EventsManifest(StrictModel):
-    # The fusion stage still writes 1.0 until shooters are produced (TASK 030).
+    # Fusion writes 1.1 when shooters are attributed (TASK 030), else 1.0.
     schema_version: Literal["1.0", "1.1"] = "1.0"
     source_video: SourceVideo
     run: RunInfo

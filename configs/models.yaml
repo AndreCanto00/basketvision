@@ -82,5 +82,9 @@ models:
       # tracking applies its own floors. Not tuned.
       min_detection_confidence: 0.15
       confident_detection_confidence: 0.5
-      classes: ["ball", "rim", "player-jump-shot", "ball-in-basket", "player"]
+      # Ball tracking keeps only `ball`; the player classes, referees and
+      # jersey numbers feed the player stages of `run` (D043).
+      classes: ["ball", "rim", "player-jump-shot", "ball-in-basket", "player",
+                "player-in-possession", "player-layup-dunk", "player-shot-block",
+                "referee", "number"]
 

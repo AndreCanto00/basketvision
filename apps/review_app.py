@@ -2,7 +2,9 @@
 
 Lists the events of an ``events.json``, jumps to them in the source video, the
 event clip and the debug video, and records corrections and missing shots in
-a separate ``reviewed_events.json``. The predictions are never modified.
+a separate ``reviewed_events.json``. With events schema 1.1 (TASK 030) it
+also shows the shooter and lets the reviewer correct its team and number.
+The predictions are never modified.
 """
 
 from __future__ import annotations
@@ -13,6 +15,8 @@ from pathlib import Path
 
 import streamlit as st
 
+from basketvision.annotation.roster import load_roster
+from basketvision.errors import BasketVisionError
 from basketvision.review.reviews import (
     Review,
     ReviewedStatus,
@@ -20,6 +24,7 @@ from basketvision.review.reviews import (
     effective_events,
     load_events,
     load_reviews,
+    made_by_team,
     next_added_id,
     now_utc,
     remove_review,
@@ -31,6 +36,8 @@ from basketvision.utils.files import sha256_file
 DEFAULT_EVENTS = "artifacts/runs/task_015_events/events.json"
 DEFAULT_CLIPS = "artifacts/exports/task_017_clips"
 DEFAULT_DEBUG = "artifacts/exports/task_019_debug"
+DEFAULT_ROSTER = "data/annotations/roster.json"
+UNKNOWN = "(ignoto)"
 
 STATUS_LABELS = {
     ReviewedStatus.MADE.value: "Canestro (made)",
@@ -57,7 +64,25 @@ def _paths() -> dict[str, Path]:
         "reviews": reviews,
         "clips": Path(os.environ.get("BASKETVISION_CLIPS_DIR", DEFAULT_CLIPS)),
         "debug": Path(os.environ.get("BASKETVISION_DEBUG_DIR", DEFAULT_DEBUG)),
+        "roster": Path(os.environ.get("BASKETVISION_ROSTER_PATH", DEFAULT_ROSTER)),
     }
+
+
+def _shooter_fields(teams: dict[str, str], team: str | None, number: str | None,
+                    key: str) -> tuple[str | None, str | None]:  # fmt: skip
+    """Team select box and number field; returns (team_id, number)."""
+    options = [UNKNOWN, *teams]
+    chosen = st.selectbox(
+        "Squadra del tiratore",
+        options,
+        index=options.index(team) if team in options else 0,
+        format_func=lambda t: teams.get(t, t),
+        key=f"{key}_team",
+    )
+    typed = st.text_input(
+        "Numero di maglia (vuoto = ignoto)", value=number or "", key=f"{key}_number"
+    ).strip()
+    return (None if chosen == UNKNOWN else chosen), (typed or None)
 
 
 def _manifest(directory: Path, name: str, events_sha: str) -> dict | None:
@@ -87,6 +112,17 @@ def main() -> None:
         st.error(str(exc))
         st.stop()
     events_sha = sha256_file(paths["events"])
+    shooters = events.schema_version == "1.1"
+    teams: dict[str, str] = {}
+    if shooters:
+        try:
+            roster = load_roster(paths["roster"], events.source_video)
+            teams = {t.team_id: f"{t.name} ({t.team_id})" for t in roster.teams}
+        except BasketVisionError as exc:
+            st.info(f"Roster non usato: {exc}")
+        for event in events.events:  # teams named by the shooters themselves
+            if event.team_id is not None:
+                teams.setdefault(event.team_id, event.team_id)
     clips = _manifest(paths["clips"], "clips_manifest.json", events_sha)
     debug = _manifest(paths["debug"], "debug_manifest.json", events_sha)
 
@@ -114,6 +150,14 @@ def main() -> None:
                 "Predetto": r["predicted_status"] or "–",
                 "Tempo": _fmt(r["anchor_sec"]),
                 "Origine": ORIGIN_LABELS[r["origin"]],
+                **(
+                    {
+                        "Tiratore": r["shooter"] or "–",
+                        "Tiratore predetto": r["predicted_shooter"] or "–",
+                    }
+                    if shooters
+                    else {}
+                ),
                 "Nota": r["note"],
             }
             for r in rows
@@ -129,6 +173,13 @@ def main() -> None:
     metric_cols[2].metric(
         "Aggiunti", sum(1 for r in reviews.reviews if r.added_id is not None)
     )
+    if shooters:
+        made = made_by_team(effective_events(events, reviews))
+        st.caption(
+            "Canestri realizzati per squadra del tiratore (vista revisionata, "
+            "conteggi non punti): "
+            + (", ".join(f"{teams.get(k, k)} {v}" for k, v in made.items()) or "–")
+        )
 
     by_id = {e.id: e for e in events.events}
     choices = [r["key"] for r in rows]
@@ -149,6 +200,19 @@ def main() -> None:
             )
             if event.review_reason:
                 st.warning(f"Da rivedere: {event.review_reason}")
+            if shooters:
+                shooter = event.shooter
+                st.markdown(
+                    "Tiratore predetto: "
+                    + (
+                        "nessuno (ambiguo o non osservato)"
+                        if shooter is None
+                        else f"**{teams.get(shooter.team_id or '', shooter.team_id)}"
+                        f" #{shooter.jersey_number or '?'}** (traccia "
+                        f"{shooter.track_id}, {shooter.method}, frame "
+                        f"{_fmt(shooter.evidence_frames[0].source_time_sec)})"
+                    )
+                )
             video_cols = st.columns(2)
             clip = next(
                 (
@@ -208,6 +272,27 @@ def main() -> None:
                 step=0.1,
                 format="%.3f",
             )
+            shooter_reviewed, shooter_team, shooter_number = False, None, None
+            if shooters:
+                shooter_reviewed = st.checkbox(
+                    "Correggi il tiratore",
+                    value=existing.shooter_reviewed if existing else False,
+                )
+                default_team = (
+                    existing.shooter_team_id
+                    if existing and existing.shooter_reviewed
+                    else (event.shooter.team_id if event and event.shooter else None)
+                )
+                default_number = (
+                    existing.shooter_number
+                    if existing and existing.shooter_reviewed
+                    else (
+                        event.shooter.jersey_number if event and event.shooter else None
+                    )
+                )
+                shooter_team, shooter_number = _shooter_fields(
+                    teams, default_team, default_number, "review"
+                )
             note = st.text_area("Nota", value=existing.note if existing else "")
             saved = st.form_submit_button("Salva revisione")
         if saved:
@@ -223,6 +308,9 @@ def main() -> None:
                 note=note,
                 reviewer=reviewer or "user",
                 reviewed_at_utc=now_utc(),
+                shooter_reviewed=shooter_reviewed,
+                shooter_team_id=shooter_team if shooter_reviewed else None,
+                shooter_number=shooter_number if shooter_reviewed else None,
             )
             save_reviews(upsert_review(reviews, review), paths["reviews"])
             st.success(f"Revisione di {selected} salvata in {paths['reviews']}.")

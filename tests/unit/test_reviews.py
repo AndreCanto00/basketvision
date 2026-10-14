@@ -34,9 +34,23 @@ def _event(event_id: str, status: str, anchor: float) -> dict:
     }  # fmt: skip
 
 
-def write_events(path: Path) -> Path:
+SHOOTER = {
+    "track_id": 7, "team_id": "team_a", "jersey_number": "6", "method": "m",
+    "evidence_frames": [
+        {"decode_index": 10, "source_time_sec": 18.9, "player_box_xyxy": [0, 0, 5, 9]}
+    ],
+    "provenance": [{"stage": "shooter_attribution"}],
+}  # fmt: skip
+
+
+def write_events(path: Path, shooters: bool = False) -> Path:
+    events = [_event("ev_0001", "made", 19.5), _event("ev_0002", "uncertain", 44.0)]
+    if shooters:
+        events[0] |= {"shooter": SHOOTER, "team_id": "team_a",
+                      "player_id": "team_a#6"}  # fmt: skip
     manifest = EventsManifest.model_validate(
         {
+            "schema_version": "1.1" if shooters else "1.0",
             "source_video": {"id": "v", "path": "v.mp4", "duration_sec": 100},
             "run": {
                 "id": "run_x",
@@ -44,10 +58,7 @@ def write_events(path: Path) -> Path:
                 "config_snapshot": "c.yaml",
                 "inputs": [{"path": "s.json", "sha256": "f" * 64}],
             },
-            "events": [
-                _event("ev_0001", "made", 19.5),
-                _event("ev_0002", "uncertain", 44.0),
-            ],
+            "events": events,
         }
     )
     path.write_text(manifest.model_dump_json())
@@ -134,3 +145,24 @@ def test_review_validation() -> None:
         _review(added_id="add_0001", reviewed_status="made")
     with pytest.raises(ValidationError, match="not_a_shot"):
         _review(added_id="add_0001", reviewed_status="not_a_shot", anchor_sec=3.0)
+
+
+def test_reviewed_shooter_replaces_the_prediction(tmp_path: Path) -> None:
+    from basketvision.review.reviews import effective_events, made_by_team
+
+    events = write_events(tmp_path / "events.json", shooters=True)
+    manifest = load_reviews(tmp_path / "reviewed_events.json", events)
+    loaded = EventsManifest.model_validate_json(events.read_text())
+    rows = effective_events(loaded, manifest)
+    assert rows[0]["shooter"] == rows[0]["predicted_shooter"] == "team_a#6"
+    assert made_by_team(rows) == {"team_a": 1}
+    manifest = upsert_review(
+        manifest,
+        _review(event_id="ev_0001", original_status="made", reviewed_status="made",
+                shooter_reviewed=True, shooter_team_id="team_b"),
+    )  # fmt: skip
+    rows = effective_events(loaded, manifest)
+    assert rows[0]["shooter"] == "team_b#?" and rows[0]["shooter_origin"] == "corrected"
+    assert made_by_team(rows) == {"team_b": 1}
+    with pytest.raises(ValidationError):  # a shooter value needs the flag
+        _review(event_id="ev_0001", reviewed_status="made", shooter_number="6")
