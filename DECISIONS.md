@@ -792,8 +792,8 @@
 
 ## D039 — Jersey-number reading operating point
 
-- **Status:** Proposed by Claude on 2026-10-14 (TASK 028, option 1 chosen by
-  the user); open to the user's approval
+- **Status:** Accepted by the user on 2026-10-14 ("Si procediamo"); jersey
+  rule amended in TASK 027 (ring around the box, see the TASK 027 record)
 - **Context:** The first measurement (EasyOCR, 200 reviewed crops) read the
   white jersey well and the navy one poorly, and a plain majority vote along
   tracks was worse than single readings.

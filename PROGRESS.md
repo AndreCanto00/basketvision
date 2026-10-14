@@ -33,15 +33,17 @@ Normative source: `BasketVision_AI_MVP_Spec.md` version 1.0 (2026-10-12).
 | 024 — Player and jersey-number probe | Completed (label-free); approved; GATE: team + number (D035) | 2026-10-13 | 295 tests pass; 1,467 frames, 56 ms/frame; 11 `player*` boxes per frame (p50); number boxes 14–119 px high, p50 30 px, 76–77% ≥ 24 px, 93–98% inside a player box; numbers ≥ ~25 px legible by eye; two clearly distinct jerseys |
 | 025 — Ground truth for teams and shooters | Completed; approved | 2026-10-13 | 307 tests pass; ground truth 1.1 complete: 9 shooters (A 4, B 5, all numbered; 2 numbers added by the user, not legible at release); 300 crops reviewed (A 105, B 89, referee 44, not evaluable 36, other 26); 8/300 drafts changed, no A↔B swap |
 | 026 — Player tracking | Closed as fragments (D038): identity switches found by the user; trackers kept as fragment source | 2026-10-14 | 318 tests pass; ByteTrack 137 tracks / 4 cross-team switches; appearance tracker 199 tracks / 3 cross-team switches (crop-label check); shooter fragmentation at the jump |
-| 028 — Jersey-number reading (brought forward, D038) | Completed (option 1, D039); waiting for approval | 2026-10-14 | 336 tests pass; 200 crops reviewed; detector ≥ 0.7 + closed set per jersey (oracle): single 68 correct / 0 wrong of 125, vote 50 / 2 of 62 window crops; navy 16 / 0 (was 16 / 11); yellowness image dropped |
+| 028 — Jersey-number reading (brought forward, D038) | Completed (option 1, D039); approved | 2026-10-14 | 336 tests pass; 200 crops reviewed; detector ≥ 0.7 + closed set per jersey (oracle): single 68 correct / 0 wrong of 125, vote 50 / 2 of 62 window crops; navy 16 / 0 (was 16 / 11); yellowness image dropped |
+| 027 — Player identity on the whole video (revised, D038) | In progress: (a) done; (b) player list proposed, waiting for the user's confirmation | 2026-10-14 | 341 tests pass; v13 on all 5,910 frames; 509 fragments; teams: referees by class + K-means k = 2; jersey of a reading by the ring around its number box; proposal A 0, 2, 3, 6, 11 / B 00, 4, 22, 34, 64 |
 
 ## Current checkpoint
 
 Teams/players extension: approach changed to identity by team + jersey
 number (D038, roadmap §3a of the extension spec). TASK 028 (number reading,
-`docs/TASKS/028-jersey-number-reading.md`) is complete with option 1
-(`artifacts/runs/task_028_number_reading_v2/`, D039) and waits for approval.
-Next proposed: TASK 027 revised (identity on the whole video, D038).
+`docs/TASKS/028-jersey-number-reading.md`) is approved (D039). TASK 027
+revised (`docs/TASKS/027-player-identity.md`): the user confirms the player
+list proposed in `artifacts/runs/task_027_enrolment/`; then identity, new
+test labels and measurement.
 
 ## Future tasks
 

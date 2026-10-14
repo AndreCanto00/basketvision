@@ -62,8 +62,10 @@ class TemporalVoteConfig(StrictConfig):
 
 
 class JerseyConfig(StrictConfig):
-    # Median brightness (mean of R, G, B) of the number box at or below which
-    # the jersey is the dark (navy) one.
+    # The jersey around the number: a ring of this margin (fraction of the
+    # box) outside the number box. Its median brightness (mean of R, G, B)
+    # at or below dark_max_brightness is the dark (navy) jersey.
+    ring_margin: float = Field(gt=0)
     dark_max_brightness: float = Field(gt=0, lt=255)
 
 
@@ -132,8 +134,22 @@ def crop_box(
     return crop if crop.shape[0] >= 4 and crop.shape[1] >= 4 else None
 
 
-def jersey_of(crop_rgb: np.ndarray, config: JerseyConfig) -> Jersey:
-    brightness = float(np.median(crop_rgb.astype(np.float32).mean(axis=2)))
+def jersey_of(
+    frame: np.ndarray, box: list[int] | tuple[int, ...], config: JerseyConfig
+) -> Jersey:
+    """Light or dark jersey from the ring of jersey around a number box (the
+    box itself is mostly the digit: a big red "0" is dark)."""
+    x1, y1, x2, y2 = box
+    mx = round((x2 - x1) * config.ring_margin)
+    my = round((y2 - y1) * config.ring_margin)
+    height, width = frame.shape[:2]
+    ox1, oy1 = max(0, x1 - mx), max(0, y1 - my)
+    ox2, oy2 = min(width, x2 + mx), min(height, y2 + my)
+    outer = frame[oy1:oy2, ox1:ox2].astype(np.float32).mean(axis=2)
+    mask = np.ones(outer.shape, dtype=bool)
+    mask[max(0, y1 - oy1) : y2 - oy1, max(0, x1 - ox1) : x2 - ox1] = False
+    ring = outer[mask] if mask.any() else outer.ravel()
+    brightness = float(np.median(ring)) if ring.size else 255.0
     return "dark" if brightness <= config.dark_max_brightness else "light"
 
 

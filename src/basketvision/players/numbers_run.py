@@ -164,7 +164,7 @@ def run_number_reading(
     for point, frame in iter_frames(source, points, width_px=width, height_px=height):
         for box in boxes_by_frame[point.decode_index]:
             crop_rgb = crop_box(frame, box, config.margin)
-            jersey = "light" if crop_rgb is None else jersey_of(crop_rgb, config.jersey)
+            jersey = jersey_of(frame, box, config.jersey)
             jerseys[(point.decode_index, box)] = jersey
             for variant in config.variants:
                 key = (point.decode_index, box, variant)

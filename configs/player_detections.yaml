@@ -1,0 +1,51 @@
+# Player detections on every frame of the video (TASK 027, D038): the TASK 024
+# probe configuration with all_frames on. Label-free. Every value is recorded
+# in player_probe.json.
+# Distances are source pixels of the 2204x1484 recording, times in seconds.
+schema_version: "1.0"
+
+detection:
+  models_config: configs/models.yaml
+  model: basketball_rfdetr_v13
+  # Player-related classes of v13 plus referees and jersey numbers.
+  classes:
+    - player
+    - player-in-possession
+    - player-jump-shot
+    - player-layup-dunk
+    - player-shot-block
+    - referee
+    - number
+  # Low floor so that weak boxes stay visible (as in TASK 020A); statistics
+  # are reported per confidence band. Not tuned.
+  min_detection_confidence: 0.15
+  # Model input stays the package's native 640x640: the v13 backbone accepts
+  # only square inputs, and 960/1280 cost 2-3.5x without more number boxes
+  # on 6 spot-check frames (TASK 024 record).
+  content_roi: {x1: 115, y1: 109, x2: 2089, y2: 1220}
+
+sampling:
+  whole_video_every_sec: 1.0
+  ground_truth: data/annotations/ground_truth.json
+  # Shot window = [release (or anchor if no release) - pre, anchor + post]:
+  # the shooter before and during the release, up to just after the rim.
+  shot_window_pre_release_sec: 2.0
+  shot_window_post_anchor_sec: 1.0
+  all_frames: true
+
+analysis:
+  # Bands of detection_confidence (lower bounds); counts use count_confidence.
+  confidence_bands: [0.15, 0.3, 0.5, 0.7]
+  count_confidence: 0.3
+  # A number box belongs to a player box when intersection / smaller area
+  # reaches this value (extension spec, TASK 028).
+  number_in_player_min_ios: 0.9
+  # Height thresholds (source px) reported for number boxes.
+  number_height_thresholds_px: [16, 24, 32]
+
+contact_sheets:
+  player_crops: 48
+  number_crops: 96
+  numbers_per_shot: 8
+  player_tile_height_px: 200
+  number_tile_height_px: 96

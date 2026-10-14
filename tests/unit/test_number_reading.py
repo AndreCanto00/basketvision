@@ -91,9 +91,10 @@ def test_jersey_and_yellowness() -> None:
     navy = np.zeros((20, 10, 3), dtype=np.uint8)
     navy[...] = (15, 20, 70)
     navy[5:15, 3:7] = (220, 210, 40)  # yellow digit
-    assert jersey_of(navy, jersey) == "dark"
-    white = np.full((20, 10, 3), 200, dtype=np.uint8)
-    assert jersey_of(white, jersey) == "light"
+    assert jersey_of(navy, (3, 5, 7, 15), jersey) == "dark"
+    white = np.full((40, 40, 3), 200, dtype=np.uint8)
+    white[10:30, 10:30] = (200, 20, 30)  # a big red digit filling the box
+    assert jersey_of(white, (10, 10, 30, 30), jersey) == "light"
     image = yellowness(navy)
     assert image[10, 5] == 0 and image[0, 0] == 255  # dark digit on white
     (only,) = grey_variants(navy, "jersey_colour", "dark")

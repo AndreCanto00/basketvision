@@ -27,7 +27,7 @@ from basketvision.annotation.schema import SourceVideo
 from basketvision.annotation.teams import load_team_crops
 from basketvision.errors import BasketVisionError
 from basketvision.players.appearance import torso_histogram
-from basketvision.players.probe import SHOT_WINDOWS
+from basketvision.players.probe import ALL_FRAMES, SHOT_WINDOWS
 from basketvision.players.tracking import (
     PlayerTrackingConfig,
     WindowFrame,
@@ -46,6 +46,7 @@ from basketvision.video.metadata import inspect_video
 from basketvision.video.overlay import OverlayWriter, even_size
 from basketvision.video.sampling import read_frame_timeline
 
+WHOLE_VIDEO_WINDOW = "whole_video"
 DISCLAIMER = (
     "Label-free: track counts, lengths, gaps and overlaps describe the tracker's "
     "output; no identity is verified against annotations. The overlay video is "
@@ -154,8 +155,11 @@ def run_player_tracking(
     *,
     video: bool = True,
     crop_labels: str | Path | None = None,
+    whole_video: bool = False,
     progress: Callable[[str], None] | None = None,
 ) -> Path:
+    """Track the shot windows, or (``whole_video``) every frame of a probe
+    run with ``all_frames`` as one window named ``whole_video``."""
     destination = Path(output_directory)
     if destination.exists():
         raise PlayerTrackingError(
@@ -176,16 +180,27 @@ def run_player_tracking(
         raise PlayerTrackingError(f"content_roi exceeds the {width}x{height} frame.")
 
     started = time.perf_counter()
+    wanted_set = ALL_FRAMES if whole_video else SHOT_WINDOWS
     records = sorted(
-        (r for r in probe["frame_records"] if SHOT_WINDOWS in r["sets"]),
+        (
+            # The whole video is one window; records are copied so the probe
+            # payload keeps its own shot_event_id.
+            r | {"shot_event_id": WHOLE_VIDEO_WINDOW} if whole_video else r
+            for r in probe["frame_records"]
+            if wanted_set in r["sets"]
+        ),
         key=lambda r: r["source_time_sec"],
     )
     by_event: dict[str, list[dict[str, Any]]] = defaultdict(list)
     for record in records:
         by_event[record["shot_event_id"]].append(record)
-    windows = [w for w in probe["shot_windows"] if w["event_id"] in by_event]
+    windows = (
+        [{"event_id": WHOLE_VIDEO_WINDOW, "label": "all"}]
+        if whole_video and records
+        else [w for w in probe["shot_windows"] if w["event_id"] in by_event]
+    )
     if not windows:
-        raise PlayerTrackingError("The probe has no shot-window frames.")
+        raise PlayerTrackingError(f"The probe has no {wanted_set} frames.")
 
     _, _, timeline = read_frame_timeline(source, ffprobe_executable="ffprobe")
     by_index = {p.decode_index: p for p in timeline}

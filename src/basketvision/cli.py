@@ -237,6 +237,22 @@ def _players_read_numbers_command(args: argparse.Namespace) -> int:
     return 0
 
 
+def _players_enrol_command(args: argparse.Namespace) -> int:
+    from basketvision.players.identity_run import run_player_enrolment
+
+    print(
+        run_player_enrolment(
+            args.config,
+            args.probe,
+            args.tracks,
+            args.input,
+            args.out,
+            progress=lambda message: print(message, file=sys.stderr),
+        )
+    )
+    return 0
+
+
 def _players_track_command(args: argparse.Namespace) -> int:
     from basketvision.players.tracking_run import run_player_tracking
 
@@ -248,6 +264,7 @@ def _players_track_command(args: argparse.Namespace) -> int:
             args.out,
             video=not args.no_video,
             crop_labels=args.crop_labels,
+            whole_video=args.whole_video,
             progress=lambda message: print(message, file=sys.stderr),
         )
     )
@@ -698,6 +715,12 @@ def _add_players_commands(commands: argparse._SubParsersAction) -> None:
         help="reviewed team_crop_labels.json to check tracks against (TASK 025)",
     )
     track_parser.add_argument(
+        "--whole-video",
+        action="store_true",
+        help="track every frame of a probe run with all_frames as one window "
+        "(TASK 027)",
+    )
+    track_parser.add_argument(
         "--out", type=Path, required=True, help="new output directory"
     )
     track_parser.set_defaults(handler=_players_track_command)
@@ -757,6 +780,35 @@ def _add_players_commands(commands: argparse._SubParsersAction) -> None:
         "--out", type=Path, required=True, help="new output directory"
     )
     read_parser.set_defaults(handler=_players_read_numbers_command)
+    enrol_parser = players_commands.add_parser(
+        "enrol",
+        help="fragment features, team clusters and the player-list proposal (TASK 027)",
+    )
+    enrol_parser.add_argument(
+        "--probe", type=Path, required=True, help="player_probe.json (all_frames)"
+    )
+    enrol_parser.add_argument(
+        "--tracks",
+        type=Path,
+        required=True,
+        help="player_tracks.json of `players track --whole-video`",
+    )
+    enrol_parser.add_argument(
+        "--input",
+        type=Path,
+        default=Path("data/raw/game.mp4"),
+        help="source video (default: data/raw/game.mp4)",
+    )
+    enrol_parser.add_argument(
+        "--config",
+        type=Path,
+        default=Path("configs/player_identity.yaml"),
+        help="identity configuration (default: configs/player_identity.yaml)",
+    )
+    enrol_parser.add_argument(
+        "--out", type=Path, required=True, help="new output directory"
+    )
+    enrol_parser.set_defaults(handler=_players_enrol_command)
 
 
 def _add_ball_commands(commands: argparse._SubParsersAction) -> None:

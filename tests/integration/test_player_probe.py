@@ -316,3 +316,87 @@ def test_sample_number_crops_and_read_numbers(
     assert payload["errors_sheet"] and (out / "errors.jpg").stat().st_size > 0
     assert "## `gray` / `open`" in (out / "report.md").read_text()
     assert main(argv) == 2  # never overwrites
+
+
+def test_whole_video_detection_tracking_and_enrolment(
+    project, tmp_path: Path, monkeypatch
+) -> None:
+    config = tmp_path / "player_detections.yaml"
+    config.write_text(
+        project["config"]
+        .read_text()
+        .replace(
+            "shot_window_post_anchor_sec: 1.0",
+            "shot_window_post_anchor_sec: 1.0\n  all_frames: true",
+        )
+    )
+    probe = tmp_path / "probe"
+    assert (
+        main(
+            ["players", "probe", "--input", str(project["video"]),
+             "--config", str(config), "--device", "cpu", "--out", str(probe)]
+        )
+        == 0
+    )  # fmt: skip
+    payload = json.loads((probe / "player_probe.json").read_text())
+    assert payload["frames"]["all_frames"] == FRAMES == payload["frames"]["total"]
+    # The 1 fps and shot-window sets are unchanged by all_frames.
+    assert payload["frames"]["whole_video_1fps"] == 6
+
+    tracking = tmp_path / "player_tracking.yaml"
+    tracking.write_text(
+        (REPO_CONFIG.parent / "player_tracking.yaml")
+        .read_text()
+        .replace(
+            "content_roi: {x1: 115, y1: 109, x2: 2089, y2: 1220}",
+            f"content_roi: {{x1: 0, y1: 0, x2: {WIDTH}, y2: {HEIGHT}}}",
+        )
+    )
+    tracks = tmp_path / "tracks"
+    assert (
+        main(
+            ["players", "track", "--probe", str(probe / "player_probe.json"),
+             "--input", str(project["video"]), "--config", str(tracking),
+             "--whole-video", "--no-video", "--out", str(tracks)]
+        )
+        == 0
+    )  # fmt: skip
+    tracked = json.loads((tracks / "player_tracks.json").read_text())
+    (window,) = tracked["windows"]
+    assert window["event_id"] == "whole_video" and window["frames"] == FRAMES
+    assert all(t["event_id"] == "whole_video" for t in tracked["tracks"])
+
+    import basketvision.players.identity_run as identity_run
+
+    monkeypatch.setattr(identity_run, "NumberReader", FakeReader)
+    identity = tmp_path / "player_identity.yaml"
+    identity.write_text(
+        (REPO_CONFIG.parent / "player_identity.yaml")
+        .read_text()
+        .replace(
+            "number_reading_config: configs/number_reading.yaml",
+            f"number_reading_config: {REPO_CONFIG.parent / 'number_reading.yaml'}",
+        )
+    )
+    out = tmp_path / "enrolment"
+    argv = [
+        "players", "enrol", "--probe", str(probe / "player_probe.json"),
+        "--tracks", str(tracks / "player_tracks.json"),
+        "--input", str(project["video"]), "--config", str(identity),
+        "--out", str(out),
+    ]  # fmt: skip
+    assert main(argv) == 0
+    enrolment = json.loads((out / "enrolment.json").read_text())
+    assert enrolment["fragments"] == 3 and len(enrolment["clusters"]) == 2
+    assert enrolment["referee_fragments"] == 1
+    # Only the first player has a number box (0.8): one fragment reads "7"
+    # in every frame.
+    numbers = [n for rows in enrolment["numbers_by_jersey"].values() for n in rows]
+    assert [(n["number"], n["fragments"], n["proposed"]) for n in numbers] == [
+        ("7", 1, True)
+    ]
+    fragments = json.loads((out / "fragments.json").read_text())["fragments"]
+    assert sum(len(f["readings"]) for f in fragments) == FRAMES
+    for name in ("report.md", "clusters.jpg", "numbers.jpg"):
+        assert (out / name).stat().st_size > 0
+    assert main(argv) == 2  # never overwrites

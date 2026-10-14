@@ -23,6 +23,7 @@ from basketvision.video.sampling import FramePoint, select_frame_points
 
 WHOLE_VIDEO = "whole_video_1fps"
 SHOT_WINDOWS = "shot_windows"
+ALL_FRAMES = "all_frames"
 PLAYER_PREFIX = "player"
 NUMBER_CLASS = "number"
 REFEREE_CLASS = "referee"
@@ -41,6 +42,9 @@ class ProbeSamplingConfig(StrictConfig):
     ground_truth: Path
     shot_window_pre_release_sec: float = Field(ge=0)
     shot_window_post_anchor_sec: float = Field(ge=0)
+    # Also detect every other frame of the video (TASK 027, D038); those
+    # frames carry only the "all_frames" set.
+    all_frames: bool = False
 
 
 class ProbeAnalysisConfig(StrictConfig):
@@ -150,9 +154,15 @@ def select_probe_frames(
     duration_sec: float,
     every_sec: float,
     windows: list[ShotWindow],
+    all_frames: bool = False,
 ) -> list[ProbeFrame]:
-    """Union of the 1 fps sample and every frame inside a shot window."""
+    """Union of the 1 fps sample and every frame inside a shot window (and,
+    with ``all_frames``, every frame of the video, each in the ALL_FRAMES set)."""
     frames: dict[int, ProbeFrame] = {}
+    if all_frames:
+        for point in timeline:
+            if point.source_time_sec < duration_sec:
+                frames[point.decode_index] = ProbeFrame(point, [ALL_FRAMES])
     for _, point in select_frame_points(
         timeline, duration_sec=duration_sec, every_sec=every_sec
     ):

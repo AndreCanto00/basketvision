@@ -24,9 +24,11 @@ operating_confidence: 0.5     # OCR confidence that accepts a single reading
 # false readings came from boxes < 0.5; >= 0.7 gave precision 0.91).
 operating_detection_confidence: 0.7
 jersey:
-  # Median brightness of the number box (mean of R, G, B): navy boxes
-  # p95 65, max 80; white boxes p5 80 (median 148).
-  dark_max_brightness: 85
+  # Median brightness (mean of R, G, B) of a ring of jersey around the number
+  # box (TASK 027: the box itself is mostly the digit, so big red "0"s read
+  # dark). On the 125 labelled numbers: navy max 56, white min 72.
+  ring_margin: 0.3
+  dark_max_brightness: 64
 # open: any 1-2 digit reading; labels_by_jersey: closed set of the numbers
 # labelled on crops of the same jersey (an oracle player list, an upper bound
 # for the list built from the first 30 s in TASK 027).

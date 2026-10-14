@@ -1,0 +1,32 @@
+# Player identity from jersey colour and number (TASK 027, D038, D039).
+# Fragments are the whole-video tracks of `players track --whole-video`.
+# Values are first choices, not tuned. Every value is recorded in the outputs.
+schema_version: "1.0"
+
+# Recognizer, margin and weights come from the number reading config.
+number_reading_config: configs/number_reading.yaml
+
+# Jersey colour: the same torso histogram as the appearance tracker.
+torso: {x0: 0.2, x1: 0.8, y0: 0.15, y1: 0.55}
+bins: [8, 4, 4]
+
+teams:
+  clusters: 2                 # the two teams (referees: detector class majority)
+  min_fragment_points: 15     # fragments clustered: >= 15 observations (~0.5 s)
+  seed: 0
+  iterations: 50
+  max_distance_ratio: 0.8     # nearest / second nearest above this: no team
+
+readings:
+  min_player_ios: 0.9         # number box inside the fragment's box
+  min_detection_confidence: 0.7   # D039
+  min_ocr_confidence: 0.5         # D039
+  variant: gray_or_inverted       # D039
+  min_support: 3
+  max_contradiction_share: 0.4
+
+enrolment:
+  start_sec: 0.0
+  end_sec: 30.0               # the user's choice: list from the first 30 s
+  min_fragments: 2            # a number is proposed when >= 2 fragments vote it...
+  min_readings: 6             # ...or it is read >= 6 times

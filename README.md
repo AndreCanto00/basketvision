@@ -37,7 +37,7 @@ Nine shots from one video are an anecdote, not an accuracy estimate — see
 git clone <repository> basketvision && cd basketvision
 uv sync --locked
 uv run basketvision --help
-uv run pytest -q          # 336 tests, about 40 s
+uv run pytest -q          # 341 tests, about 40 s
 ```
 
 ## Inputs that are not in Git
@@ -170,6 +170,9 @@ Example outputs (text only, no video) from the pilot run are in
 | `players track --probe …` | `player_tracking.yaml` | player tracks in the shot windows (appearance tracker or ByteTrack, camera-compensated) and overlay video (TASK 026) |
 | `players sample-number-crops --probe …` | — | jersey-number crops and an empty `number_crop_labels.json` (TASK 028) |
 | `players read-numbers --probe … [--tracks …]` | `number_reading.yaml` | EasyOCR reading of the labelled number crops, single and temporal vote (TASK 028) |
+| `players probe --config configs/player_detections.yaml` | `player_detections.yaml` | v13 player / referee / number boxes on every frame (TASK 027) |
+| `players track --whole-video --probe …` | `player_tracking.yaml` | fragments on the whole video (TASK 027) |
+| `players enrol --probe … --tracks …` | `player_identity.yaml` | fragment features, team clusters, player-list proposal from 0-30 s (TASK 027) |
 
 Other commands: `video inspect | frames | extract`, `models list | fetch |
 predict | benchmark`, `hoop render`. Run any command with `--help`.

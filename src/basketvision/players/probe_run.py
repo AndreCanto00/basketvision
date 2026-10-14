@@ -29,6 +29,7 @@ from basketvision.errors import BasketVisionError
 from basketvision.models.base import DetectorAdapter
 from basketvision.models.run import _mps_allocated_bytes, _peak_rss_bytes
 from basketvision.players.probe import (
+    ALL_FRAMES,
     NUMBER_CLASS,
     SHOT_WINDOWS,
     WHOLE_VIDEO,
@@ -218,7 +219,13 @@ def _render_report(payload: dict[str, Any]) -> str:
         f"{', '.join(model['classes'])}",
         f"- Counted boxes: confidence ≥ {analysis['count_confidence']}",
         f"- Frames: {frames['total']} ({frames[WHOLE_VIDEO]} at 1 fps, "
-        f"{frames[SHOT_WINDOWS]} in {len(payload['shot_windows'])} shot windows)",
+        f"{frames[SHOT_WINDOWS]} in {len(payload['shot_windows'])} shot windows"
+        + (
+            f", {frames[ALL_FRAMES]} in the whole video"
+            if frames.get(ALL_FRAMES)
+            else ""
+        )
+        + ")",
         f"- Latency per frame (ms): mean {latency['mean']:.1f}, "
         f"p50 {latency['p50']:.1f}, p95 {latency['p95']:.1f}; "
         f"wall {payload['wall_sec']:.0f} s",
@@ -363,6 +370,7 @@ def run_player_probe(
         duration_sec=info["duration_sec"],
         every_sec=config.sampling.whole_video_every_sec,
         windows=windows,
+        all_frames=config.sampling.all_frames,
     )
 
     records: list[dict[str, Any]] = []
@@ -452,6 +460,7 @@ def run_player_probe(
             "total": len(records),
             WHOLE_VIDEO: len(whole),
             SHOT_WINDOWS: len(shots),
+            ALL_FRAMES: sum(1 for r in records if ALL_FRAMES in r["sets"]),
         },
         "latency_ms": {
             "mean": statistics.fmean(ordered_latencies),

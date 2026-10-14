@@ -684,6 +684,33 @@ number boxes, voted number per variant and set mode, reading counts).
 Version 1.0 (first round) had one result block per variant, open set only,
 and a plain majority vote.
 
+## Whole-video detections and fragments (TASK 027)
+
+- `player_probe.json` with `config.sampling.all_frames: true` has every
+  frame in the set `all_frames` (frames also keep `whole_video_1fps` /
+  `shot_windows` membership); `frames.all_frames` counts them.
+- `player_tracks.json` from `players track --whole-video` has one window
+  `whole_video` (label `all`) and every track's `event_id` is
+  `whole_video`.
+
+## `fragments.json` and `enrolment.json` — schema version 1.0
+
+Written by `basketvision players enrol` (TASK 027) with `report.md`,
+`clusters.jpg`, `numbers.jpg`.
+
+- `fragments.json`: config, number reading config, inputs with SHA-256
+  (probe, tracks); `fragments[]`: `track_id`, `start_sec`, `end_sec`,
+  `points`, `majority_class`, `histogram` (mean torso HSV histogram,
+  8×4×4, or null) and `readings[]` (`decode_index`, `source_time_sec`,
+  number `box`, `detection_confidence`, `text` (1-2 digits or null),
+  `ocr_confidence`, `jersey` light/dark of the ring around the box).
+- `enrolment.json`: config, `fragments_sha256`, enrolment span, counts,
+  team `centroids` (Hellinger space), `cluster_of` (track ID → cluster or
+  null: referee or ambiguous), `clusters[]` (sizes, torso median V/S,
+  number-box jerseys), `referee_fragments`, `numbers_by_jersey` (per
+  jersey: number, fragments voting it, readings, fragment IDs,
+  `proposed`). A proposal, not ground truth: the user confirms the list.
+
 ## `shooter_drafts.json` — schema version 1.0
 
 Claude's draft of the shooter per annotated shot (TASK 025, D035), at

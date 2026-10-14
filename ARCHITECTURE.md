@@ -323,3 +323,10 @@ SHA-256 check, normalization, temporal vote, scoring) and
 frames and of the track frames around them), plus
 `apps/number_crops_app.py`. `easyocr` is imported lazily, only when reading.
 
+TASK 027 (revised) adds `sampling.all_frames` to the probe, a whole-video
+mode to `players track`, and `players/identity.py` (pure: Hellinger
+vectors, seeded k-means, nearest cluster with an ambiguity ratio,
+player-list proposal per jersey) with `players/identity_run.py`
+(`players enrol`: one decode of every tracked frame for torso histograms
+and number readings, then clusters and the proposal).
+
