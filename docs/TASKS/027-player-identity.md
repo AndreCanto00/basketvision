@@ -195,6 +195,37 @@ Findings:
 The carry limit and the new-player rule were set after seeing these labels;
 the comparison is in-sample and an anecdote.
 
+## (e) Comparison with Roboflow's notebook, point 1 (D040 amended)
+
+The user asked to inspect Roboflow's blog post and notebook on identifying
+basketball players. Same detector project (their v4, our v13); numbers read
+by a fine-tuned SmolVLM (`basketball-jersey-numbers-ocr/3`) on every number
+box with no confidence filter, every 5 frames, validated by 3 identical
+consecutive readings; numbers matched to SAM2 masks (IoS > 0.9); SAM2
+prompted on the first frame only (clips of a few seconds); team by SigLIP +
+UMAP + k-means once per track. Our clear readings were checked on the
+identity crops: 24 of 35 read number boxes are clear, all 24 correct; the
+remaining number errors come from carried identities and a number box of a
+player behind (A #2 read as B #34).
+
+Point 1 (approved: "si procedi con il punto 1 e prepara la scheda. Evitiamo
+SAM2 per ora"): 3 identical consecutive checks to confirm or switch, carry
+≤ 33 frames, and the overlay marks clearly read boxes (thick yellow border,
+"read a 6" below) and carried identities (`~`).
+Run `artifacts/runs/task_027_tracked_identities_v2/` (with `identities.mp4`):
+
+| | D040 default (2 checks, no carry limit) | Point 1 (3 checks, carry ≤ 1 s) |
+|---|---|---|
+| Team correct / wrong / abstained (257) | 230 / 9 / 18 | 230 / 9 / 18 |
+| Number correct / wrong / abstained (93) | 59 / 6 / 28 | 56 / 5 / 32 |
+| Hidden-number crops given a number | 41 | 27 |
+| Shooter present, test shots (of 8) | 6 | 4 |
+| Tracked observations with a number | 40% | 28% |
+
+Number errors left: A 6 → A 2 (×2), B 64 → A ?, A 6 → B ?, A 2 → B 34.
+The reader proposal (Roboflow's fine-tuned SmolVLM) is recorded in
+`docs/MODEL_LICENSES.md` as proposed, not approved; nothing downloaded.
+
 ## Tests
 
 353 pass: identity tracker unit tests (clear readings, checks, switches, carry, gates, re-link, take-away), identity unit tests (Hellinger, k-means, ambiguity, proposal per

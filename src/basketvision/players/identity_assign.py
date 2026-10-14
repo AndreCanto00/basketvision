@@ -408,7 +408,11 @@ def write_identity_overlay(
     report: dict[str, Any],
     labelled_points: dict[int, list[tuple[list[int], Segment]]],
     width_px: int,
+    readings: dict[int, list[tuple[list[int], str]]] | None = None,
 ) -> None:
+    """Every frame with identity labels; ``~`` marks an identity carried
+    between checks. With ``readings``, boxes whose number is clearly read in
+    that frame get a thick yellow border and the reading below the box."""
     width = int(report["probe"]["video_stream"]["width_px"])
     height = int(report["probe"]["video_stream"]["height_px"])
     scale = width_px / width
@@ -434,12 +438,25 @@ def write_identity_overlay(
                     if label == "referee"
                     else label.replace("team_", "").replace("#", " ")
                 ) + f" ·{segment.track_id}"
+                if segment.status == "carried":
+                    tag = "~" + tag
                 draw.rectangle((x1, y1 - 20, x1 + 9 * len(tag) + 6, y1), fill=colour)
                 draw.text((x1 + 3, y1 - 19), tag, fill=(255, 255, 255), font=small)
+            for box, text in (readings or {}).get(point.decode_index, []):
+                x1, y1, x2, y2 = (v * scale for v in box)
+                draw.rectangle((x1, y1, x2, y2), outline=(255, 230, 0), width=6)
+                read = f"read {text}"
+                draw.rectangle(
+                    (x1, y2, x1 + 9 * len(read) + 6, y2 + 20), fill=(255, 230, 0)
+                )
+                draw.text((x1 + 3, y2 + 1), read, fill=(0, 0, 0), font=small)
             draw.rectangle((0, 0, out_w, 30), fill=(0, 0, 0))
+            legend = "label: team number · track (~ carried)"
+            if readings is not None:
+                legend += "   yellow: number clearly read in this frame"
             draw.text(
                 (8, 3),
-                f"t={point.source_time_sec:6.2f}s   label: team number · track",
+                f"t={point.source_time_sec:6.2f}s   {legend}",
                 fill=(255, 255, 0),
                 font=font,
             )

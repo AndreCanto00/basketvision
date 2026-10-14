@@ -91,6 +91,28 @@ cache. Only the recognizer is used; the CRAFT text detector is not loaded
 Fallback if the measurement is insufficient: a small VLM (e.g. SmolVLM2),
 to be proposed with its own record before any download.
 
+## Jersey-number VLM — PROPOSED, not approved (2026-10-14, TASK 027)
+
+Proposed after the user asked to inspect Roboflow's basketball notebook
+(`roboflow-ai/notebooks`, "basketball-ai-how-to-detect-track-and-identify-
+basketball-players"), which reads numbers with this model. **Nothing is
+downloaded.** Facts from the Roboflow API project metadata (read with the
+user's key on 2026-10-14) unless marked otherwise.
+
+| Field | Value |
+|---|---|
+| Project | `roboflow-jvuqo/basketball-jersey-numbers-ocr` (Roboflow Universe, public, publisher Roboflow), type `text-image-pairs` |
+| Dataset | 3,615 jersey-number crops (2,891 train / 364 valid / 360 test), 224 × 224 stretched; per the blog, 2025 NBA playoff footage, labels drafted by SmolVLM2 and corrected by hand |
+| Versions with a model | v3 (2025-06-09, 3,136 images): `smolvlm-256m-peft` "SmolVLM (256M) LoRA", 14 epochs, best val loss 0.082 — **the one used in the notebook**; v4 and v7 (2025-09-29 / 2025-11-05): `smolvlm2-peft` "SmolVLM2 LoRA", val loss 0.056; v6: `florence-2-base-peft`, val loss 0.227 |
+| Published accuracy | API: none (mAP/precision/recall "NaN"). Blog: SmolVLM2 zero-shot 56%, fine-tuned 86% (test set of the NBA data); not our footage |
+| Dataset / model license | Project page: **CC BY 4.0** (attribution required). Roboflow Public Plan terms apply as for the v13 detector: internal, non-commercial use |
+| Base model license | SmolVLM / SmolVLM2 by Hugging Face (HuggingFaceTB): Apache-2.0 per the Hugging Face model cards — **to verify** on the exact base checkpoint, which the metadata does not name (SmolVLM2 size of v4/v7 unknown: 256M, 500M or 2.2B) |
+| Weights license | LoRA adapter trained by Roboflow on the CC BY 4.0 data: recorded like the v13 detector (CC BY 4.0 + plan terms); no separate weights license published |
+| Size | Unknown until the package metadata is read; 256M parameters ≈ 0.5 GB in bf16 plus the adapter. A 2.2B base (≈ 4.5 GB) would not fit the free disk (≈ 2.7 GB) |
+| Local runtime | `inference-models==0.39.3` (locked) has a Hugging Face backend for `smolvlm-v2` (`models/smolvlm/smolvlm_hf.py`); `transformers 5.15.1` and `peft 0.21.2` are already installed. MPS support to verify. Roboflow's serverless endpoint is **not** used (crops would leave the machine) |
+| Access | `ROBOFLOW_API_KEY` from the Keychain, passed to the download process only, as for the detector |
+| Plan if approved | Fetch v3 (smallest, the notebook's), verify hashes and size, record provenance; measure on the 200 reviewed number crops of TASK 028 exactly like EasyOCR (single readings, closed set, false readings on illegible crops), offline. v7 only if v3 is weak and the disk allows |
+
 ## Decision summary (TASK 007, superseded by D012)
 
 The selected detector is C1 RF-DETR NAS. It exposes `ball`, `player`, `rim`,

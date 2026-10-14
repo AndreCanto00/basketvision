@@ -407,7 +407,7 @@ def run_identity_tracking(
         if video:
             write_identity_overlay(
                 staging / "identities.mp4", source, report, labelled_points,
-                overlay_width_px,
+                overlay_width_px, tracker.readings,
             )  # fmt: skip
         identities: dict[str, dict[str, Any]] = {}
         for s in segments:
@@ -504,6 +504,14 @@ def _track(
             for d in detections
         ]
         tracker.clear_reads += sum(i is not None for i in identities)
+        for d, identity in zip(detections, identities, strict=True):
+            if identity is not None:
+                tracker.readings.setdefault(frame["decode_index"], []).append(
+                    (
+                        d["bbox_xyxy"],
+                        f"{identity[0].replace('team_', '')} {identity[1]}",
+                    )
+                )
         teams = [
             None
             if d["class_name"] == "referee"

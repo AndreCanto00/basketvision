@@ -849,3 +849,8 @@
   settings were added: new players need 2 tracks confirming them (the D038
   rule of 2 fragments; with 1, misreadings added A #5, B #72), and an
   optional carry limit (`max_carry_frames`, default none as approved).
+  Amended on 2026-10-14 after the user asked to compare with Roboflow's
+  notebook ("si procedi con il punto 1"): an identity needs **3 identical
+  consecutive checks** (Roboflow's `ConsecutiveValueTracker(n_consecutive=3)`),
+  a switch 3 as well, and is carried at most 33 frames (~1 s) beyond its
+  checks. SAM2 is not adopted for now (the user: no reason seen).

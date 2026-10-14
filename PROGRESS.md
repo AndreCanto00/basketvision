@@ -45,8 +45,11 @@ revised (`docs/TASKS/027-player-identity.md`): identities computed
 (`artifacts/runs/task_027_identities/`) and measured against the 300
 identity crops reviewed by the user (`artifacts/runs/task_027_identities_eval/`).
 The user then asked for the number in the tracking loop (D040):
-`artifacts/runs/task_027_tracked_identities/`. GATE: the user decides on
-the carry limit and new players, or moves on to TASK 029.
+`artifacts/runs/task_027_tracked_identities/`; compared with Roboflow's
+notebook, point 1 applied (3 consecutive checks, carry ≤ 1 s, readings in
+the overlay): `artifacts/runs/task_027_tracked_identities_v2/`. Waiting for
+the user's decision on the proposed reader (Roboflow's fine-tuned SmolVLM,
+`docs/MODEL_LICENSES.md`, nothing downloaded).
 
 ## Future tasks
 

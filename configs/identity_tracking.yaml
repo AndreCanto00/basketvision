@@ -25,9 +25,9 @@ clear_reading:
 
 checks:
   every_frames: 5             # re-check a track's number every 5 frames (~0.15 s)
-  confirm_readings: 2         # agreeing checks that give a track its identity
-  switch_readings: 2          # agreeing checks of another number: the track switched
-  max_carry_frames: null      # carry an identity up to a contradiction (no time limit)
+  confirm_readings: 3         # identical consecutive checks that give a track its identity (as Roboflow)
+  switch_readings: 3          # identical consecutive checks of another number: a switch
+  max_carry_frames: 33        # carry an identity at most ~1 s beyond its checks
 
 association:
   identity_match_factor: 0.5  # cost x 0.5 when the box reads the track's identity

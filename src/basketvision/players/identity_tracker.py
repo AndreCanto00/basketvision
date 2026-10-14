@@ -299,6 +299,8 @@ class IdentityTracker(AppearanceTracker):
         self._teams: list[str | None] = []
         self.events: list[dict[str, object]] = []
         self.clear_reads = 0
+        # Clear readings per decode index (box, "a 6"), for the overlay.
+        self.readings: dict[int, list[tuple[list[int], str]]] = {}
 
     def _lost_buffer(self, track: _Track) -> int:
         state = getattr(track, "state", None)
