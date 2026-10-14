@@ -1,8 +1,9 @@
 # Task 027 (revised, D038) — Player identity on the whole video
 
-**Status:** GATE — two identity methods measured against the 300 identity
-crops reviewed by the user (fragments, then number in the tracking loop,
-D040); waiting for the user's decision.
+**Status:** COMPLETED — gate passed on 2026-10-14 ("Va bene procedi",
+option 1): EasyOCR kept, the reference identities are the D040 tracking
+with 3 consecutive checks and a 1 s carry
+(`artifacts/runs/task_027_tracked_identities_v2/`); next is TASK 029.
 
 ## Authorization
 
