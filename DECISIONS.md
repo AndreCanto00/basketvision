@@ -750,3 +750,42 @@
 - **Consequences:** Neither tracker yet meets the DoD; next step is the
   user's choice (see TASK 026 record).
 
+## D038 — Identity by number and team, tracks as fragments; EasyOCR first
+
+- **Status:** Accepted by the user on 2026-10-14 ("Procedi")
+- **Context:** Neither ByteTrack nor the appearance tracker kept the
+  shooter's identity in the 9 windows (D036, D037): under the basket the
+  detector merges or loses overlapping players, and a box-only tracker
+  cannot recover who is inside. Teammates wear the same jersey, so colour
+  separates teams only. The user proposed recognizing players instead:
+  build the list of players from the first 30 s, give each the identity of
+  its jersey number, and test recognition and tracking on the remaining
+  2:25; and asked to use both the track ID and the identity, for
+  robustness. The user left the reader choice to Claude (EasyOCR or a small
+  VLM).
+- **Decision:**
+  1. Identity = team (jersey colour) + jersey number. The tracker gives
+     short, conservative fragments (cut rather than swap); every
+     observation keeps both its `track_id` and its identity (or unknown).
+     A confirmed number propagates along its fragment; two different
+     confirmed numbers (or teams) inside one fragment cut it at the switch;
+     fragments with the same confirmed identity that do not overlap in time
+     are stitched. No guessing: unresolved fragments stay "team X, number
+     unknown".
+  2. Player list from 0-30 s (Claude proposes, the user confirms); test on
+     30-175 s (8 of the 9 shots; shot 1 at 18 s is in the enrolment part).
+     Players not in the list are unknown, or added when their number is read
+     consistently.
+  3. The main risk is reading the digits, so it is measured first (TASK 028
+     brought forward, before 027): EasyOCR `english_g2` recognizer alone on
+     the v13 `number` boxes (record in `docs/MODEL_LICENSES.md`), against
+     ≈ 200 number crops labelled by the user (Claude drafts by eye, without
+     OCR, so the ground truth stays independent of the reader).
+  4. Evaluation of identity on the test part needs new labels (≈ 300 player
+     crops with team and number, Claude drafts, the user reviews), in a
+     later task.
+- **Consequences:** TASK 026 is closed as "fragments" (its trackers are
+  reused, not accepted as identity keepers); TASKS 026-028 become one flow
+  (fragments, team, number, identity); the roadmap revision is in
+  `docs/SPEC_EXTENSION_TEAMS_PLAYERS.md` §3a. A small VLM is the fallback
+  reader, proposed only if EasyOCR is insufficient.

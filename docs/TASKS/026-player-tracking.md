@@ -1,6 +1,6 @@
 # Task 026 — Player tracking
 
-**Status:** BLOCKED — the user found identity switches (shots 2, 5, 6, 8, 9); an appearance tracker was tried (D037); next step to be chosen.
+**Status:** CLOSED as fragments (D038) — the user found identity switches (shots 2, 5, 6, 8, 9); an appearance tracker was tried (D037); identity now comes from team + jersey number, the trackers give fragments.
 
 ## Authorization
 
@@ -107,3 +107,11 @@ that cover two overlapping players.
 
 Tests: 318 pass (crossing jerseys, appearance gate, both methods through a
 fast pan).
+
+## Outcome (2026-10-14)
+
+The user proposed recognizing players (team + number, list from the first
+30 s, test on the rest) instead of asking the tracker to keep identities,
+using both track IDs and identities (D038). The trackers of this task are
+kept as the fragment source; the appearance tracker's
+`player_tracks.json` feeds the temporal vote of TASK 028.

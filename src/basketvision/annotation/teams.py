@@ -200,9 +200,12 @@ def save_atomic(manifest: BaseModel, path: str | Path) -> Path:
     return destination
 
 
+CropManifest = TypeVar("CropManifest", bound=TeamCropManifest)
+
+
 def review_crops(
-    manifest: TeamCropManifest, labels: dict[str, str], annotator: str
-) -> TeamCropManifest:
+    manifest: CropManifest, labels: dict[str, str], annotator: str
+) -> CropManifest:
     """Set the human labels of some crops (marks them reviewed)."""
     unknown = set(labels) - {crop.crop_id for crop in manifest.crops}
     if unknown:
@@ -219,12 +222,12 @@ def review_crops(
         else crop
         for crop in manifest.crops
     ]
-    return TeamCropManifest.model_validate(
+    return type(manifest).model_validate(
         manifest.model_copy(update={"crops": crops}).model_dump()
     )
 
 
-def set_review(manifest: TeamCropManifest, review: LabelsReview) -> TeamCropManifest:
-    return TeamCropManifest.model_validate(
+def set_review(manifest: CropManifest, review: LabelsReview) -> CropManifest:
+    return type(manifest).model_validate(
         manifest.model_copy(update={"review": review}).model_dump()
     )

@@ -1,10 +1,10 @@
-"""Sample player crops for team labelling (TASK 025).
+"""Sample player crops for team labelling (TASK 025) and number crops (TASK 028).
 
 Crops come from the TASK 024 probe detections (no new model run): an equal
 share from the 1 fps whole-video sample and from the shot windows, spread
 evenly over time, at most one crop per box. Each crop is saved from source
-pixels with a small margin, and ``team_crop_labels.json`` is created with
-empty labels.
+pixels with a margin, and the labels file (``team_crop_labels.json`` or
+``number_crop_labels.json``) is created with empty labels.
 """
 
 from __future__ import annotations
@@ -18,6 +18,7 @@ from typing import Any
 
 from PIL import Image
 
+from basketvision.annotation.numbers import NumberCrop, NumberCropManifest
 from basketvision.annotation.schema import SourceVideo
 from basketvision.annotation.teams import (
     CropSampling,
@@ -102,6 +103,57 @@ def write_team_crops(
     margin: float = 0.05,
 ) -> Path:
     """Create ``labels_path`` and its ``<stem>/`` crop directory (never overwrites)."""
+    return _write_crops(
+        probe_path,
+        source_path,
+        labels_path,
+        count=count,
+        classes=classes,
+        min_confidence=min_confidence,
+        margin=margin,
+        prefix="crop",
+        crop_model=TeamCrop,
+        manifest_model=TeamCropManifest,
+    )
+
+
+def write_number_crops(
+    probe_path: str | Path,
+    source_path: str | Path,
+    labels_path: str | Path,
+    *,
+    count: int = 200,
+    min_confidence: float = 0.3,
+    margin: float = 0.3,
+) -> Path:
+    """Crops of the ``number`` boxes; a wide margin shows the jersey around them."""
+    return _write_crops(
+        probe_path,
+        source_path,
+        labels_path,
+        count=count,
+        classes=["number"],
+        min_confidence=min_confidence,
+        margin=margin,
+        prefix="num",
+        crop_model=NumberCrop,
+        manifest_model=NumberCropManifest,
+    )
+
+
+def _write_crops(
+    probe_path: str | Path,
+    source_path: str | Path,
+    labels_path: str | Path,
+    *,
+    count: int,
+    classes: list[str] | None,
+    min_confidence: float,
+    margin: float,
+    prefix: str,
+    crop_model: type[TeamCrop],
+    manifest_model: type[TeamCropManifest],
+) -> Path:
     labels_file = Path(labels_path)
     crops_dir = labels_file.parent / labels_file.stem
     for path in (labels_file, crops_dir):
@@ -134,7 +186,7 @@ def write_team_crops(
     crops: list[TeamCrop] = []
     try:
         names: dict[tuple[int, int], str] = {
-            (c["decode_index"], c["box_index"]): f"crop_{i:04d}"
+            (c["decode_index"], c["box_index"]): f"{prefix}_{i:04d}"
             for i, c in enumerate(chosen, start=1)
         }
         for point, frame in iter_frames(
@@ -150,7 +202,7 @@ def write_team_crops(
             detection = item["detection"]
             crop_id = names[(item["decode_index"], item["box_index"])]
             crops.append(
-                TeamCrop(
+                crop_model(
                     crop_id=crop_id,
                     image=f"{crops_dir.name}/{crop_id}.jpg",
                     decode_index=item["decode_index"],
@@ -161,7 +213,7 @@ def write_team_crops(
                     detection_confidence=detection["detection_confidence"],
                 )
             )
-        manifest = TeamCropManifest(
+        manifest = manifest_model(
             source_video=SourceVideo(
                 id=info["id"], path=info["path"], duration_sec=info["duration_sec"]
             ),

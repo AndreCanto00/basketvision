@@ -315,3 +315,11 @@ and `players/tracking_run.py` (`players track`: reads the probe, one decode
 for camera motion, one for the overlay video). `supervision` is imported
 lazily, only when tracking runs (D036).
 
+D038 changes the approach: identity comes from team + jersey number, the
+trackers give fragments. TASK 028 adds `annotation/numbers.py` (number crop
+labels), `players/numbers.py` (pure: EasyOCR recognizer wrapper with
+SHA-256 check, normalization, temporal vote, scoring) and
+`players/numbers_run.py` (`players read-numbers`: one decode of the crop
+frames and of the track frames around them), plus
+`apps/number_crops_app.py`. `easyocr` is imported lazily, only when reading.
+

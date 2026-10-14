@@ -37,7 +37,7 @@ Nine shots from one video are an anecdote, not an accuracy estimate — see
 git clone <repository> basketvision && cd basketvision
 uv sync --locked
 uv run basketvision --help
-uv run pytest -q          # 315 tests, about 30 s
+uv run pytest -q          # 333 tests, about 40 s
 ```
 
 ## Inputs that are not in Git
@@ -53,6 +53,7 @@ provided locally:
 | `data/annotations/ground_truth.json` | annotated shots (optional, for metrics) | `apps/annotation_app.py`, or copy |
 | `data/annotations/roster.json` | the two teams and jersey colours (teams/players extension) | `apps/annotation_app.py`, "Roster delle squadre" |
 | `data/annotations/team_crop_labels.json` (+ directory) | ≈ 300 labelled player crops for team evaluation | `players sample-crops`, then `apps/team_crops_app.py` |
+| `data/annotations/number_crop_labels.json` (+ directory) | ≈ 200 labelled jersey-number crops for reader evaluation | `players sample-number-crops`, then `apps/number_crops_app.py` |
 | `data/annotations/shooter_drafts.json` | Claude's draft shooter per shot (not ground truth) | written in TASK 025 |
 | `models/cache/` | verified model weights | `basketvision models fetch` (below) |
 
@@ -166,7 +167,9 @@ Example outputs (text only, no video) from the pilot run are in
 | `export debug-video --events …` | — | annotated video of every frame |
 | `players probe` | `player_probe.yaml` | label-free player / referee / jersey-number statistics and crop sheets (TASK 024) |
 | `players sample-crops --probe …` | — | player crops and an empty `team_crop_labels.json` (TASK 025) |
-| `players track --probe …` | `player_tracking.yaml` | player tracks in the shot windows (ByteTrack, camera-compensated) and overlay video (TASK 026) |
+| `players track --probe …` | `player_tracking.yaml` | player tracks in the shot windows (appearance tracker or ByteTrack, camera-compensated) and overlay video (TASK 026) |
+| `players sample-number-crops --probe …` | — | jersey-number crops and an empty `number_crop_labels.json` (TASK 028) |
+| `players read-numbers --probe … [--tracks …]` | `number_reading.yaml` | EasyOCR reading of the labelled number crops, single and temporal vote (TASK 028) |
 
 Other commands: `video inspect | frames | extract`, `models list | fetch |
 predict | benchmark`, `hoop render`. Run any command with `--help`.

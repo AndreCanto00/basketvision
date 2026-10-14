@@ -1,0 +1,33 @@
+# Jersey-number reading on the detector's `number` boxes (TASK 028, D038).
+# Measured against the reviewed number_crop_labels.json. Values are first
+# choices, not tuned. Every value is recorded in number_reading.json.
+schema_version: "1.0"
+
+recognizer:
+  # EasyOCR's recognizer alone (no text detector), offline: downloads are
+  # disabled and the weights are verified before use (docs/MODEL_LICENSES.md).
+  package: easyocr
+  package_version: "1.7.2"
+  model: english_g2
+  weights_path: models/cache/easyocr_english_g2/1.7.2/english_g2.pth
+  weights_sha256: e2272681d9d67a04e2dff396b6e95077bc19001f8f6d3593c307b9852e1c29e8
+  allowlist: "0123456789"
+
+margin: 0.1                   # of the number box, each side
+# gray: luminance; gray_or_inverted: also the inverted image (light digits on
+# a dark jersey), the more confident valid reading wins.
+variants: [gray, gray_or_inverted]
+operating_confidence: 0.5     # OCR confidence that accepts a single reading
+confidence_sweep: [0.0, 0.3, 0.5, 0.7, 0.9]
+height_bands_px: [24, 32]     # number box height bands (TASK 024: legible from ~25 px)
+detection_confidence_bands: [0.5, 0.7]
+
+temporal:
+  # Readings of the number boxes of one player track (TASK 026 tracks) within
+  # +-window_sec of the labelled crop.
+  window_sec: 0.5
+  min_player_ios: 0.9         # number box inside the track's player box
+  min_detection_confidence: 0.3
+  min_ocr_confidence: 0.5
+  min_agreeing: 3             # spec TASK 028: the same number read >= 3 times
+  min_share: 0.6

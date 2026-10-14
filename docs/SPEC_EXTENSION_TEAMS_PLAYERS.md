@@ -129,6 +129,22 @@ Dip.: 030. Run completo; valutazione squadra/numero del tiratore sui 9 tiri e ac
 squadre sui crop; esempi buoni e cattivi; costi. Backlog ordinato e una sola direzione
 proposta. DoD: report decisionale. **GATE UMANO OBBLIGATORIO.**
 
+## 3a. Revisione della roadmap (2026-10-14, D038)
+
+Dopo TASK 026 (nessun tracker mantiene l'identità sotto canestro) l'utente ha scelto un
+approccio per riconoscimento: identità = squadra + numero di maglia; il tracking produce
+frammenti prudenti e ogni osservazione porta sia il `track_id` sia l'identità.
+
+- **TASK 026** — chiuso come "frammenti": i tracker restano, non garantiscono l'identità.
+- **TASK 028 (anticipato)** — lettura dei numeri: EasyOCR `english_g2` sui box `number`,
+  misurato su ≈ 200 crop di numeri etichettati dall'utente; voto temporale lungo la traccia.
+  **GATE:** se la lettura regge, si prosegue; altrimenti proposta di uno small VLM.
+- **TASK 027 (rivisto)** — identità sul video intero: detection su tutti i frame, frammenti,
+  squadra per colore, numero per voto, elenco dei giocatori dai primi 30 s confermato
+  dall'utente, propagazione / taglio / ricucitura dei frammenti per identità; test sui
+  2:25 successivi con ≈ 300 crop etichettati (squadra + numero). **GATE.**
+- **TASK 029–031** — invariati (attribuzione del tiratore, fusione, run completo).
+
 ## 4. Backlog (fuori da questa estensione)
 
 - Punti 2/3 tramite keypoint del campo (es. modello di rilevamento del campo da Roboflow

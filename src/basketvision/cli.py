@@ -205,6 +205,38 @@ def _players_sample_crops_command(args: argparse.Namespace) -> int:
     return 0
 
 
+def _players_sample_number_crops_command(args: argparse.Namespace) -> int:
+    from basketvision.players.crops import write_number_crops
+
+    print(
+        write_number_crops(
+            args.probe,
+            args.input,
+            args.labels,
+            count=args.count,
+            min_confidence=args.min_confidence,
+        )
+    )
+    return 0
+
+
+def _players_read_numbers_command(args: argparse.Namespace) -> int:
+    from basketvision.players.numbers_run import run_number_reading
+
+    print(
+        run_number_reading(
+            args.config,
+            args.labels,
+            args.probe,
+            args.input,
+            args.out,
+            tracks_path=args.tracks,
+            progress=lambda message: print(message, file=sys.stderr),
+        )
+    )
+    return 0
+
+
 def _players_track_command(args: argparse.Namespace) -> int:
     from basketvision.players.tracking_run import run_player_tracking
 
@@ -669,6 +701,62 @@ def _add_players_commands(commands: argparse._SubParsersAction) -> None:
         "--out", type=Path, required=True, help="new output directory"
     )
     track_parser.set_defaults(handler=_players_track_command)
+    numbers_parser = players_commands.add_parser(
+        "sample-number-crops",
+        help="sample jersey-number crops from a probe for labelling (TASK 028)",
+    )
+    numbers_parser.add_argument(
+        "--probe", type=Path, required=True, help="player_probe.json (TASK 024)"
+    )
+    numbers_parser.add_argument(
+        "--input",
+        type=Path,
+        default=Path("data/raw/game.mp4"),
+        help="source video (default: data/raw/game.mp4)",
+    )
+    numbers_parser.add_argument(
+        "--labels",
+        type=Path,
+        default=Path("data/annotations/number_crop_labels.json"),
+        help="new labels file; crops go to a directory named after it",
+    )
+    numbers_parser.add_argument("--count", type=int, default=200)
+    numbers_parser.add_argument("--min-confidence", type=float, default=0.3)
+    numbers_parser.set_defaults(handler=_players_sample_number_crops_command)
+    read_parser = players_commands.add_parser(
+        "read-numbers",
+        help="measure jersey-number reading on reviewed number crops (TASK 028)",
+    )
+    read_parser.add_argument(
+        "--probe", type=Path, required=True, help="player_probe.json (TASK 024)"
+    )
+    read_parser.add_argument(
+        "--labels",
+        type=Path,
+        default=Path("data/annotations/number_crop_labels.json"),
+        help="reviewed number crop labels",
+    )
+    read_parser.add_argument(
+        "--tracks",
+        type=Path,
+        help="player_tracks.json (TASK 026) for the temporal vote",
+    )
+    read_parser.add_argument(
+        "--input",
+        type=Path,
+        default=Path("data/raw/game.mp4"),
+        help="source video (default: data/raw/game.mp4)",
+    )
+    read_parser.add_argument(
+        "--config",
+        type=Path,
+        default=Path("configs/number_reading.yaml"),
+        help="reading configuration (default: configs/number_reading.yaml)",
+    )
+    read_parser.add_argument(
+        "--out", type=Path, required=True, help="new output directory"
+    )
+    read_parser.set_defaults(handler=_players_read_numbers_command)
 
 
 def _add_ball_commands(commands: argparse._SubParsersAction) -> None:

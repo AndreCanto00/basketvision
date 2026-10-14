@@ -65,6 +65,32 @@ downloadable RF-DETR versions of the same project are v13, v8, v6, v5, v2
 Attribution: "basketball-player-detection-3" by Roboflow (roboflow-jvuqo),
 Roboflow Universe, CC BY 4.0.
 
+## Jersey-number recognizer — D038 (2026-10-14, TASK 028)
+
+Approved by the user on 2026-10-14 ("Procedi", after the proposal below).
+No download: the files were already on the machine (`~/.EasyOCR/model/`,
+dated 2025-10-20, fetched outside this project) and are hard-linked into the
+cache. Only the recognizer is used; the CRAFT text detector is not loaded
+(the v13 `number` boxes locate the digits).
+
+| Field | Value |
+|---|---|
+| Package | `easyocr==1.7.2` (already locked as a dependency of `inference-models`) |
+| Code license | Apache-2.0 (`easyocr-1.7.2.dist-info/LICENSE`) |
+| Model | `english_g2` (generation-2 recognizer, `model_script: english`) |
+| Weights URL (publisher) | `https://github.com/JaidedAI/EasyOCR/releases/download/v1.3/english_g2.zip` |
+| Publisher MD5 | `5864788e1821be9e454ec108d61b887d` (easyocr 1.7.2 `config.py`; matches the local file) |
+| SHA-256 (computed) | `e2272681d9d67a04e2dff396b6e95077bc19001f8f6d3593c307b9852e1c29e8` |
+| Size | 15,143,997 bytes |
+| Cache | `models/cache/easyocr_english_g2/1.7.2/english_g2.pth` (gitignored); verified by SHA-256 before every load; EasyOCR downloads disabled |
+| Weights license | **Not declared separately.** The repository (code and released models) is Apache-2.0; no model card or separate weights license is published. Recorded as "Apache-2.0 repository, weights license not stated" |
+| Training data | Not documented by the publisher |
+| Runtime | CPU (≈ 10 ms per number box), digits 0-9 only |
+| Not used | `craft_mlt_25k.pth` (MD5 `2f8227d2…9ec1` matches the package; NAVER Clova CRAFT detector, release `pre-v1.1.6`) |
+
+Fallback if the measurement is insufficient: a small VLM (e.g. SmolVLM2),
+to be proposed with its own record before any download.
+
 ## Decision summary (TASK 007, superseded by D012)
 
 The selected detector is C1 RF-DETR NAS. It exposes `ball`, `player`, `rim`,

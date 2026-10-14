@@ -227,3 +227,89 @@ def test_players_track_links_probe_detections(project, tmp_path: Path) -> None:
     assert (out / "player_tracks.mp4").stat().st_size > 0
     assert "| event_0001 |" in (out / "report.md").read_text()
     assert main(argv) == 2  # never overwrites
+
+
+class FakeReader:
+    """Reads "7" on every box (the fake detector's number box has no digits)."""
+
+    def __init__(self, config) -> None:
+        self.calls = 0
+
+    def read(self, crop_rgb, variant):
+        from basketvision.players.numbers import Reading
+
+        self.calls += 1
+        return Reading("7", 0.9, "7")
+
+
+def test_sample_number_crops_and_read_numbers(
+    project, tmp_path: Path, monkeypatch
+) -> None:
+    probe = tmp_path / "probe"
+    assert (
+        main(
+            ["players", "probe", "--input", str(project["video"]),
+             "--config", str(project["config"]), "--device", "cpu",
+             "--out", str(probe)]
+        )
+        == 0
+    )  # fmt: skip
+    labels = tmp_path / "annotations" / "number_crop_labels.json"
+    argv = [
+        "players", "sample-number-crops", "--probe", str(probe / "player_probe.json"),
+        "--input", str(project["video"]), "--labels", str(labels), "--count", "6",
+    ]  # fmt: skip
+    assert main(argv) == 0
+    saved = json.loads(labels.read_text())
+    assert saved["sampling"]["classes"] == ["number"]
+    assert saved["crops"][0]["crop_id"] == "num_0001"
+    assert all(c["detector_class"] == "number" for c in saved["crops"])
+    assert main(argv) == 2  # never overwrites
+
+    # The user labels the crops: half "7", half "1".
+    for index, crop in enumerate(saved["crops"]):
+        crop |= {"label": "7" if index % 2 else "1", "annotator": "u", "reviewed": True}
+    labels.write_text(json.dumps(saved))
+    config = tmp_path / "player_tracking.yaml"
+    config.write_text(
+        (REPO_CONFIG.parent / "player_tracking.yaml")
+        .read_text()
+        .replace(
+            "content_roi: {x1: 115, y1: 109, x2: 2089, y2: 1220}",
+            f"content_roi: {{x1: 0, y1: 0, x2: {WIDTH}, y2: {HEIGHT}}}",
+        )
+    )
+    tracks = tmp_path / "tracks"
+    assert (
+        main(
+            ["players", "track", "--probe", str(probe / "player_probe.json"),
+             "--input", str(project["video"]), "--config", str(config),
+             "--no-video", "--out", str(tracks)]
+        )
+        == 0
+    )  # fmt: skip
+
+    import basketvision.players.numbers_run as numbers_run
+
+    monkeypatch.setattr(numbers_run, "NumberReader", FakeReader)
+    out = tmp_path / "reading"
+    argv = [
+        "players", "read-numbers", "--probe", str(probe / "player_probe.json"),
+        "--labels", str(labels), "--tracks", str(tracks / "player_tracks.json"),
+        "--input", str(project["video"]), "--out", str(out),
+    ]  # fmt: skip
+    assert main(argv) == 0
+    payload = json.loads((out / "number_reading.json").read_text())
+    operating = payload["metrics"]["gray"]["operating"]
+    assert (operating["legible"], operating["correct"], operating["wrong"]) == (6, 3, 3)
+    assert payload["metrics"]["gray"]["confusions"] == [
+        {"label": "1", "read": "7", "count": 3}
+    ]
+    temporal = payload["metrics"]["gray"]["temporal"]
+    # Window crops sit on player 1's track, whose number box is read in every
+    # frame within +-0.5 s: the vote agrees with the single reading.
+    assert temporal["with_track"] == temporal["window_crops"] > 0
+    assert temporal["vote"]["correct"] == temporal["single"]["correct"]
+    assert payload["errors_sheet"] and (out / "errors.jpg").stat().st_size > 0
+    assert "## Variant `gray`" in (out / "report.md").read_text()
+    assert main(argv) == 2  # never overwrites

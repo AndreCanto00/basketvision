@@ -650,6 +650,34 @@ file (`data/annotations/team_crop_labels/`, gitignored); edited in
 - `review`: `reviewer`, `completed`, `notes`; `completed` requires every crop
   reviewed. The file is ground truth only when complete.
 
+## `number_crop_labels.json` — schema version 1.0
+
+Created by `basketvision players sample-number-crops` (TASK 028, D038) from
+a `player_probe.json`, crops in `data/annotations/number_crop_labels/`
+(gitignored); edited in `apps/number_crops_app.py`. Implemented by
+`basketvision.annotation.numbers`; same structure and review rules as
+`team_crop_labels.json`, with:
+
+- `sampling.classes` = `["number"]`, margin 0.3 (the jersey around the box);
+- `crop_id` `num_NNNN`, `detector_class` always `number`;
+- labels: the digits as printed (`^[0-9]{1,2}$`, e.g. `"0"`, `"22"`),
+  `illegible` (a number, not readable with certainty) or `not_number`.
+  Claude's drafts are by eye, without OCR.
+
+## `number_reading.json` — schema version 1.0
+
+Written by `basketvision players read-numbers` (TASK 028) with `report.md`
+and `errors.jpg`. Records the config (recognizer, weights SHA-256, variants,
+thresholds), inputs with SHA-256 (labels, probe, optional tracks), label
+counts, timing, and per variant: `sweep` (per OCR confidence threshold),
+`operating`, `by_box_height_px`, `by_detection_confidence`,
+`by_sample_set` (each: legible, correct, wrong, abstained, precision =
+correct / read, coverage = read / legible, accuracy = correct / legible,
+false readings on illegible / not-number crops), `confusions`, and
+`temporal` (single vs vote on shot-window crops lying in a track).
+`crops[]` keeps each crop's label, readings (text, confidence, raw) and
+temporal vote (track ID, number boxes, voted text, reading counts).
+
 ## `shooter_drafts.json` — schema version 1.0
 
 Claude's draft of the shooter per annotated shot (TASK 025, D035), at
