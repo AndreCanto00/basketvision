@@ -1,0 +1,45 @@
+# Tracking with the jersey number in the loop (TASK 027, D040).
+# Detections: the whole-video probe (all_frames). Layers: player (detector),
+# team when possible (jersey colour, number jersey), tracking by motion +
+# colour + clearly read number, re-checked every few frames.
+# Values are first choices; the clear-reading thresholds come from the 200
+# reviewed number crops of TASK 028 (61 correct, 0 wrong, 0 false readings
+# with the confirmed list). Every value is recorded in the outputs.
+schema_version: "1.0"
+
+# Classes, NMS, camera compensation and the appearance tracker (D037).
+tracking_config: configs/player_tracking.yaml
+# Recognizer (EasyOCR english_g2, D038), crop margin and jersey ring (D039).
+number_reading_config: configs/number_reading.yaml
+
+features:
+  min_number_detection_confidence: 0.7   # number boxes read once (D039)
+  min_player_ios: 0.9                    # inside exactly one player box
+  variant: gray_or_inverted              # D039
+
+clear_reading:
+  # "Read only when well visible" (the user, D040).
+  min_detection_confidence: 0.7
+  min_ocr_confidence: 0.7
+  min_height_px: 24           # number box height in source pixels
+
+checks:
+  every_frames: 5             # re-check a track's number every 5 frames (~0.15 s)
+  confirm_readings: 2         # agreeing checks that give a track its identity
+  switch_readings: 2          # agreeing checks of another number: the track switched
+  max_carry_frames: null      # carry an identity up to a contradiction (no time limit)
+
+association:
+  identity_match_factor: 0.5  # cost x 0.5 when the box reads the track's identity
+  relink_max_box_heights: 4.0 # a lost track re-links to its number this far
+  identified_lost_buffer_frames: 100   # ~3 s (unidentified: the tracker's ~1 s)
+  team_gate:
+    min_votes: 10             # a track's colour team after 10 confident votes...
+    min_share: 0.9            # ...agreeing at 90%
+
+colour_team:
+  max_distance_ratio: 0.8     # per box: nearest / second-nearest team cluster
+
+new_players:
+  min_readings: 6             # clear readings of a number outside the list: a candidate...
+  min_tracks: 2               # ...added when 2 tracks confirm it (as D038: 2 fragments)

@@ -809,3 +809,43 @@
   set comes from the player list of the first 30 s (TASK 027), which must
   keep each number in its team's set (a white "0" in shadow must not put 0
   in the navy set).
+
+## D040 — Number in the tracking loop, read only when clearly visible
+
+- **Status:** Accepted by the user on 2026-10-14 ("si confermo, procedi")
+- **Context:** The first identity measurement of TASK 027 (fragments, then a
+  vote over each whole fragment) gave numbers right 59 / 64 times when it gave
+  one, but many fragments mixed two players: 78 conflict segments, and the
+  team of those segments was right only half the time. The user judged this
+  worse than before and proposed layers: find the player, then the team when
+  possible, then a tracker weighted by the classic cues (motion, appearance)
+  *and* the jersey number, read only when well visible and re-checked every
+  x frames, so that a different number on a track reveals a switch and the
+  track no longer follows the player first seen.
+- **Decision:**
+  1. A number is *clear* when the `number` box has detector confidence
+     ≥ 0.7, OCR confidence ≥ 0.7, height ≥ 24 px, lies inside exactly one
+     player box, and resolves to one number of the closed set of its
+     jersey's team. On the 200 reviewed number crops (TASK 028) this gives
+     61 correct, 0 wrong, 0 false readings (in-sample, an anecdote).
+  2. The tracker (D037 cost: motion + colour) refuses a box whose clear
+     number differs from the track's identity, prefers one with the same
+     identity (cost × 0.5), and re-links a lost identified track to its
+     number up to 4 box heights away and for ~3 s. A track whose colour team
+     is established (≥ 10 votes, 90%) refuses boxes clearly of the other
+     team.
+  3. Each track re-checks its number at most every 5 frames (~0.15 s, the
+     user's x). 2 agreeing checks confirm an identity; 2 agreeing checks of
+     another number are a switch: the old identity ends at its last
+     agreeing check, the new one starts at its first check, and the frames
+     between have no identity. An identity confirmed by one track is taken
+     away from any other track holding it.
+  4. Identities are carried along a track before its first check and after
+     its last, never across a contradicting check.
+- **Consequences:** `players identity-features` (one decode of the video)
+  and `players track-identities`; `configs/identity_tracking.yaml`. The
+  measurement uses the same 300 identity crops and 9 shots as the fragment
+  method, so the two are compared directly. After the first measurement two
+  settings were added: new players need 2 tracks confirming them (the D038
+  rule of 2 fragments; with 1, misreadings added A #5, B #72), and an
+  optional carry limit (`max_carry_frames`, default none as approved).

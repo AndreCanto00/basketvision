@@ -401,6 +401,53 @@ def test_whole_video_detection_tracking_and_enrolment(
         assert (out / name).stat().st_size > 0
     assert main(argv) == 2  # never overwrites
     _identify(project, tmp_path, probe, tracks, out, identity)
+    _track_identities(project, tmp_path, probe, tracking, out, monkeypatch)
+
+
+def _track_identities(project, tmp_path: Path, probe: Path, tracking: Path,
+                      enrolment: Path, monkeypatch) -> None:  # fmt: skip
+    import basketvision.players.identity_track_run as track_run
+
+    monkeypatch.setattr(track_run, "NumberReader", FakeReader)
+    config = tmp_path / "identity_tracking.yaml"
+    config.write_text(
+        (REPO_CONFIG.parent / "identity_tracking.yaml")
+        .read_text()
+        .replace("tracking_config: configs/player_tracking.yaml",
+                 f"tracking_config: {tracking}")
+        .replace("number_reading_config: configs/number_reading.yaml",
+                 f"number_reading_config: {REPO_CONFIG.parent / 'number_reading.yaml'}")
+    )  # fmt: skip
+    features = tmp_path / "features"
+    argv = [
+        "players", "identity-features", "--probe", str(probe / "player_probe.json"),
+        "--input", str(project["video"]), "--config", str(config),
+        "--out", str(features),
+    ]  # fmt: skip
+    assert main(argv) == 0
+    assert main(argv) == 2  # never overwrites
+    payload = json.loads((features / "features.json").read_text())
+    assert len(payload["frames"]) == FRAMES
+    # Only the first player holds the number box: one reading per frame.
+    assert payload["number_boxes_read"] == FRAMES
+    out = tmp_path / "tracked_identities"
+    argv = [
+        "players", "track-identities", "--features", str(features),
+        "--enrolment", str(enrolment),
+        "--player-list", str(tmp_path / "player_list.json"),
+        "--crop-labels", str(tmp_path / "identity_crop_labels.json"),
+        "--ground-truth", str(next(tmp_path.glob("ground_truth.json"))),
+        "--input", str(project["video"]), "--config", str(config),
+        "--no-video", "--out", str(out),
+    ]  # fmt: skip
+    assert main(argv) == 0
+    result = json.loads((out / "identities.json").read_text())
+    assert [r["label"] for r in result["identities"]] == ["team_a#7"]
+    statuses = {s["status"] for s in result["segments"] if s["label"] == "team_a#7"}
+    assert statuses <= {"confirmed", "carried"} and "confirmed" in statuses
+    check = result["crop_check"]
+    assert check["number"]["correct"] >= 1 and check["number"].get("wrong", 0) == 0
+    assert (out / "report.md").stat().st_size > 0
 
 
 def _identify(project, tmp_path: Path, probe: Path, tracks: Path, enrolment: Path,

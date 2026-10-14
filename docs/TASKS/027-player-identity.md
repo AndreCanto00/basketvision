@@ -1,7 +1,8 @@
 # Task 027 (revised, D038) — Player identity on the whole video
 
-**Status:** GATE — identities measured against the 300 identity crops
-reviewed by the user; waiting for the user's decision.
+**Status:** GATE — two identity methods measured against the 300 identity
+crops reviewed by the user (fragments, then number in the tracking loop,
+D040); waiting for the user's decision.
 
 ## Authorization
 
@@ -143,9 +144,60 @@ same frame with IoU ≥ 0.5 (all 300 matched).
 All counts come from one 2:55 video and a few hundred crops: anecdotes, not
 estimates.
 
+## (d) Number in the tracking loop (D040)
+
+The user judged (c) worse than before (2026-10-14) and asked for layers:
+player, then team when possible, then a tracker weighted by motion,
+appearance and the jersey number, read only when well visible and re-checked
+every x frames so that a different number reveals a switch. Claude's
+translation (x = 5 frames, 2 agreeing checks to confirm or switch) was
+confirmed ("si confermo, procedi"); details in D040.
+
+- Clear reading: detector ≥ 0.7, OCR ≥ 0.7, number box ≥ 24 px, inside
+  exactly one player box, resolved in the team's closed set. On the 200
+  reviewed number crops of TASK 028: 61 correct, 0 wrong, 0 false readings
+  (in-sample).
+- `players identity-features` → `artifacts/runs/task_027_identity_features/`
+  (178 s, 4,940 number boxes read, 15 MB JSON + 40 MB histograms).
+- `players track-identities` (3.5 s per run) →
+  `artifacts/runs/task_027_tracked_identities/` (with `identities.mp4`).
+
+Measured on the same 300 crops and 9 shots:
+
+| | Fragments (c) | Tracking loop, new number from 1 track | Tracking loop (default, 2 tracks) | + carry ≤ 1 s | No carry |
+|---|---|---|---|---|---|
+| New numbers added | B 21 | A 5, B 21, 72 | none | none | none |
+| Team correct / wrong / abstained (257) | 209 / 35 / 13 | 230 / 9 / 18 | 230 / 9 / 18 | 230 / 9 / 18 | 230 / 9 / 18 |
+| Number correct / wrong / abstained (93) | 59 / 5 / 29 | 56 / 11 / 26 | 59 / 6 / 28 | 58 / 4 / 31 | 49 / 3 / 41 |
+| Hidden-number crops given a number | 39 | 47 | 41 | 27 | 23 |
+| Shooter present, test shots (of 8) | 4 | 6 | 6 | 5 | 4 |
+| Tracked observations with a number | 41% | 40% | 40% | 28% | 24% |
+
+"Wrong" includes the wrong-team cases. The first run added new numbers from
+6 clear readings alone; A #5 and B #72 were misreadings of A #6 and B #22
+(4 number errors). The default now needs 2 tracks confirming a new number
+(the D038 rule): no number is added, so B #21 (the shooter of shot 9, read
+by one track only) is lost. Split by status in the first run: confirmed
+47 correct / 4 wrong, carried 8 / 6.
+
+Findings:
+
+- The team is much better: 9 wrong instead of 35, because the number and
+  team gates keep tracks from crossing teams.
+- No switch was ever detected (0 tracks): the gate refuses a box with a
+  different clear number before two checks can disagree, so a swap shows up
+  as a track ending and a new one starting, not as a switch inside a track.
+- Carrying an identity between checks is where most number errors remain;
+  limiting the carry trades errors for coverage (table).
+- Shooters still missing in the default: B #4 (shot 3), A #6 (shot 8),
+  B #21 (shot 9, not in the list).
+
+The carry limit and the new-player rule were set after seeing these labels;
+the comparison is in-sample and an anecdote.
+
 ## Tests
 
-346 pass: identity unit tests (Hellinger, k-means, ambiguity, proposal per
+353 pass: identity tracker unit tests (clear readings, checks, switches, carry, gates, re-link, take-away), identity unit tests (Hellinger, k-means, ambiguity, proposal per
 jersey, team of a fragment, new numbers, cuts, conflicts), apps
 (`test_identity_crops_app.py`), and probe → whole-video track → enrol →
 identity crops → identify end to end (fake detector and reader).

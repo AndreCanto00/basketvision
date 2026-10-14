@@ -289,6 +289,41 @@ def _players_identify_command(args: argparse.Namespace) -> int:
     return 0
 
 
+def _players_identity_features_command(args: argparse.Namespace) -> int:
+    from basketvision.players.identity_track_run import run_identity_features
+
+    print(
+        run_identity_features(
+            args.config,
+            args.probe,
+            args.input,
+            args.out,
+            progress=lambda message: print(message, file=sys.stderr),
+        )
+    )
+    return 0
+
+
+def _players_track_identities_command(args: argparse.Namespace) -> int:
+    from basketvision.players.identity_track_run import run_identity_tracking
+
+    print(
+        run_identity_tracking(
+            args.config,
+            args.features,
+            args.enrolment,
+            args.player_list,
+            args.input,
+            args.out,
+            crop_labels=args.crop_labels,
+            ground_truth=args.ground_truth,
+            video=not args.no_video,
+            progress=lambda message: print(message, file=sys.stderr),
+        )
+    )
+    return 0
+
+
 def _players_track_command(args: argparse.Namespace) -> int:
     from basketvision.players.tracking_run import run_player_tracking
 
@@ -917,6 +952,58 @@ def _add_players_commands(commands: argparse._SubParsersAction) -> None:
         "--out", type=Path, required=True, help="new output directory"
     )
     identify_parser.set_defaults(handler=_players_identify_command)
+    features_parser = players_commands.add_parser(
+        "identity-features",
+        help="colour and number readings of every detection of the video (D040)",
+    )
+    features_parser.add_argument(
+        "--probe", type=Path, required=True, help="whole-video player_probe.json"
+    )
+    track_ids_parser = players_commands.add_parser(
+        "track-identities",
+        help="tracking with the number in the loop, measured (TASK 027, D040)",
+    )
+    track_ids_parser.add_argument(
+        "--features", type=Path, required=True, help="output of identity-features"
+    )
+    track_ids_parser.add_argument(
+        "--enrolment", type=Path, required=True, help="output of `players enrol`"
+    )
+    track_ids_parser.add_argument(
+        "--player-list",
+        type=Path,
+        default=Path("data/annotations/player_list.json"),
+        help="the user-confirmed player list",
+    )
+    track_ids_parser.add_argument(
+        "--crop-labels",
+        type=Path,
+        help="reviewed identity_crop_labels.json to measure against",
+    )
+    track_ids_parser.add_argument(
+        "--ground-truth",
+        type=Path,
+        help="ground_truth.json 1.1: look up the annotated shooters",
+    )
+    track_ids_parser.add_argument(
+        "--no-video", action="store_true", help="skip the overlay video"
+    )
+    for sub in (features_parser, track_ids_parser):
+        sub.add_argument(
+            "--input",
+            type=Path,
+            default=Path("data/raw/game.mp4"),
+            help="source video (default: data/raw/game.mp4)",
+        )
+        sub.add_argument(
+            "--config",
+            type=Path,
+            default=Path("configs/identity_tracking.yaml"),
+            help="configuration (default: configs/identity_tracking.yaml)",
+        )
+        sub.add_argument("--out", type=Path, required=True, help="new output directory")
+    features_parser.set_defaults(handler=_players_identity_features_command)
+    track_ids_parser.set_defaults(handler=_players_track_identities_command)
 
 
 def _add_ball_commands(commands: argparse._SubParsersAction) -> None:

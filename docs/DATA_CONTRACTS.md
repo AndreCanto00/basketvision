@@ -740,6 +740,15 @@ no_team), `segment_status`, `point_status` (tracked observations),
 `shooter_check` (with `--ground-truth`: identities present around each
 annotated release).
 
+`players track-identities` (D040) writes the same `identities.json` shape
+(schema 1.0) with `status` confirmed / carried / switch_gap / no_number /
+no_team / referee, `fragments_cut` = tracks with a detected switch, plus
+`new_number_candidates`, `clear_readings`, `tracks` and `identity_events`.
+Its input `features.json` (schema 1.0, `players identity-features`) holds
+per frame the kept detections (box, class, confidence, suppressed classes,
+`appearance_row` into `appearances.npy`, `number` reading or null) and the
+camera offset.
+
 ## `shooter_drafts.json` — schema version 1.0
 
 Claude's draft of the shooter per annotated shot (TASK 025, D035), at

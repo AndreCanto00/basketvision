@@ -165,14 +165,14 @@ def run_player_identity(
             labelled_points[point["decode_index"]].append((point["box"], segment))
     say(f"{len(segments)} segments")
 
-    crop_check = None
+    crop_result = None
     if crop_labels is not None:
-        crop_check = _crop_check(
+        crop_result = crop_check(
             Path(crop_labels), source_video, labelled_points, allowed
         )
-    shooter_check = None
+    shooter_result = None
     if ground_truth is not None:
-        shooter_check = _shooter_check(
+        shooter_result = shooter_check(
             Path(ground_truth), source_video, segments, players.enrolment_span_sec
         )
 
@@ -182,7 +182,7 @@ def run_player_identity(
     )
     try:
         if video:
-            _write_overlay(
+            write_identity_overlay(
                 staging / "identities.mp4",
                 source,
                 report,
@@ -234,14 +234,16 @@ def run_player_identity(
             "point_status": dict(point_status),
             "fragments_cut": sum(1 for parts in by_track.values() if len(parts) > 1),
             "identities": sorted(identities.values(), key=lambda r: r["label"]),
-            "crop_check": crop_check,
-            "shooter_check": shooter_check,
+            "crop_check": crop_result,
+            "shooter_check": shooter_result,
             "wall_sec": round(time.perf_counter() - started, 2),
         }
         (staging / "identities.json").write_text(
             json.dumps(payload, indent=1) + "\n", encoding="utf-8"
         )
-        (staging / "report.md").write_text(_render_report(payload), encoding="utf-8")
+        (staging / "report.md").write_text(
+            render_identity_report(payload), encoding="utf-8"
+        )
         os.replace(staging, destination)
     except BaseException:
         shutil.rmtree(staging, ignore_errors=True)
@@ -249,7 +251,7 @@ def run_player_identity(
     return destination / "identities.json"
 
 
-def _crop_check(
+def crop_check(
     labels_file: Path,
     source_video: SourceVideo,
     labelled_points: dict[int, list[tuple[list[int], Segment]]],
@@ -350,7 +352,7 @@ def _crop_check(
     }
 
 
-def _shooter_check(
+def shooter_check(
     truth_path: Path,
     source_video: SourceVideo,
     segments: list[Segment],
@@ -400,7 +402,7 @@ def _font(size: int) -> ImageFont.ImageFont:
         return ImageFont.load_default()
 
 
-def _write_overlay(
+def write_identity_overlay(
     path: Path,
     source: Path,
     report: dict[str, Any],
@@ -437,7 +439,7 @@ def _write_overlay(
             draw.rectangle((0, 0, out_w, 30), fill=(0, 0, 0))
             draw.text(
                 (8, 3),
-                f"t={point.source_time_sec:6.2f}s   label: team number · fragment",
+                f"t={point.source_time_sec:6.2f}s   label: team number · track",
                 fill=(255, 255, 0),
                 font=font,
             )
@@ -446,18 +448,21 @@ def _write_overlay(
         writer.close()
 
 
-def _render_report(payload: dict[str, Any]) -> str:
+def render_identity_report(
+    payload: dict[str, Any], title: str = "Player identities (TASK 027)"
+) -> str:
     points = payload["point_status"]
     total = sum(points.values()) or 1
     lines = [
-        "# Player identities (TASK 027)",
+        f"# {title}",
         "",
         payload["disclaimer"],
         "",
         f"- Listed numbers: {payload['listed_numbers']}; new numbers added: "
         f"{payload['new_numbers']}",
-        f"- Segments: {payload['segment_status']}; fragments cut: "
-        f"{payload['fragments_cut']}",
+        f"- Segments: {payload['segment_status']}; "
+        + payload.get("cut_label", "fragments cut")
+        + f": {payload['fragments_cut']}",
         "- Tracked observations by status: "
         + ", ".join(f"{k} {v} ({v / total:.0%})" for k, v in sorted(points.items())),
         "",

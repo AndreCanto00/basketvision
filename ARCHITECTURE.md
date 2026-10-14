@@ -334,3 +334,12 @@ numbers, cuts, conflicts, crop and shooter checks, overlay video) with the
 contracts `annotation/player_list.py` and `annotation/identity_labels.py`
 and `apps/identity_crops_app.py`.
 
+D040 puts the number in the tracking loop: `players/identity_tracker.py`
+(pure: clear readings, the per-track `IdentityState` that confirms and
+switches identities every few frames, `IdentityTracker`, a subclass of the
+appearance tracker with number and team gates and re-linking by number) and
+`players/identity_track_run.py` (`players identity-features`: one decode
+for colour, number readings and camera offsets of every detection;
+`players track-identities`: tracking, new players confirmed by tracks, and
+the crop and shooter checks of `identity_assign`).
+

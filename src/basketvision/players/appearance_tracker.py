@@ -86,11 +86,25 @@ class AppearanceTracker:
         self.finished: list[_Track] = []
         self._next_id = 1
         self.frame = -1
+        self._boxes: list[np.ndarray] = []
+        self._appearances: list[np.ndarray | None] = []
 
-    def _cost(
-        self, track: _Track, box: np.ndarray, appearance: np.ndarray | None, weak: bool
-    ) -> float:
+    def _new_track(self, index: int) -> _Track:
+        """A tentative track for detection ``index`` of the current frame."""
+        return _Track(
+            local_id=0,
+            box=self._boxes[index],
+            appearance=self._appearances[index],
+            last_frame=self.frame,
+        )
+
+    def _lost_buffer(self, track: _Track) -> int:
+        """Frames a lost track stays matchable (subclasses may extend it)."""
+        return self.config.lost_buffer_frames
+
+    def _cost(self, track: _Track, index: int, weak: bool) -> float:
         config = self.config
+        box, appearance = self._boxes[index], self._appearances[index]
         app = appearance_distance(track.appearance, appearance)
         if app > config.max_appearance_distance:
             return INFEASIBLE
@@ -113,21 +127,11 @@ class AppearanceTracker:
         return (1 - weight) * (1 - overlap) + weight * app
 
     def _match(
-        self,
-        tracks: list[_Track],
-        indices: list[int],
-        boxes: list[np.ndarray],
-        appearances: list[np.ndarray | None],
-        weak: bool,
+        self, tracks: list[_Track], indices: list[int], weak: bool
     ) -> list[tuple[_Track, int]]:
         if not tracks or not indices:
             return []
-        cost = np.array(
-            [
-                [self._cost(t, boxes[i], appearances[i], weak) for i in indices]
-                for t in tracks
-            ]
-        )
+        cost = np.array([[self._cost(t, i, weak) for i in indices] for t in tracks])
         rows, cols = linear_sum_assignment(cost)
         return [
             (tracks[r], indices[c])
@@ -144,9 +148,10 @@ class AppearanceTracker:
         """Advance one frame with compensated boxes of that frame."""
         config = self.config
         self.frame += 1
+        self._boxes, self._appearances = boxes, appearances
         alive = []
         for track in self.tracks:
-            if self.frame - track.last_frame > config.lost_buffer_frames:
+            if self.frame - track.last_frame > self._lost_buffer(track):
                 if track.confirmed:
                     self.finished.append(track)
             else:
@@ -155,14 +160,14 @@ class AppearanceTracker:
 
         high = [i for i, c in enumerate(confidences) if c >= config.high_confidence]
         low = [i for i, c in enumerate(confidences) if c < config.high_confidence]
-        matches = self._match(self.tracks, high, boxes, appearances, weak=False)
+        matches = self._match(self.tracks, high, weak=False)
         matched_tracks = {id(t) for t, _ in matches}
         recent = [
             t
             for t in self.tracks
             if id(t) not in matched_tracks and t.last_frame == self.frame - 1
         ]
-        matches += self._match(recent, low, boxes, appearances, weak=True)
+        matches += self._match(recent, low, weak=True)
 
         occluded = {
             i
@@ -200,12 +205,8 @@ class AppearanceTracker:
         for index in high:
             if index in used:
                 continue
-            track = _Track(
-                local_id=self._next_id,
-                box=boxes[index],
-                appearance=appearances[index],
-                last_frame=self.frame,
-            )
+            track = self._new_track(index)
+            track.local_id = self._next_id
             track.detections.append((self.frame, index))
             track.confirmed = config.confirm_frames <= 1
             self._next_id += 1
