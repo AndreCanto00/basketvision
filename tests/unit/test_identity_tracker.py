@@ -59,8 +59,8 @@ def test_state_confirms_switches_and_ignores_a_single_misread() -> None:
         (0, 15, A6, "switch"),
         (20, 25, A2, "open"),
     ]
-    state.take_away()
-    assert state.current is None
+    state.take_away(30)
+    assert state.current is None and state.spans[-1].closed == 30
 
 
 def test_point_identities_carry_but_not_across_a_switch_or_contradiction() -> None:
@@ -119,7 +119,7 @@ def test_tracker_takes_an_identity_away_from_an_older_holder() -> None:
                                        switch_readings=2)}
     )  # fmt: skip
     tracker = IdentityTracker(TRACKING.appearance, config)
-    for _ in range(3):
+    for _ in range(5):  # confirmed after 3 frames, then 2 checks
         _step(tracker, [(0, 0, 10, 20), (200, 0, 210, 20)], [A6, None])
     first, second = tracker.tracks
     assert first.state.current == A6 and second.state.current is None
@@ -147,5 +147,36 @@ def test_point_identities_limit_the_carry() -> None:
         (None, "no_number"),
         (A6, "carried"),
         (A6, "carried"),
+        (None, "no_number"),
+    ]
+
+
+def test_a_tentative_track_does_not_take_an_identity() -> None:
+    config = CONFIG.model_copy(
+        update={"checks": ChecksConfig(every_frames=1, confirm_readings=1,
+                                       switch_readings=1)}
+    )  # fmt: skip
+    tracker = IdentityTracker(TRACKING.appearance, config)
+    for _ in range(4):
+        _step(tracker, [(0, 0, 10, 20)], [A6])
+    (first,) = tracker.tracks
+    assert first.state.current == A6
+    # A box far away reads A6 for two frames, then disappears: its track is
+    # never confirmed (3 frames needed) and must not take A6.
+    for _ in range(2):
+        _step(tracker, [(0, 0, 10, 20), (300, 0, 310, 20)], [None, A6])
+    _step(tracker, [(0, 0, 10, 20)], [None])
+    assert first.state.current == A6
+
+
+def test_a_taken_identity_is_carried_until_it_is_taken() -> None:
+    state = IdentityState(CHECKS)
+    for frame in (10, 15):
+        state.observe(frame, A6)
+    state.take_away(40)
+    assert point_identities([20, 39, 40, 50], state) == [
+        (A6, "carried"),
+        (A6, "carried"),
+        (None, "no_number"),
         (None, "no_number"),
     ]

@@ -34,6 +34,7 @@ Normative source: `BasketVision_AI_MVP_Spec.md` version 1.0 (2026-10-12).
 | 025 — Ground truth for teams and shooters | Completed; approved | 2026-10-13 | 307 tests pass; ground truth 1.1 complete: 9 shooters (A 4, B 5, all numbered; 2 numbers added by the user, not legible at release); 300 crops reviewed (A 105, B 89, referee 44, not evaluable 36, other 26); 8/300 drafts changed, no A↔B swap |
 | 026 — Player tracking | Closed as fragments (D038): identity switches found by the user; trackers kept as fragment source | 2026-10-14 | 318 tests pass; ByteTrack 137 tracks / 4 cross-team switches; appearance tracker 199 tracks / 3 cross-team switches (crop-label check); shooter fragmentation at the jump |
 | 028 — Jersey-number reading (brought forward, D038) | Completed (option 1, D039); approved | 2026-10-14 | 336 tests pass; 200 crops reviewed; detector ≥ 0.7 + closed set per jersey (oracle): single 68 correct / 0 wrong of 125, vote 50 / 2 of 62 window crops; navy 16 / 0 (was 16 / 11); yellowness image dropped |
+| 029 — Shooter attribution | Completed, waiting for review (STOP) | 2026-10-14 | 360 tests pass; on the 9 annotated shots (in-sample): team 7 correct / 0 wrong / 2 null, number 4 / 0 / 5; two D040 fixes (tentative tracks, take time); `artifacts/runs/task_029_shooters/` |
 | 027 — Player identity on the whole video (revised, D038) | Completed; gate passed (D040, D041) | 2026-10-14 | 354 tests pass; reference run `task_027_tracked_identities_v2` (3 consecutive checks, carry ≤ 1 s): team 230 / 9 wrong, number 56 / 5 wrong of 93, shooter in 4 of 8 test shots; earlier: list confirmed (A 0, 2, 3, 6, 11 / B 00, 4, 22, 34, 64); fragments: team 209 / 257 correct, number 59 / 5 wrong of 93, shooter in 4 of 8 test shots; number in the tracking loop (D040): team 230 / 9 wrong, number 59 / 6 wrong, shooter in 6 of 8 |
 
 ## Current checkpoint
@@ -50,14 +51,15 @@ notebook, point 1 applied (3 consecutive checks, carry ≤ 1 s, readings in
 the overlay): `artifacts/runs/task_027_tracked_identities_v2/`. Roboflow's
 fine-tuned SmolVLM reader measured on the 200 number crops (D041): worse
 than EasyOCR and ~135× slower, not adopted. TASK 027 closed on 2026-10-14 (EasyOCR kept, reference identities
-`artifacts/runs/task_027_tracked_identities_v2/`). Next: TASK 029, shooter
-attribution.
+`artifacts/runs/task_027_tracked_identities_v2/`). TASK 029 (shooter
+attribution, `docs/TASKS/029-shooter-attribution.md`) done:
+`artifacts/runs/task_029_shooters/`; waiting for the user's review before
+TASK 030.
 
 ## Future tasks
 
 | Task | Title | Gate |
 |---|---|---|
-| 029 | Shooter attribution | STOP |
 | 030 | Fusion, review and outputs (events.json 1.1, `run` stages) | STOP |
 | 031 | Whole-video run, report and gate | GATE |
 

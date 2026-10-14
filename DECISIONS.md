@@ -855,6 +855,25 @@
   a switch 3 as well, and is carried at most 33 frames (~1 s) beyond its
   checks. SAM2 is not adopted for now (the user: no reason seen).
 
+## D042 — Shooter = holder of the ball's final ascent
+
+- **Status:** Implemented in TASK 029 (2026-10-14); waiting for the user's
+  review
+- **Context:** The spec asks for the player nearest to the ball before it
+  rises above the rim, with shot classes as support and `null` when
+  ambiguous. The nearest player in the last frame picked defenders' raised
+  hands after the release.
+- **Decision:** Find the ball's final ascent (apex, walk back while rising);
+  count, per player track, the frames where the ball is in its upper body
+  (≤ 0.1 box heights of the upper 60%) from 0.2 s before the ascent; the
+  top holder wins with ≥ 1.5× the next; else the only close candidate with
+  a jump-shot / layup-dunk / in-possession class; else `null`. Team and
+  number from the D040 identity of that track. Two D040 fixes: tentative
+  tracks do not read numbers; a taken identity holds until it is taken.
+- **Consequences:** On the 9 annotated shots (in-sample): team 7 correct /
+  0 wrong / 2 null; number 4 / 0 / 5. The two nulls are scrums with one
+  player of each team on the ball.
+
 ## D041 — Roboflow's fine-tuned jersey VLM measured, EasyOCR kept
 
 - **Status:** Measured on 2026-10-14 after the user approved the download

@@ -333,6 +333,7 @@ def run_identity_tracking(
     point_status: Counter[str] = Counter()
     gate = config.association.team_gate
     switched = 0
+    tracked: list[dict[str, Any]] = []
     for track in tracker.results():
         state = track.state
         assert state is not None
@@ -367,6 +368,39 @@ def run_identity_tracking(
             else:
                 key = (colour, None, status)
             keyed.append((key, frame, detection))
+        tracked.append(
+            {
+                "track_id": track.local_id,
+                "referee": referee,
+                "colour_team": colour,
+                "spans": [
+                    {
+                        "start_sec": frames[s.start]["source_time_sec"],
+                        "end_sec": frames[s.end]["source_time_sec"],
+                        "team_id": s.identity[0],
+                        "number": s.identity[1],
+                        "end_reason": s.end_reason,
+                        "closed_sec": None
+                        if s.closed is None
+                        else frames[s.closed]["source_time_sec"],
+                    }
+                    for s in state.spans
+                ],
+                "points": [
+                    [
+                        frame["decode_index"],
+                        frame["source_time_sec"],
+                        detection["bbox_xyxy"],
+                        detection["class_name"],
+                        detection["detection_confidence"],
+                        key[0],
+                        key[1],
+                        key[2],
+                    ]
+                    for key, frame, detection in keyed
+                ],
+            }
+        )
         for key, group in groupby(keyed, key=lambda k: k[0]):
             items = list(group)
             team_id, number, status = key
@@ -462,6 +496,22 @@ def run_identity_tracking(
             "shooter_check": shooter_result,
             "wall_sec": round(time.perf_counter() - started, 2),
         }
+        (staging / "tracked_points.json").write_text(
+            json.dumps(
+                {
+                    "schema_version": "1.0",
+                    "source_video": info,
+                    "point_fields": [
+                        "decode_index", "source_time_sec", "box_xyxy",
+                        "class_name", "detection_confidence", "team_id",
+                        "number", "status",
+                    ],
+                    "tracks": tracked,
+                }
+            )
+            + "\n",
+            encoding="utf-8",
+        )  # fmt: skip
         (staging / "identities.json").write_text(
             json.dumps(payload, indent=1) + "\n", encoding="utf-8"
         )

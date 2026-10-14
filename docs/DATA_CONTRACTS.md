@@ -749,6 +749,25 @@ per frame the kept detections (box, class, confidence, suppressed classes,
 `appearance_row` into `appearances.npy`, `number` reading or null) and the
 camera offset.
 
+`tracked_points.json` (schema 1.0, `players track-identities`): per track
+`track_id`, `referee`, `colour_team`, `spans` (`start_sec`, `end_sec`,
+`team_id`, `number`, `end_reason` open / switch / taken, `closed_sec`) and
+`points` as arrays in the order of `point_fields` (decode index, time, box,
+detector class, confidence, team, number, status).
+
+## `shooters.json` — schema version 1.0
+
+`players attribute-shooters` (TASK 029) with `report.md` and
+`shooters.jpg`: config, inputs with SHA-256 (shots, ball tracks, tracked
+points), `shots[]` (`candidate_id`, `decision`, `ascent_start_sec`,
+`apex_sec`, `reason` most_holding_frames / shot_class_tie_break / ambiguous
+/ no_player_holds_the_ball / no_ball_observed, `shooter` and `alternatives`
+as holders: track, holding frames, min distance, last holding time and box,
+identity, shot classes; `shooter_team_id`, `shooter_number`,
+`number_source`, `identity_gap_sec`) and `evaluation` (with
+`--ground-truth`: per annotated shot and counts of correct / wrong / null
+for team and number).
+
 ## `shooter_drafts.json` — schema version 1.0
 
 Claude's draft of the shooter per annotated shot (TASK 025, D035), at

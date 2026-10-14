@@ -447,6 +447,10 @@ def _track_identities(project, tmp_path: Path, probe: Path, tracking: Path,
     assert statuses <= {"confirmed", "carried"} and "confirmed" in statuses
     check = result["crop_check"]
     assert check["number"]["correct"] >= 1 and check["number"].get("wrong", 0) == 0
+    points = json.loads((out / "tracked_points.json").read_text())
+    numbered = [t for t in points["tracks"] if t["spans"]]
+    assert numbered and numbered[0]["spans"][0]["number"] == "7"
+    assert len(numbered[0]["points"][0]) == len(points["point_fields"])
     assert (out / "report.md").stat().st_size > 0
 
 

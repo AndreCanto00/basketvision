@@ -324,6 +324,24 @@ def _players_track_identities_command(args: argparse.Namespace) -> int:
     return 0
 
 
+def _players_attribute_shooters_command(args: argparse.Namespace) -> int:
+    from basketvision.players.shooter_run import run_shooter_attribution
+
+    print(
+        run_shooter_attribution(
+            args.config,
+            args.shots,
+            args.ball_tracks,
+            args.identities,
+            args.input,
+            args.out,
+            ground_truth=args.ground_truth,
+            progress=lambda message: print(message, file=sys.stderr),
+        )
+    )
+    return 0
+
+
 def _players_track_command(args: argparse.Namespace) -> int:
     from basketvision.players.tracking_run import run_player_tracking
 
@@ -1004,6 +1022,41 @@ def _add_players_commands(commands: argparse._SubParsersAction) -> None:
         sub.add_argument("--out", type=Path, required=True, help="new output directory")
     features_parser.set_defaults(handler=_players_identity_features_command)
     track_ids_parser.set_defaults(handler=_players_track_identities_command)
+    shooters_parser = players_commands.add_parser(
+        "attribute-shooters",
+        help="who released each classified shot (TASK 029)",
+    )
+    shooters_parser.add_argument(
+        "--shots", type=Path, required=True, help="shots.json of `shots classify`"
+    )
+    shooters_parser.add_argument(
+        "--ball-tracks", type=Path, required=True, help="ball_tracks.json"
+    )
+    shooters_parser.add_argument(
+        "--identities",
+        type=Path,
+        required=True,
+        help="output of `players track-identities` (tracked_points.json)",
+    )
+    shooters_parser.add_argument(
+        "--ground-truth", type=Path, help="ground_truth.json 1.1 with shooters"
+    )
+    shooters_parser.add_argument(
+        "--input",
+        type=Path,
+        default=Path("data/raw/game.mp4"),
+        help="source video (default: data/raw/game.mp4)",
+    )
+    shooters_parser.add_argument(
+        "--config",
+        type=Path,
+        default=Path("configs/shooter_attribution.yaml"),
+        help="configuration (default: configs/shooter_attribution.yaml)",
+    )
+    shooters_parser.add_argument(
+        "--out", type=Path, required=True, help="new output directory"
+    )
+    shooters_parser.set_defaults(handler=_players_attribute_shooters_command)
 
 
 def _add_ball_commands(commands: argparse._SubParsersAction) -> None:

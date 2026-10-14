@@ -1,0 +1,18 @@
+# Shooter attribution (TASK 029). Values were chosen after looking at the
+# 9 annotated shots (distances and holders printed per frame), so the
+# measurement on those shots is in-sample: an anecdote. Every value is
+# recorded in the outputs.
+schema_version: "1.0"
+
+window_sec: 2.5              # look back from the first frame above the rim
+ascent_tolerance_px: 3       # the ball keeps rising (image y) within 3 px
+hold_margin_sec: 0.2         # holding counted from 0.2 s before the ascent
+upper_share: 0.6             # the upper 60% of a player box holds the ball
+max_distance: 0.1            # ball centre within 0.1 box heights of it: holding
+min_ratio: 1.5               # the top holder wins with >= 1.5x the frames...
+support_window_sec: 0.5      # ...else the only close candidate with a shot
+support_classes:             # class from 0.5 s before the ascent wins
+  - player-jump-shot
+  - player-layup-dunk
+  - player-in-possession
+max_identity_gap_sec: 3.0    # number from the track's nearest identity span

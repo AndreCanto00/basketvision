@@ -341,5 +341,9 @@ appearance tracker with number and team gates and re-linking by number) and
 `players/identity_track_run.py` (`players identity-features`: one decode
 for colour, number readings and camera offsets of every detection;
 `players track-identities`: tracking, new players confirmed by tracks, and
-the crop and shooter checks of `identity_assign`).
+the crop and shooter checks of `identity_assign`; `tracked_points.json`).
+TASK 029 adds `players/shooter.py` (pure: ball ascent, holding frames,
+decision, track identity at a time) and `players/shooter_run.py`
+(`players attribute-shooters`: shots + ball tracks + tracked points →
+`shooters.json`, report and evidence sheet).
 

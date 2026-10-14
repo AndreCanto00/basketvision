@@ -177,6 +177,9 @@ class Span:
     end: int  # frame of the last agreeing check
     identity: Identity
     end_reason: str = "open"  # open / switch / taken
+    # Frame from which the identity no longer holds: the first check of the
+    # next identity (switch) or the frame another track took it (taken).
+    closed: int | None = None
 
 
 @dataclass
@@ -224,56 +227,58 @@ class IdentityState:
             return False
         if current is not None:
             self.spans[-1].end_reason = "switch"
+            self.spans[-1].closed = self._pending_first
         self.spans.append(Span(self._pending_first, frame, identity))
         self._pending = None
         return True
 
-    def take_away(self) -> None:
-        """Another track confirmed this identity later: it is not here."""
+    def take_away(self, frame: int) -> None:
+        """Another track confirmed this identity at ``frame``: from then on
+        it is not here."""
         if self.current is not None:
             self.spans[-1].end_reason = "taken"
+            self.spans[-1].closed = frame
 
 
 def point_identities(
     frames: list[int], state: IdentityState, max_carry: int | None = None
 ) -> list[tuple[Identity | None, str]]:
-    """Identity and status per tracked frame: ``confirmed`` inside a span,
-    ``carried`` before the first span or after an open one up to the first
-    contradicting check, ``switch_gap`` between two spans, else ``no_number``."""
+    """Identity and status per tracked frame: ``confirmed`` inside a span;
+    ``carried`` after a span until it closes (taken) or up to the first
+    contradicting check, and before the first span back to the first
+    contradicting check (both within ``max_carry`` frames); ``switch_gap``
+    between a span and the next identity; else ``no_number``."""
     checks = state.history
+    spans = state.spans
+
+    def clean(start: int, end: int, identity: Identity) -> bool:
+        return not any(start <= f <= end and i != identity for f, i in checks)
+
     out: list[tuple[Identity | None, str]] = []
     for frame in frames:
+        inside = next((s for s in spans if s.start <= frame <= s.end), None)
+        if inside is not None:
+            out.append((inside.identity, "confirmed"))
+            continue
+        previous = next((s for s in reversed(spans) if s.end < frame), None)
+        following = next((s for s in spans if s.start > frame), None)
         label: tuple[Identity | None, str] = (None, "no_number")
-        for index, span in enumerate(state.spans):
-            if span.start <= frame <= span.end:
-                label = (span.identity, "confirmed")
-                break
-            if frame < span.start:
-                previous = state.spans[index - 1] if index else None
-                if previous is not None and previous.end_reason == "switch":
-                    label = (None, "switch_gap")
-                elif (
-                    previous is None
-                    and (max_carry is None or span.start - frame <= max_carry)
-                    and not any(
-                        frame <= f < span.start and i != span.identity
-                        for f, i in checks
-                    )
-                ):
-                    label = (span.identity, "carried")
-                break
-        else:
-            if state.spans:
-                last = state.spans[-1]
-                if (
-                    last.end_reason == "open"
-                    and frame > last.end
-                    and (max_carry is None or frame - last.end <= max_carry)
-                    and not any(
-                        last.end < f <= frame and i != last.identity for f, i in checks
-                    )
-                ):
-                    label = (last.identity, "carried")
+        if previous is not None and previous.end_reason == "switch":
+            label = (None, "switch_gap")
+        elif (
+            previous is not None
+            and (previous.closed is None or frame < previous.closed)
+            and (max_carry is None or frame - previous.end <= max_carry)
+            and clean(previous.end + 1, frame, previous.identity)
+        ):
+            label = (previous.identity, "carried")
+        elif (
+            previous is None
+            and following is not None
+            and (max_carry is None or following.start - frame <= max_carry)
+            and clean(frame, following.start - 1, following.identity)
+        ):
+            label = (following.identity, "carried")
         out.append(label)
     return out
 
@@ -369,7 +374,13 @@ class IdentityTracker(AppearanceTracker):
             if teams[index] is not None:
                 track.colour_votes[teams[index]] += 1
             identity = identities[index]
-            if identity is None or not track.state.due(self.frame):
+            # Tentative tracks (not yet confirmed, maybe never) do not read:
+            # they must not take an identity away from a real track.
+            if (
+                identity is None
+                or not track.confirmed
+                or not track.state.due(self.frame)
+            ):
                 continue
             if track.state.observe(self.frame, identity):
                 self.events.append(
@@ -383,7 +394,7 @@ class IdentityTracker(AppearanceTracker):
                         and other.state is not None
                         and other.state.current == identity
                     ):
-                        other.state.take_away()
+                        other.state.take_away(self.frame)
 
     def _new_track(self, index: int) -> _Track:
         return _IdentityTrack(

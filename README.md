@@ -37,7 +37,7 @@ Nine shots from one video are an anecdote, not an accuracy estimate — see
 git clone <repository> basketvision && cd basketvision
 uv sync --locked
 uv run basketvision --help
-uv run pytest -q          # 354 tests, about 40 s
+uv run pytest -q          # 360 tests, about 40 s
 ```
 
 ## Inputs that are not in Git
@@ -178,7 +178,8 @@ Example outputs (text only, no video) from the pilot run are in
 | `players sample-identity-crops --probe …` | — | player crops of 30-175 s and an empty `identity_crop_labels.json` (TASK 027) |
 | `players identify --enrolment … --tracks …` | `player_identity.yaml` | team + number identities, crop and shooter checks, overlay video (TASK 027) |
 | `players identity-features --probe …` | `identity_tracking.yaml` | colour, number reading and camera offset of every detection (D040) |
-| `players track-identities --features … --enrolment …` | `identity_tracking.yaml` | tracking with the number in the loop, crop and shooter checks, overlay video (D040) |
+| `players track-identities --features … --enrolment …` | `identity_tracking.yaml` | tracking with the number in the loop, crop and shooter checks, `tracked_points.json`, overlay video (D040) |
+| `players attribute-shooters --shots … --ball-tracks … --identities …` | `shooter_attribution.yaml` | shooter of each classified shot, evidence sheet, check against annotated shooters (TASK 029) |
 
 Other commands: `video inspect | frames | extract`, `models list | fetch |
 predict | benchmark`, `hoop render`. Run any command with `--help`.
