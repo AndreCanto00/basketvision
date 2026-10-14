@@ -24,18 +24,19 @@ from typing import Any
 
 from PIL import Image, ImageDraw, ImageFont
 
-from basketvision.annotation.numbers import NumberCrop, load_number_crops
+from basketvision.annotation.numbers import NumberCrop, is_number, load_number_crops
 from basketvision.annotation.schema import SourceVideo
 from basketvision.errors import BasketVisionError
 from basketvision.players.numbers import (
     NumberReader,
     NumberReadingConfig,
     Reading,
-    accepted,
     band_key,
     band_keys,
     crop_box,
+    jersey_of,
     load_number_reading_config,
+    resolve,
     score,
     vote,
 )
@@ -158,27 +159,43 @@ def run_number_reading(
         boxes_by_frame[decode_index].append(box)
     points = [p for p in timeline if p.decode_index in boxes_by_frame]
     readings: dict[tuple[int, Box, str], Reading] = {}
+    jerseys: dict[tuple[int, Box], str] = {}
     read_sec = 0.0
     for point, frame in iter_frames(source, points, width_px=width, height_px=height):
         for box in boxes_by_frame[point.decode_index]:
             crop_rgb = crop_box(frame, box, config.margin)
+            jersey = "light" if crop_rgb is None else jersey_of(crop_rgb, config.jersey)
+            jerseys[(point.decode_index, box)] = jersey
             for variant in config.variants:
                 key = (point.decode_index, box, variant)
                 if crop_rgb is None:
                     readings[key] = Reading(None, 0.0, "")
                     continue
                 tick = time.perf_counter()
-                readings[key] = reader.read(crop_rgb, variant)
+                readings[key] = reader.read(crop_rgb, variant, jersey)
                 read_sec += time.perf_counter() - tick
     say(f"{len(readings)} readings in {read_sec:.1f} s")
+
+    # The closed set "labels_by_jersey" is an oracle player list: the numbers
+    # labelled on crops of each jersey. It bounds what the real list (from
+    # the first 30 s, TASK 027) can give.
+    oracle: dict[str, set[str]] = defaultdict(set)
+    for crop in crops:
+        if is_number(crop.label):
+            oracle[jerseys[(crop.decode_index, tuple(crop.box_xyxy))]].add(crop.label)
+
+    def allowed(mode: str, jersey: str) -> set[str] | None:
+        return None if mode == "open" else oracle.get(jersey, set())
 
     rows = []
     for crop in crops:
         key = (crop.decode_index, tuple(crop.box_xyxy))
+        jersey = jerseys[key]
         row: dict[str, Any] = {
             "crop_id": crop.crop_id,
             "image": crop.image,
             "label": crop.label,
+            "jersey": jersey,
             "source_time_sec": crop.source_time_sec,
             "sample_set": crop.sample_set,
             "box_height_px": crop.box_xyxy[3] - crop.box_xyxy[1],
@@ -194,9 +211,14 @@ def run_number_reading(
                 "track_id": track_id,
                 "number_boxes": len(track_jobs),
                 "voted": {
-                    v: vote(
-                        [readings[(d, b, v)] for d, b in track_jobs], config.temporal
-                    )
+                    v: {
+                        mode: vote(
+                            [readings[(d, b, v)] for d, b in track_jobs],
+                            config.temporal,
+                            allowed(mode, jersey),
+                        )
+                        for mode in config.set_modes
+                    }
                     for v in config.variants
                 },
                 "readings": {
@@ -208,14 +230,29 @@ def run_number_reading(
             }
         rows.append(row)
 
-    metrics = {v: _metrics(rows, v, config) for v in config.variants}
+    metrics = {
+        v: {
+            mode: _metrics(rows, v, mode, config, lambda j, m=mode: allowed(m, j))
+            for mode in config.set_modes
+        }
+        for v in config.variants
+    }
+    summary = [
+        {
+            "variant": v,
+            "set_mode": mode,
+            "single": metrics[v][mode]["operating"],
+            "vote": metrics[v][mode]["temporal"]["vote"],
+            "single_on_vote_crops": metrics[v][mode]["temporal"]["single"],
+        }
+        for v in config.variants
+        for mode in config.set_modes
+    ]
     best = max(
-        config.variants,
-        key=lambda v: (
-            metrics[v]["operating"]["accuracy"] or 0,
-            -config.variants.index(v),
-        ),
+        summary,
+        key=lambda s: (s["single"]["correct"] - 3 * s["single"]["wrong"]),
     )
+    best_allowed = lambda j: allowed(best["set_mode"], j)  # noqa: E731
     destination.parent.mkdir(parents=True, exist_ok=True)
     staging = Path(
         tempfile.mkdtemp(prefix=f".{destination.name}-", dir=destination.parent)
@@ -224,12 +261,17 @@ def run_number_reading(
         errors = [
             r
             for r in rows
-            if _single(r, best, config.operating_confidence) is not None
-            and _single(r, best, config.operating_confidence) != r["label"]
+            if (text := _single(r, best["variant"], config, best_allowed)) is not None
+            and text != r["label"]
         ]
-        _error_sheet(staging / "errors.jpg", labels_file.parent, errors, best, config)
+        _error_sheet(
+            staging / "errors.jpg",
+            labels_file.parent,
+            errors,
+            lambda r: _single(r, best["variant"], config, best_allowed),
+        )
         payload = {
-            "schema_version": "1.0",
+            "schema_version": "1.1",
             "created_at_utc": datetime.now(UTC).isoformat(timespec="seconds"),
             "disclaimer": DISCLAIMER,
             "config_path": Path(config_path).as_posix(),
@@ -247,13 +289,18 @@ def run_number_reading(
                 else sha256_file(tracks_file),
             },
             "labels": dict(Counter(c.label for c in crops)),
+            "jerseys": {
+                j: dict(Counter(r["label"] for r in rows if r["jersey"] == j))
+                for j in sorted({r["jersey"] for r in rows})
+            },
+            "oracle_numbers_by_jersey": {j: sorted(n) for j, n in oracle.items()},
             "number_boxes_read": len(jobs),
             "read_sec": round(read_sec, 2),
-            "ms_per_reading": {
-                v: round(1000 * read_sec / len(readings), 2) if readings else None
-                for v in config.variants
-            },
-            "best_variant": best,
+            "ms_per_reading": round(1000 * read_sec / len(readings), 2)
+            if readings
+            else None,
+            "summary": summary,
+            "best": {"variant": best["variant"], "set_mode": best["set_mode"]},
             "metrics": metrics,
             "crops": rows,
             "errors_sheet": [r["crop_id"] for r in errors],
@@ -278,49 +325,82 @@ def _reading_json(reading: Reading) -> dict[str, Any]:
     }
 
 
-def _single(row: dict[str, Any], variant: str, threshold: float) -> str | None:
+def _single(
+    row: dict[str, Any],
+    variant: str,
+    config: NumberReadingConfig,
+    allowed: Callable[[str], set[str] | None],
+    *,
+    ocr_threshold: float | None = None,
+    detector_filter: bool = True,
+) -> str | None:
+    """A crop's single reading after the operating filters and the set."""
     reading = row["readings"][variant]
-    return accepted(Reading(reading["text"], reading["confidence"], ""), threshold)
+    threshold = config.operating_confidence if ocr_threshold is None else ocr_threshold
+    if reading["text"] is None or reading["confidence"] < threshold:
+        return None
+    if (
+        detector_filter
+        and row["detection_confidence"] < config.operating_detection_confidence
+    ):
+        return None
+    return resolve([reading["text"]], allowed(row["jersey"]), 1, 0.0)
 
 
 def _metrics(
-    rows: list[dict[str, Any]], variant: str, config: NumberReadingConfig
+    rows: list[dict[str, Any]],
+    variant: str,
+    mode: str,
+    config: NumberReadingConfig,
+    allowed: Callable[[str], set[str] | None],
 ) -> dict[str, Any]:
-    threshold = config.operating_confidence
-
-    def pairs(subset: list[dict[str, Any]], t: float) -> list[tuple[str, str | None]]:
-        return [(r["label"], _single(r, variant, t)) for r in subset]
+    def pairs(
+        subset: list[dict[str, Any]], **kwargs: Any
+    ) -> list[tuple[str, str | None]]:
+        return [
+            (r["label"], _single(r, variant, config, allowed, **kwargs)) for r in subset
+        ]
 
     def grouped(
-        key: Callable[[dict[str, Any]], str], order: list[str] | None = None
+        key: Callable[[dict[str, Any]], str],
+        order: list[str] | None = None,
+        **kwargs: Any,
     ) -> dict[str, Any]:
         groups: dict[str, list[dict[str, Any]]] = defaultdict(list)
         for row in rows:
             groups[key(row)].append(row)
         keys = [k for k in order if k in groups] if order else sorted(groups)
-        return {k: score(pairs(groups[k], threshold)) for k in keys}
+        return {k: score(pairs(groups[k], **kwargs)) for k in keys}
 
     confusions = Counter(
         (r["label"], text)
         for r in rows
-        if (text := _single(r, variant, threshold)) is not None and text != r["label"]
+        if (text := _single(r, variant, config, allowed)) is not None
+        and text != r["label"]
     )
     voted_rows = [r for r in rows if r["temporal"] is not None]
     with_track = [r for r in voted_rows if r["temporal"]["track_id"] is not None]
     return {
-        "sweep": [
-            {"threshold": t, **score(pairs(rows, t))} for t in config.confidence_sweep
+        "sweep_without_detector_filter": [
+            {
+                "threshold": t,
+                **score(pairs(rows, ocr_threshold=t, detector_filter=False)),
+            }
+            for t in config.confidence_sweep
         ],
-        "operating": score(pairs(rows, threshold)),
+        "operating": score(pairs(rows)),
+        "operating_without_detector_filter": score(pairs(rows, detector_filter=False)),
+        "by_jersey": grouped(lambda r: r["jersey"]),
         "by_box_height_px": grouped(
             lambda r: band_key(r["box_height_px"], config.height_bands_px),
             band_keys(config.height_bands_px),
         ),
-        "by_detection_confidence": grouped(
+        "by_detection_confidence_without_detector_filter": grouped(
             lambda r: band_key(
                 r["detection_confidence"], config.detection_confidence_bands
             ),
             band_keys(config.detection_confidence_bands),
+            detector_filter=False,
         ),
         "by_sample_set": grouped(lambda r: r["sample_set"]),
         "confusions": [
@@ -330,9 +410,12 @@ def _metrics(
         "temporal": {
             "window_crops": len(voted_rows),
             "with_track": len(with_track),
-            "single": score(pairs(with_track, threshold)),
+            "single": score(pairs(with_track)),
             "vote": score(
-                [(r["label"], r["temporal"]["voted"][variant]) for r in with_track]
+                [
+                    (r["label"], r["temporal"]["voted"][variant][mode])
+                    for r in with_track
+                ]
             ),
         },
     }
@@ -349,8 +432,7 @@ def _error_sheet(
     path: Path,
     crops_root: Path,
     errors: list[dict[str, Any]],
-    variant: str,
-    config: NumberReadingConfig,
+    read_of: Callable[[dict[str, Any]], str | None],
 ) -> None:
     cell_w, cell_h, columns = 160, 200, 8
     rows = max(1, (len(errors) + columns - 1) // columns)
@@ -365,7 +447,7 @@ def _error_sheet(
             thumb = image.convert("RGB")
             thumb.thumbnail((cell_w - 8, cell_h - 40))
             sheet.paste(thumb, (x + 4, y + 4))
-        read = _single(row, variant, config.operating_confidence)
+        read = read_of(row)
         draw.text(
             (x + 4, y + cell_h - 34),
             f"{row['crop_id']} label {row['label']}",
@@ -397,6 +479,7 @@ HEADER = (
 
 def _render_report(payload: dict[str, Any]) -> str:
     config = payload["config"]
+    best = payload["best"]
     lines = [
         "# Jersey-number reading (TASK 028)",
         "",
@@ -405,46 +488,95 @@ def _render_report(payload: dict[str, Any]) -> str:
         f"- Labels: `{payload['inputs']['labels_path']}` "
         f"(review complete: {payload['inputs']['labels_review_complete']}) — "
         + ", ".join(f"{k}: {v}" for k, v in sorted(payload["labels"].items())),
+        "- Jersey by brightness (≤ "
+        f"{config['jersey']['dark_max_brightness']:g} = dark): "
+        + "; ".join(
+            f"{j}: " + ", ".join(f"{k} {v}" for k, v in sorted(c.items()))
+            for j, c in payload["jerseys"].items()
+        ),
+        "- Oracle numbers by jersey (closed set `labels_by_jersey`, an upper "
+        "bound for a player list): "
+        + "; ".join(
+            f"{j}: {', '.join(n)}"
+            for j, n in sorted(payload["oracle_numbers_by_jersey"].items())
+        ),
         f"- Recognizer: EasyOCR {config['recognizer']['package_version']} "
         f"`{config['recognizer']['model']}`, digits only, margin {config['margin']}",
         f"- Number boxes read: {payload['number_boxes_read']} "
-        f"({payload['read_sec']} s of OCR; ms per reading: "
-        + ", ".join(f"{k} {v}" for k, v in payload["ms_per_reading"].items())
-        + ")",
-        f"- Operating OCR confidence: {config['operating_confidence']}; "
-        f"best variant: `{payload['best_variant']}`",
+        f"({payload['read_sec']} s of OCR, {payload['ms_per_reading']} ms per "
+        "reading)",
+        f"- Operating point: OCR confidence ≥ {config['operating_confidence']}, "
+        f"detector confidence ≥ {config['operating_detection_confidence']} "
+        "(weaker boxes abstain)",
+        f"- Best (correct − 3 × wrong, single): `{best['variant']}` / "
+        f"`{best['set_mode']}`",
         "",
         "Precision = correct / read; coverage = read / legible; accuracy = "
         "correct / legible.",
+        "",
+        "## Summary (operating point)",
+        "",
+        "| Variant / set | Single: correct | wrong | abstained | precision | "
+        "false readings | Vote crops: single correct / wrong | vote correct / "
+        "wrong | vote false readings |",
+        "|---|---|---|---|---|---|---|---|---|",
     ]
-    for variant, metrics in payload["metrics"].items():
-        lines += ["", f"## Variant `{variant}`", "", "### Confidence sweep", "", HEADER]
-        lines += [_score_row(f"≥ {s['threshold']}", s) for s in metrics["sweep"]]
-        for title, key in (
-            ("Number box height (px)", "by_box_height_px"),
-            ("Detector confidence", "by_detection_confidence"),
-            ("Sample set", "by_sample_set"),
-        ):
-            lines += ["", f"### {title} (operating confidence)", "", HEADER]
-            lines += [_score_row(k, s) for k, s in metrics[key].items()]
-        temporal = metrics["temporal"]
-        lines += [
-            "",
-            "### Temporal vote (shot-window crops on a track)",
-            "",
-            f"{temporal['with_track']} of {temporal['window_crops']} window crops "
-            "lie in a player track.",
-            "",
-            HEADER,
-            _score_row("single box", temporal["single"]),
-            _score_row("vote", temporal["vote"]),
-            "",
-            "### Wrong readings (operating confidence)",
-            "",
-        ]
-        lines += [
-            f"- {c['label']} read as {c['read']}: {c['count']}"
-            for c in metrics["confusions"]
-        ] or ["- none"]
+    for row in payload["summary"]:
+        single, vote_, base = row["single"], row["vote"], row["single_on_vote_crops"]
+        lines.append(
+            f"| `{row['variant']}` / `{row['set_mode']}` | {single['correct']} | "
+            f"{single['wrong']} | {single['abstained']} | "
+            f"{_fmt(single['precision'])} | "
+            f"{single['false_readings_on_not_legible']} / {single['not_legible']} | "
+            f"{base['correct']} / {base['wrong']} | "
+            f"{vote_['correct']} / {vote_['wrong']} | "
+            f"{vote_['false_readings_on_not_legible']} / {vote_['not_legible']} |"
+        )
+    for variant, modes in payload["metrics"].items():
+        for mode, metrics in modes.items():
+            lines += ["", f"## `{variant}` / `{mode}`", "", HEADER]
+            lines.append(_score_row("operating", metrics["operating"]))
+            lines.append(
+                _score_row(
+                    "without detector filter",
+                    metrics["operating_without_detector_filter"],
+                )
+            )
+            for title, key in (
+                ("Jersey", "by_jersey"),
+                ("Number box height (px)", "by_box_height_px"),
+                (
+                    "Detector confidence (without detector filter)",
+                    "by_detection_confidence_without_detector_filter",
+                ),
+                ("Sample set", "by_sample_set"),
+            ):
+                lines += ["", f"### {title}", "", HEADER]
+                lines += [_score_row(k, s) for k, s in metrics[key].items()]
+            temporal = metrics["temporal"]
+            lines += [
+                "",
+                f"### Temporal vote ({temporal['with_track']} of "
+                f"{temporal['window_crops']} window crops on a track)",
+                "",
+                HEADER,
+                _score_row("single box", temporal["single"]),
+                _score_row("vote", temporal["vote"]),
+                "",
+                "### Wrong readings (operating point)",
+                "",
+            ]
+            lines += [
+                f"- {c['label']} read as {c['read']}: {c['count']}"
+                for c in metrics["confusions"]
+            ] or ["- none"]
+    sweep = payload["metrics"][best["variant"]]["open"]["sweep_without_detector_filter"]
+    lines += [
+        "",
+        f"## OCR confidence sweep (`{best['variant']}`, open set, no detector filter)",
+        "",
+        HEADER,
+    ]
+    lines += [_score_row(f"≥ {s['threshold']}", s) for s in sweep]
     lines.append("")
     return "\n".join(lines)

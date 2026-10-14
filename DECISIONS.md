@@ -789,3 +789,23 @@
   (fragments, team, number, identity); the roadmap revision is in
   `docs/SPEC_EXTENSION_TEAMS_PLAYERS.md` §3a. A small VLM is the fallback
   reader, proposed only if EasyOCR is insufficient.
+
+## D039 — Jersey-number reading operating point
+
+- **Status:** Proposed by Claude on 2026-10-14 (TASK 028, option 1 chosen by
+  the user); open to the user's approval
+- **Context:** The first measurement (EasyOCR, 200 reviewed crops) read the
+  white jersey well and the navy one poorly, and a plain majority vote along
+  tracks was worse than single readings.
+- **Decision:** Recognizer input `gray_or_inverted`; readings only on
+  `number` boxes with detector confidence ≥ 0.7 and OCR confidence ≥ 0.5;
+  numbers resolved against a closed set per jersey (light/dark by
+  brightness ≤ 85), where a one-digit reading is compatible with a
+  two-digit number containing it; temporal vote with ≥ 3 supporting
+  readings, a unique best and ≤ 40% contradicting readings. The
+  "yellowness" image was measured and dropped.
+- **Consequences:** With an oracle closed set: single 68 correct / 0 wrong
+  of 125 legible crops, vote on window crops 50 / 2 of 62. The real closed
+  set comes from the player list of the first 30 s (TASK 027), which must
+  keep each number in its team's set (a white "0" in shadow must not put 0
+  in the navy set).

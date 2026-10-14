@@ -8,10 +8,17 @@ two digits.
 
 Two ways to use the readings are measured against the human labels:
 
-- **single:** one box, one reading, accepted above an OCR confidence;
+- **single:** one box, one reading, accepted above an OCR confidence and a
+  detector confidence;
 - **temporal vote:** the readings of the number boxes of the same player
-  track within a time window; a number is accepted only when enough
-  confident readings agree.
+  track within a time window, resolved by ``resolve``.
+
+Readings can be resolved against a **closed set** of numbers per jersey
+(the player list): a one-digit reading is then compatible with a two-digit
+number that contains it (a lost digit, e.g. "2" for 22) and a doubled digit
+with the single one ("00" for 0). The jersey is told by brightness (white
+vs navy), which also selects the ``jersey_colour`` image: grey for the white
+jersey, a "yellowness" image for the yellow digits on navy (D038).
 
 This module has no video I/O; ``numbers_run`` decodes the frames.
 """
@@ -32,7 +39,8 @@ from pydantic import Field, ValidationError, model_validator
 
 from basketvision.config import ConfigError, StrictConfig
 
-Variant = Literal["gray", "gray_or_inverted"]
+Variant = Literal["gray", "gray_or_inverted", "jersey_colour"]
+Jersey = Literal["light", "dark"]
 
 
 class RecognizerConfig(StrictConfig):
@@ -49,8 +57,14 @@ class TemporalVoteConfig(StrictConfig):
     min_player_ios: float = Field(gt=0, le=1)
     min_detection_confidence: float = Field(ge=0, le=1)
     min_ocr_confidence: float = Field(ge=0, le=1)
-    min_agreeing: int = Field(ge=1)
-    min_share: float = Field(gt=0, le=1)
+    min_support: int = Field(ge=1)
+    max_contradiction_share: float = Field(ge=0, lt=1)
+
+
+class JerseyConfig(StrictConfig):
+    # Median brightness (mean of R, G, B) of the number box at or below which
+    # the jersey is the dark (navy) one.
+    dark_max_brightness: float = Field(gt=0, lt=255)
 
 
 class NumberReadingConfig(StrictConfig):
@@ -59,6 +73,9 @@ class NumberReadingConfig(StrictConfig):
     margin: float = Field(ge=0)
     variants: list[Variant] = Field(min_length=1)
     operating_confidence: float = Field(ge=0, le=1)
+    operating_detection_confidence: float = Field(ge=0, le=1)
+    jersey: JerseyConfig
+    set_modes: list[Literal["open", "labels_by_jersey"]] = Field(min_length=1)
     confidence_sweep: list[float] = Field(min_length=1)
     height_bands_px: list[int] = Field(min_length=1)
     detection_confidence_bands: list[float] = Field(min_length=1)
@@ -115,9 +132,29 @@ def crop_box(
     return crop if crop.shape[0] >= 4 and crop.shape[1] >= 4 else None
 
 
-def grey_variants(crop_rgb: np.ndarray, variant: Variant) -> list[np.ndarray]:
+def jersey_of(crop_rgb: np.ndarray, config: JerseyConfig) -> Jersey:
+    brightness = float(np.median(crop_rgb.astype(np.float32).mean(axis=2)))
+    return "dark" if brightness <= config.dark_max_brightness else "light"
+
+
+def yellowness(crop_rgb: np.ndarray) -> np.ndarray:
+    """Dark digits on white where the crop is yellow (R and G high, B low)."""
+    rgb = crop_rgb.astype(np.float32)
+    yellow = np.clip((rgb[..., 0] + rgb[..., 1]) / 2 - rgb[..., 2], 0, None)
+    peak = float(yellow.max())
+    scaled = yellow * (255.0 / peak) if peak > 0 else yellow
+    return (255 - scaled).astype(np.uint8)
+
+
+def grey_variants(
+    crop_rgb: np.ndarray, variant: Variant, jersey: Jersey = "light"
+) -> list[np.ndarray]:
     grey = cv2.cvtColor(np.ascontiguousarray(crop_rgb), cv2.COLOR_RGB2GRAY)
-    return [grey] if variant == "gray" else [grey, 255 - grey]
+    if variant == "gray":
+        return [grey]
+    if variant == "gray_or_inverted":
+        return [grey, 255 - grey]
+    return [yellowness(crop_rgb)] if jersey == "dark" else [grey]
 
 
 class NumberReader:
@@ -151,26 +188,73 @@ class NumberReader:
         _, raw, confidence = max(results, key=lambda r: float(r[2]))
         return Reading(normalize(raw), float(confidence), raw)
 
-    def read(self, crop_rgb: np.ndarray, variant: Variant) -> Reading:
+    def read(
+        self, crop_rgb: np.ndarray, variant: Variant, jersey: Jersey = "light"
+    ) -> Reading:
         """Best valid reading over the variant's grey images."""
-        readings = [self.read_grey(g) for g in grey_variants(crop_rgb, variant)]
+        readings = [self.read_grey(g) for g in grey_variants(crop_rgb, variant, jersey)]
         valid = [r for r in readings if r.text is not None]
         return max(valid or readings, key=lambda r: r.confidence)
 
 
-def vote(readings: list[Reading], config: TemporalVoteConfig) -> str | None:
-    """The number most confident readings agree on, or None."""
+def compatible(text: str, number: str) -> bool:
+    """Equal, or one digit of a two-digit number ("2" ~ "22", "4" ~ "34")."""
+    if text == number:
+        return True
+    short, long = sorted((text, number), key=len)
+    return len(short) == 1 and len(long) == 2 and short in long
+
+
+def resolve(
+    texts: list[str],
+    allowed: set[str] | None,
+    min_support: int,
+    max_contradiction_share: float,
+) -> str | None:
+    """The number the readings support, or None.
+
+    Open set (``allowed`` None): the most frequent reading. Closed set: each
+    allowed number is supported by its equal and compatible readings. The
+    best number needs ``min_support`` supporting readings, a unique best
+    (support, exact readings), and at most ``max_contradiction_share`` of the
+    readings against it (e.g. a track holding two players abstains).
+    """
+    if not texts:
+        return None
+    candidates = set(texts) if allowed is None else allowed
+    ranking = sorted(
+        (
+            (
+                sum(
+                    t == c or (allowed is not None and compatible(t, c)) for t in texts
+                ),
+                sum(t == c for t in texts),
+                c,
+            )
+            for c in candidates
+        ),
+        reverse=True,
+    )
+    support, exact, number = ranking[0]
+    if support < min_support:
+        return None
+    if len(ranking) > 1 and ranking[1][:2] == (support, exact):
+        return None
+    if (len(texts) - support) / len(texts) > max_contradiction_share:
+        return None
+    return number
+
+
+def vote(
+    readings: list[Reading], config: TemporalVoteConfig, allowed: set[str] | None
+) -> str | None:
+    """Temporal vote over the confident readings of one track."""
     texts = [
         r.text
         for r in readings
         if r.text is not None and r.confidence >= config.min_ocr_confidence
     ]
-    if not texts:
-        return None
-    text, count = Counter(texts).most_common(1)[0]
-    if count >= config.min_agreeing and count / len(texts) >= config.min_share:
-        return text
-    return None
+    return resolve(texts, allowed, config.min_support, config.max_contradiction_share)
 
 
 def outcome(label: str, text: str | None) -> str:

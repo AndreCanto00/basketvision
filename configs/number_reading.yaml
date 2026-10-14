@@ -15,9 +15,22 @@ recognizer:
 
 margin: 0.1                   # of the number box, each side
 # gray: luminance; gray_or_inverted: also the inverted image (light digits on
-# a dark jersey), the more confident valid reading wins.
-variants: [gray, gray_or_inverted]
+# a dark jersey), the more confident valid reading wins; jersey_colour: grey
+# on the light jersey, a "yellowness" image (dark digits on white) on the dark
+# one (D038, after the first measurement).
+variants: [gray, gray_or_inverted, jersey_colour]
 operating_confidence: 0.5     # OCR confidence that accepts a single reading
+# Boxes below this detector confidence abstain (first measurement: most
+# false readings came from boxes < 0.5; >= 0.7 gave precision 0.91).
+operating_detection_confidence: 0.7
+jersey:
+  # Median brightness of the number box (mean of R, G, B): navy boxes
+  # p95 65, max 80; white boxes p5 80 (median 148).
+  dark_max_brightness: 85
+# open: any 1-2 digit reading; labels_by_jersey: closed set of the numbers
+# labelled on crops of the same jersey (an oracle player list, an upper bound
+# for the list built from the first 30 s in TASK 027).
+set_modes: [open, labels_by_jersey]
 confidence_sweep: [0.0, 0.3, 0.5, 0.7, 0.9]
 height_bands_px: [24, 32]     # number box height bands (TASK 024: legible from ~25 px)
 detection_confidence_bands: [0.5, 0.7]
@@ -27,7 +40,10 @@ temporal:
   # +-window_sec of the labelled crop.
   window_sec: 0.5
   min_player_ios: 0.9         # number box inside the track's player box
-  min_detection_confidence: 0.3
+  min_detection_confidence: 0.7
   min_ocr_confidence: 0.5
-  min_agreeing: 3             # spec TASK 028: the same number read >= 3 times
-  min_share: 0.6
+  # The number needs >= 3 supporting readings (equal, or compatible in a
+  # closed set: "2" for 22), a unique best, and at most 40% readings against
+  # it (a track holding two players abstains).
+  min_support: 3
+  max_contradiction_share: 0.4

@@ -37,7 +37,7 @@ Nine shots from one video are an anecdote, not an accuracy estimate — see
 git clone <repository> basketvision && cd basketvision
 uv sync --locked
 uv run basketvision --help
-uv run pytest -q          # 333 tests, about 40 s
+uv run pytest -q          # 336 tests, about 40 s
 ```
 
 ## Inputs that are not in Git

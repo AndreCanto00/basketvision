@@ -664,19 +664,25 @@ a `player_probe.json`, crops in `data/annotations/number_crop_labels/`
   `illegible` (a number, not readable with certainty) or `not_number`.
   Claude's drafts are by eye, without OCR.
 
-## `number_reading.json` — schema version 1.0
+## `number_reading.json` — schema version 1.1
 
 Written by `basketvision players read-numbers` (TASK 028) with `report.md`
 and `errors.jpg`. Records the config (recognizer, weights SHA-256, variants,
-thresholds), inputs with SHA-256 (labels, probe, optional tracks), label
-counts, timing, and per variant: `sweep` (per OCR confidence threshold),
-`operating`, `by_box_height_px`, `by_detection_confidence`,
-`by_sample_set` (each: legible, correct, wrong, abstained, precision =
-correct / read, coverage = read / legible, accuracy = correct / legible,
-false readings on illegible / not-number crops), `confusions`, and
-`temporal` (single vs vote on shot-window crops lying in a track).
-`crops[]` keeps each crop's label, readings (text, confidence, raw) and
-temporal vote (track ID, number boxes, voted text, reading counts).
+operating thresholds, jersey brightness rule, set modes, vote), inputs with
+SHA-256 (labels, probe, optional tracks), label counts per jersey, the
+oracle closed set (`oracle_numbers_by_jersey`), timing, a `summary` per
+variant × set mode, `best`, and `metrics[variant][set_mode]`:
+`operating`, `operating_without_detector_filter`,
+`sweep_without_detector_filter`, `by_jersey`, `by_box_height_px`,
+`by_detection_confidence_without_detector_filter`, `by_sample_set` (each:
+legible, correct, wrong, abstained, precision = correct / read, coverage =
+read / legible, accuracy = correct / legible, false readings on illegible /
+not-number crops), `confusions`, and `temporal` (single vs vote on
+shot-window crops lying in a track). `crops[]` keeps each crop's label,
+jersey, readings (text, confidence, raw) and temporal vote (track ID,
+number boxes, voted number per variant and set mode, reading counts).
+Version 1.0 (first round) had one result block per variant, open set only,
+and a plain majority vote.
 
 ## `shooter_drafts.json` — schema version 1.0
 

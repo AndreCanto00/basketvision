@@ -15,12 +15,16 @@ from basketvision.players.numbers import (
     Reading,
     band_key,
     band_keys,
+    compatible,
     crop_box,
     grey_variants,
+    jersey_of,
     load_number_reading_config,
     normalize,
+    resolve,
     score,
     vote,
+    yellowness,
 )
 
 REPO = Path(__file__).parents[2]
@@ -28,7 +32,7 @@ CONFIG = load_number_reading_config(REPO / "configs" / "number_reading.yaml")
 
 
 def test_repository_config_loads_and_rejects_unordered_bands(tmp_path: Path) -> None:
-    assert CONFIG.temporal.min_agreeing == 3
+    assert CONFIG.temporal.min_support == 3
     path = tmp_path / "bad.yaml"
     path.write_text(
         (REPO / "configs" / "number_reading.yaml")
@@ -47,16 +51,54 @@ def test_normalize_keeps_one_or_two_digits(raw: str, expected: str | None) -> No
     assert normalize(raw) == expected
 
 
-def test_vote_needs_enough_agreeing_confident_readings() -> None:
+def test_vote_needs_enough_supporting_confident_readings() -> None:
     temporal = CONFIG.temporal
     agree = [Reading("4", 0.9, "4")] * 3
-    assert vote(agree, temporal) == "4"
-    assert vote(agree[:2], temporal) is None  # fewer than 3
+    assert vote(agree, temporal, None) == "4"
+    assert vote(agree[:2], temporal, None) is None  # fewer than 3
     # Low-confidence readings do not count, nor do invalid ones.
     weak = [Reading("4", 0.2, "4")] * 5 + [Reading(None, 0.9, "123")] * 5
-    assert vote(agree[:2] + weak, temporal) is None
-    # A split vote (3 of 6 = 0.5 < 0.6) abstains.
-    assert vote(agree + [Reading("34", 0.9, "34")] * 3, temporal) is None
+    assert vote(agree[:2] + weak, temporal, None) is None
+    # A track holding two players (3 vs 3) abstains.
+    assert vote(agree + [Reading("34", 0.9, "34")] * 3, temporal, None) is None
+
+
+def test_compatible_numbers() -> None:
+    assert compatible("2", "22") and compatible("4", "34") and compatible("00", "0")
+    assert not compatible("3", "22") and not compatible("12", "21")
+    assert not compatible("2", "3")
+
+
+def test_resolve_with_a_closed_set() -> None:
+    navy = {"4", "22", "34", "64"}
+    # A lost digit maps to the only compatible number of the jersey.
+    assert resolve(["2"] * 9 + ["22"] * 2, navy, 3, 0.4) == "22"
+    assert resolve(["2"], navy, 1, 0.0) == "22"
+    # "4" fits 4, 34 and 64: the exact readings decide; alone it is 4.
+    assert resolve(["3", "34", "4", "3"], navy, 3, 0.4) == "34"
+    assert resolve(["4"], navy, 1, 0.0) == "4"
+    # Not in the set and not compatible: no number.
+    assert resolve(["7"], navy, 1, 0.0) is None
+    # Open set: the plain majority, "2" stays "2".
+    assert resolve(["2"] * 9 + ["22"] * 2, None, 3, 0.4) == "2"
+    # Two players in one track: too many readings against the best.
+    assert resolve(["0"] * 14 + ["64"] * 10, {"0", "64"}, 3, 0.4) is None
+    assert resolve([], None, 1, 0.0) is None
+
+
+def test_jersey_and_yellowness() -> None:
+    jersey = CONFIG.jersey
+    navy = np.zeros((20, 10, 3), dtype=np.uint8)
+    navy[...] = (15, 20, 70)
+    navy[5:15, 3:7] = (220, 210, 40)  # yellow digit
+    assert jersey_of(navy, jersey) == "dark"
+    white = np.full((20, 10, 3), 200, dtype=np.uint8)
+    assert jersey_of(white, jersey) == "light"
+    image = yellowness(navy)
+    assert image[10, 5] == 0 and image[0, 0] == 255  # dark digit on white
+    (only,) = grey_variants(navy, "jersey_colour", "dark")
+    assert np.array_equal(only, image)
+    assert len(grey_variants(white, "jersey_colour", "light")) == 1
 
 
 def test_score_counts_outcomes_per_label_kind() -> None:
@@ -153,6 +195,7 @@ def test_reader_reads_rendered_digits_offline(monkeypatch) -> None:
     dark = Image.new("RGB", (120, 90), (10, 20, 70))
     ImageDraw.Draw(dark).text((18, 8), "34", fill=(230, 220, 40), font=font)
     assert reader.read(np.asarray(dark), "gray_or_inverted").text == "34"
+    assert reader.read(np.asarray(dark), "jersey_colour", "dark").text == "34"
 
 
 def test_reader_refuses_unverified_weights(tmp_path: Path) -> None:

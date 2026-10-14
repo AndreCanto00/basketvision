@@ -1,7 +1,7 @@
 # Task 028 — Jersey-number reading (brought forward, D038)
 
-**Status:** GATE — measured on the 200 reviewed crops; the user chooses how
-to proceed.
+**Status:** Completed, waiting for the user's approval — option 1 measured
+(second round below).
 
 ## Authorization
 
@@ -58,7 +58,7 @@ uv run basketvision players read-numbers \
 
 ## Tests
 
-333 pass (318 before): `tests/unit/test_number_reading.py` (config,
+336 pass (318 before TASK 028): `tests/unit/test_number_reading.py` (config, compatible numbers, closed-set resolve, jersey and yellowness,
 normalization, vote, scoring, bands, crop contract, real recognizer on
 rendered digits when the weights are cached, refusal of unverified
 weights), `tests/integration/test_number_crops_app.py`, sampling → tracking
@@ -122,3 +122,50 @@ setting chosen from them needs checking on new labels.
    contradiction) and a track holding two confirmed numbers is cut.
 2. A small VLM (e.g. SmolVLM2) for the navy jerseys or all boxes: new
    download, proposal with licenses first.
+
+## Second round: option 1 (user, 2026-10-14: "Ok con la 1")
+
+Changes, no new model (`artifacts/runs/task_028_number_reading_v2/`,
+`number_reading.json` 1.1):
+
+- Single readings need detector confidence ≥ 0.7 (weaker boxes abstain);
+  temporal votes use only number boxes ≥ 0.7.
+- Jersey by the median brightness of the number box (≤ 85 = dark; navy
+  boxes p95 65, white p5 80). New variant `jersey_colour`: grey on the light
+  jersey, a "yellowness" image on the dark one.
+- `resolve`: open set (plain majority) or closed set per jersey, where "2"
+  is compatible with 22, "4" with 34/64, "00" with 0. A vote needs ≥ 3
+  supporting readings, a unique best and ≤ 40% readings against it.
+- The closed set is an **oracle**: the numbers labelled on crops of each
+  jersey (dark: 0, 4, 22, 34, 64; light: 0, 2, 3, 5, 6, 11). It bounds what
+  the real list from the first 30 s can give. Two white "0" crops in shadow
+  were classed dark, so 0 entered the dark set.
+
+Results at the operating point (125 legible crops; 62 window crops on a
+track for the vote):
+
+| Variant / set | Single correct / wrong / abstained | False readings (75 not legible) | Vote crops: single → vote correct / wrong |
+|---|---|---|---|
+| `gray_or_inverted` / open | 64 / 6 / 55 | 2 | 32 / 3 → 42 / 6 |
+| `gray_or_inverted` / closed | **68 / 0 / 57** | 2 | 34 / 0 → **50 / 2** |
+| `gray` / closed | 62 / 0 / 63 | 1 | 31 / 0 → 46 / 4 |
+| `jersey_colour` / closed | 56 / 2 / 67 | 1 | 26 / 0 → 35 / 4 |
+
+- The closed set removes every wrong single reading (6 → 0) and makes the
+  vote useful: on the window crops it raises correct numbers from 34 to 50
+  of 62, with 2 wrong.
+- Navy jersey, single, closed: 16 correct, 0 wrong, 24 abstained of 40
+  (before: 16 / 11 / 11). It is now cautious rather than wrong.
+- The yellowness image is **worse** than the grey/inverted pair: not kept.
+- The 2 wrong votes: a 22 voted "0" (17 readings "0" on a dark box; "0" is
+  in the dark set only because of the shadowed white crops) and a 64 voted
+  "34" (5 readings "34").
+- The vote gives a number to 8 of 36 not-legible window crops. These are
+  not necessarily wrong identities (the same track shows the number in
+  nearby frames, e.g. num_0010 voted 64 next to num_0011 labelled 64), but
+  they cannot be checked against these labels.
+- Cost: 1,102 boxes, 8.3 ms per reading.
+
+Limits: the settings and the oracle set come from the same 200 labels the
+readers are judged on, so these figures are optimistic; the check on new
+labels and with the real player list belongs to the identity task.

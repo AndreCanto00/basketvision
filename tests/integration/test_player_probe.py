@@ -235,7 +235,7 @@ class FakeReader:
     def __init__(self, config) -> None:
         self.calls = 0
 
-    def read(self, crop_rgb, variant):
+    def read(self, crop_rgb, variant, jersey="light"):
         from basketvision.players.numbers import Reading
 
         self.calls += 1
@@ -300,16 +300,19 @@ def test_sample_number_crops_and_read_numbers(
     ]  # fmt: skip
     assert main(argv) == 0
     payload = json.loads((out / "number_reading.json").read_text())
-    operating = payload["metrics"]["gray"]["operating"]
+    gray = payload["metrics"]["gray"]
+    operating = gray["open"]["operating"]
     assert (operating["legible"], operating["correct"], operating["wrong"]) == (6, 3, 3)
-    assert payload["metrics"]["gray"]["confusions"] == [
-        {"label": "1", "read": "7", "count": 3}
-    ]
-    temporal = payload["metrics"]["gray"]["temporal"]
+    assert gray["open"]["confusions"] == [{"label": "1", "read": "7", "count": 3}]
+    # The noise frames are mid-grey: every box is the light jersey, whose
+    # oracle set holds the two labelled numbers.
+    assert payload["oracle_numbers_by_jersey"] == {"light": ["1", "7"]}
+    assert gray["labels_by_jersey"]["operating"]["correct"] == 3
+    temporal = gray["open"]["temporal"]
     # Window crops sit on player 1's track, whose number box is read in every
     # frame within +-0.5 s: the vote agrees with the single reading.
     assert temporal["with_track"] == temporal["window_crops"] > 0
     assert temporal["vote"]["correct"] == temporal["single"]["correct"]
     assert payload["errors_sheet"] and (out / "errors.jpg").stat().st_size > 0
-    assert "## Variant `gray`" in (out / "report.md").read_text()
+    assert "## `gray` / `open`" in (out / "report.md").read_text()
     assert main(argv) == 2  # never overwrites
