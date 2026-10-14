@@ -443,6 +443,7 @@ def _identify(project, tmp_path: Path, probe: Path, tracks: Path, enrolment: Pat
     )  # fmt: skip
     saved = json.loads(labels.read_text())
     assert all(c["sample_set"] == "all_frames" for c in saved["crops"])
+    hidden_once = False
     for crop in saved["crops"]:
         # The fake player 1 box is (20, 40, 80, 200) and carries the number.
         first = crop["box_xyxy"] == [20, 40, 80, 200]
@@ -453,6 +454,9 @@ def _identify(project, tmp_path: Path, probe: Path, tracks: Path, enrolment: Pat
             if crop["detector_class"] == "referee"
             else "team_a#?"
         )
+        if first and not hidden_once:
+            # The number is hidden in this crop: the fragment still carries it.
+            label, hidden_once = "team_a#?", True
         crop |= {"label": label, "annotator": "u", "reviewed": True}
     labels.write_text(json.dumps(saved))
     truth = next(tmp_path.glob("ground_truth.json"))
@@ -472,6 +476,9 @@ def _identify(project, tmp_path: Path, probe: Path, tracks: Path, enrolment: Pat
     numbered = [r for r in check["rows"] if r["label"] == "team_a#7"]
     assert numbered and all(r["predicted"] == "team_a#7" for r in numbered)
     assert check["number"]["correct"] == len(numbered)
+    assert check["hidden_number_crops_given_a_number_by_label"] == {
+        "team_a#? -> team_a#7": 1
+    }
     # The annotated shot has no shooter in this fixture.
     assert payload["shooter_check"]["shots"] == []
     assert (out / "identities.mp4").stat().st_size > 0

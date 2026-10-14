@@ -1,7 +1,7 @@
 # Task 027 (revised, D038) — Player identity on the whole video
 
-**Status:** IN PROGRESS — part (c): identities computed; waiting for the
-user's review of the 300 identity crops, then the measurement.
+**Status:** GATE — identities measured against the 300 identity crops
+reviewed by the user; waiting for the user's decision.
 
 ## Authorization
 
@@ -109,6 +109,39 @@ Annotated shooters, identity present from release − 1 s to release + 0.5 s
 (presence in the scene, not attribution): 4 of the 8 test shots (shot 1 is
 in the enrolment span). Missing: shot 2 B #34, shot 3 B #4, shot 7 B #22,
 shot 9 B #21.
+
+## (c) Measurement
+
+The user reviewed the 300 crops on 2026-10-14 ("ok ho revisionato") and
+changed 9 drafts: 8 hidden numbers became visible (A 6, 11, 0; B 34,
+22 ×4) and one A #5 became A #6. Final labels: 93 with a
+visible number (A 0 ×8, 2 ×18, 3 ×17, 6 ×14, 11 ×10; B 21, 22 ×14, 34 ×4,
+64 ×7), 118 team with the number hidden, 46 referees, 13 other, 30 not
+evaluable. No labelled number is outside the list (+ B #21).
+
+Run `artifacts/runs/task_027_identities_eval/` (`--no-video`). The first
+attempt failed writing the hidden-number breakdown (tuple keys in JSON) and
+counted "no team" fragments as "no fragment"; both fixed, with an assertion
+in the end-to-end test. Each crop is matched to the fragment point of the
+same frame with IoU ≥ 0.5 (all 300 matched).
+
+- Team, 257 crops of a player or referee: correct 209 (81%), wrong 35,
+  abstained 13 (no team). By segment status: identified 98 / 4 wrong,
+  no number 56 / 3, referee 27 / 0, conflict 28 / 28. Conflict segments
+  carry a team no better than chance.
+- Number, 93 crops with a visible number: correct 59 (63%), abstained 29,
+  wrong 5 (precision of the given numbers 59 / 64 = 92%). Errors: B 34
+  → B 4, B 64 → B 4 (one digit read as the smaller number), B 64 → A 6,
+  A 6 → B 34 (wrong team), A 2 → B ? (conflict, wrong team).
+- Crops whose number is hidden but given one by the fragment: 39; their
+  correctness cannot be checked from the crop alone.
+- Other / not evaluable crops given a player identity: 33 (bench, staff,
+  overlaps).
+- Annotated shooters present around the release: 5 of 9 (4 of the 8 test
+  shots), unchanged: missing B #34 (shot 2), B #4 (3), B #22 (7), B #21 (9).
+
+All counts come from one 2:55 video and a few hundred crops: anecdotes, not
+estimates.
 
 ## Tests
 

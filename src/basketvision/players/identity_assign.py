@@ -284,7 +284,7 @@ def _crop_check(
     team_rows = [r for r in rows if team(r["label"]) is not None]
     team_counts = Counter(
         "no_track"
-        if r["predicted"] is None
+        if r["status"] is None
         else "abstained"
         if team(r["predicted"]) is None
         else "correct"
@@ -297,9 +297,9 @@ def _crop_check(
     errors = []
     for r in numbered:
         predicted = r["predicted"]
-        if predicted is None:
+        if r["status"] is None:
             number_counts["no_track"] += 1
-        elif split_label(predicted)[1] is None:
+        elif predicted is None or split_label(predicted)[1] is None:
             if team(predicted) not in (None, team(r["label"])):
                 number_counts["wrong_team"] += 1
                 errors.append(r)
@@ -334,13 +334,13 @@ def _crop_check(
         "sha256": sha256_file(labels_file),
         "complete": manifest.is_complete,
         "reviewed_crops": len(rows),
-        "matched_to_a_fragment": sum(r["predicted"] is not None for r in rows),
+        "matched_to_a_fragment": sum(r["status"] is not None for r in rows),
         "team": {"crops": len(team_rows), **team_counts},
         "number": {"crops": len(numbered), **number_counts},
         "number_errors": errors,
         "hidden_number_crops_given_a_number": len(hidden),
         "hidden_number_crops_given_a_number_by_label": dict(
-            Counter((r["label"], r["predicted"]) for r in hidden)
+            Counter(f"{r['label']} -> {r['predicted']}" for r in hidden)
         ),
         "other_or_not_evaluable_given_a_player": len(not_players),
         "labelled_numbers_outside_the_list": sorted(

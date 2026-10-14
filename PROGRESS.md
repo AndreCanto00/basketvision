@@ -34,7 +34,7 @@ Normative source: `BasketVision_AI_MVP_Spec.md` version 1.0 (2026-10-12).
 | 025 — Ground truth for teams and shooters | Completed; approved | 2026-10-13 | 307 tests pass; ground truth 1.1 complete: 9 shooters (A 4, B 5, all numbered; 2 numbers added by the user, not legible at release); 300 crops reviewed (A 105, B 89, referee 44, not evaluable 36, other 26); 8/300 drafts changed, no A↔B swap |
 | 026 — Player tracking | Closed as fragments (D038): identity switches found by the user; trackers kept as fragment source | 2026-10-14 | 318 tests pass; ByteTrack 137 tracks / 4 cross-team switches; appearance tracker 199 tracks / 3 cross-team switches (crop-label check); shooter fragmentation at the jump |
 | 028 — Jersey-number reading (brought forward, D038) | Completed (option 1, D039); approved | 2026-10-14 | 336 tests pass; 200 crops reviewed; detector ≥ 0.7 + closed set per jersey (oracle): single 68 correct / 0 wrong of 125, vote 50 / 2 of 62 window crops; navy 16 / 0 (was 16 / 11); yellowness image dropped |
-| 027 — Player identity on the whole video (revised, D038) | In progress: (c) identities computed; waiting for the user's review of 300 identity crops | 2026-10-14 | 346 tests pass; list confirmed (A 0, 2, 3, 6, 11 / B 00, 4, 22, 34, 64; B #21 added as new); 41% of tracked observations identified, 17% conflict; `identities.mp4` |
+| 027 — Player identity on the whole video (revised, D038) | GATE: measured, waiting for the user's decision | 2026-10-14 | 346 tests pass; list confirmed (A 0, 2, 3, 6, 11 / B 00, 4, 22, 34, 64; B #21 added as new); 41% of tracked observations identified, 17% conflict; on 300 reviewed crops team 209 / 257 correct, number 59 / 93 correct, 5 wrong, 29 abstained; shooter present in 4 of 8 test shots |
 
 ## Current checkpoint
 
@@ -42,9 +42,10 @@ Teams/players extension: approach changed to identity by team + jersey
 number (D038, roadmap §3a of the extension spec). TASK 028 (number reading,
 `docs/TASKS/028-jersey-number-reading.md`) is approved (D039). TASK 027
 revised (`docs/TASKS/027-player-identity.md`): identities computed
-(`artifacts/runs/task_027_identities/`); the user reviews
-`data/annotations/identity_crop_labels.json` in `apps/identity_crops_app.py`,
-then Claude measures the identities against it.
+(`artifacts/runs/task_027_identities/`) and measured against the 300
+identity crops reviewed by the user (`artifacts/runs/task_027_identities_eval/`).
+GATE: the user decides whether to improve identity (conflicts, team of
+conflict segments) or move on to TASK 029.
 
 ## Future tasks
 

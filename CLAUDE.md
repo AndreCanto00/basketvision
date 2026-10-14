@@ -70,7 +70,7 @@ BASKETVISION_EVENTS_PATH=<events.json> uv run streamlit run apps/review_app.py
   truth). `number_crop_labels.json` + `number_crop_labels/` — 200
   jersey-number crops, reviewed and complete (TASK 028). `player_list.json` —
   the confirmed player list (TASK 027). `identity_crop_labels.json` +
-  `identity_crop_labels/` — 300 crops of 30-175 s with Claude's drafts.
+  `identity_crop_labels/` — 300 crops of 30-175 s, reviewed and complete.
 - `models/cache/` — `rfdetr_medium_coco`, `basketball_rfdetr_v13` (default) and
   `easyocr_english_g2` (hard link of `~/.EasyOCR/model/english_g2.pth`, D038),
   verified by SHA-256; refetch the first two with
