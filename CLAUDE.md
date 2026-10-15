@@ -1,9 +1,11 @@
 # BasketVision — instructions for coding agents
 
 Local, offline proof of concept that finds made basketball shots in a video.
-The MVP is complete through TASK 022. The next work is the teams/players
-extension: [`docs/SPEC_EXTENSION_TEAMS_PLAYERS.md`](docs/SPEC_EXTENSION_TEAMS_PLAYERS.md)
-(TASK 023–031).
+The MVP is complete through TASK 022, and the teams/players extension
+([`docs/SPEC_EXTENSION_TEAMS_PLAYERS.md`](docs/SPEC_EXTENSION_TEAMS_PLAYERS.md),
+TASK 023–031) through its decision report
+[`docs/TASKS/031-whole-video-gate.md`](docs/TASKS/031-whole-video-gate.md),
+which waits for the user's gate decision.
 
 ## Read first
 

@@ -315,6 +315,8 @@ def test_run_with_player_stages(project, tmp_path: Path, monkeypatch) -> None:
     assert shooters["shots"] == []  # the ball never goes above the rim
     events = json.loads((out / "09_events" / "events.json").read_text())
     assert events["schema_version"] == "1.1" and events["events"] == []
+    report = (out / "09_events" / "report.md").read_text()
+    assert "the shooter (team, number) is null when" in report
     # Only one of the two player inputs: refused before running.
     argv_one = [a for a in argv if a not in ("--enrolment", str(enrolment))]
     argv_one[argv_one.index(str(out))] = str(tmp_path / "run_one")

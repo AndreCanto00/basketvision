@@ -34,7 +34,8 @@ Normative source: `BasketVision_AI_MVP_Spec.md` version 1.0 (2026-10-12).
 | 025 — Ground truth for teams and shooters | Completed; approved | 2026-10-13 | 307 tests pass; ground truth 1.1 complete: 9 shooters (A 4, B 5, all numbered; 2 numbers added by the user, not legible at release); 300 crops reviewed (A 105, B 89, referee 44, not evaluable 36, other 26); 8/300 drafts changed, no A↔B swap |
 | 026 — Player tracking | Closed as fragments (D038): identity switches found by the user; trackers kept as fragment source | 2026-10-14 | 318 tests pass; ByteTrack 137 tracks / 4 cross-team switches; appearance tracker 199 tracks / 3 cross-team switches (crop-label check); shooter fragmentation at the jump |
 | 028 — Jersey-number reading (brought forward, D038) | Completed (option 1, D039); approved | 2026-10-14 | 336 tests pass; 200 crops reviewed; detector ≥ 0.7 + closed set per jersey (oracle): single 68 correct / 0 wrong of 125, vote 50 / 2 of 62 window crops; navy 16 / 0 (was 16 / 11); yellowness image dropped |
-| 030 — Fusion, review and outputs | Completed, waiting for review (STOP) | 2026-10-15 | 363 tests pass; `run --enrolment --player-list` adds the player stages (D043); events 1.1 with shooters; review app corrects the shooter; full run `artifacts/runs/task_030_run` (~50 min) reproduces TASK 021 events and TASK 029 shooters |
+| 030 — Fusion, review and outputs | Completed; approved | 2026-10-15 | 363 tests pass; `run --enrolment --player-list` adds the player stages (D043); events 1.1 with shooters; review app corrects the shooter; full run `artifacts/runs/task_030_run` (~50 min) reproduces TASK 021 events and TASK 029 shooters |
+| 031 — Whole-video run, report and gate | Completed; GATE: waiting for the user's decision | 2026-10-15 | 363 tests pass; `docs/TASKS/031-whole-video-gate.md`; full run `task_030_run` (≈ 50 min, player stages ≈ 7 min); in-sample: crops team 229 / 10 wrong / 18 abstained of 257, number 50 / 5 / 38 of 93; shooters team 7 / 0 / 2, number 4 / 0 / 5; recommends A: a second game out of sample, player list from the roster |
 | 029 — Shooter attribution | Completed; approved by the user | 2026-10-14 | 360 tests pass; on the 9 annotated shots (in-sample): team 7 correct / 0 wrong / 2 null, number 4 / 0 / 5; two D040 fixes (tentative tracks, take time); `artifacts/runs/task_029_shooters/` |
 | 027 — Player identity on the whole video (revised, D038) | Completed; gate passed (D040, D041) | 2026-10-14 | 354 tests pass; reference run `task_027_tracked_identities_v2` (3 consecutive checks, carry ≤ 1 s): team 230 / 9 wrong, number 56 / 5 wrong of 93, shooter in 4 of 8 test shots; earlier: list confirmed (A 0, 2, 3, 6, 11 / B 00, 4, 22, 34, 64); fragments: team 209 / 257 correct, number 59 / 5 wrong of 93, shooter in 4 of 8 test shots; number in the tracking loop (D040): team 230 / 9 wrong, number 59 / 6 wrong, shooter in 6 of 8 |
 
@@ -56,13 +57,15 @@ than EasyOCR and ~135× slower, not adopted. TASK 027 closed on 2026-10-14 (Easy
 attribution, `docs/TASKS/029-shooter-attribution.md`) done:
 `artifacts/runs/task_029_shooters/` (approved). TASK 030
 (`docs/TASKS/030-fusion-review-outputs.md`) done: full run with shooters
-`artifacts/runs/task_030_run/`; waiting for the user's review before TASK 031.
+`artifacts/runs/task_030_run/` (approved). TASK 031
+(`docs/TASKS/031-whole-video-gate.md`) is the extension's decision report:
+it recommends a second game, out of sample, with the player list from the
+roster; **mandatory human gate**, nothing starts before the user decides.
 
 ## Future tasks
 
-| Task | Title | Gate |
-|---|---|---|
-| 031 | Whole-video run, report and gate | GATE |
+None planned until the TASK 031 gate is decided (see its §6 backlog and §7
+recommendation).
 
 Backlog outside the extension: points via court keypoints, fine-tuning (needs
 approval), robust re-identification, more games, faster hoop leave-one-out.

@@ -276,8 +276,14 @@ def _render_report(manifest: EventsManifest, discarded: list[dict[str, Any]]) ->
         f"Generated {manifest.run.created_at_utc}. Source "
         f"`{manifest.source_video.path}` ({manifest.source_video.id}). Times are "
         "seconds from the start of the source video. `shot_release_sec` is null "
-        "because no stage observes the release yet; team, player and points are "
-        "null by design. `event_score` is a heuristic, not a probability.",
+        "because no stage observes the release yet; "
+        + (
+            "the shooter (team, number) is null when its attribution is ambiguous; "
+            "points are null by design. "
+            if manifest.schema_version == "1.1"
+            else "team, player and points are null by design. "
+        )
+        + "`event_score` is a heuristic, not a probability.",
         "",
         "| Event | Status | Anchor (s) | Anchor type | Rim crossing (s) | Score | "
         "Clip (s) | Candidate | Review reason | Shooter |",
