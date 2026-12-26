@@ -1,25 +1,23 @@
 # BasketVision — instructions for coding agents
 
 Local, offline proof of concept that finds made basketball shots in a video.
-The MVP is complete through TASK 022, and the teams/players extension
-([`docs/SPEC_EXTENSION_TEAMS_PLAYERS.md`](docs/SPEC_EXTENSION_TEAMS_PLAYERS.md),
-TASK 023–031) through its decision report
-[`docs/TASKS/031-whole-video-gate.md`](docs/TASKS/031-whole-video-gate.md),
-which waits for the user's gate decision.
+The MVP and the teams/players extension are complete. Results, limits and the
+recommended next step are in [`docs/PILOT_REPORT.md`](docs/PILOT_REPORT.md); the
+specs, the progress log and the task records are in `docs/history/`.
 
 ## Read first
 
-`BasketVision_AI_MVP_Spec.md` (normative), the extension spec above,
-`README.md`, `ARCHITECTURE.md`, `DECISIONS.md`, `PROGRESS.md` (its "Current
-checkpoint" says where work stands), and the record of the last task in
-`docs/TASKS/`.
+`docs/history/BasketVision_AI_MVP_Spec.md` (normative) and
+`docs/history/SPEC_EXTENSION_TEAMS_PLAYERS.md`, `README.md`, `ARCHITECTURE.md`,
+`DECISIONS.md`, `docs/history/PROGRESS.md` (its "Current checkpoint" says where
+work stands), and the record of the last task in `docs/history/tasks/`.
 
 ## Working rules (from the user and the spec)
 
 - **Communicate with the user in Italian.** Code, docs and commits are in English
   (the two spec files are in Italian).
 - **One atomic task at a time.** Finish with tests, updated docs
-  (`PROGRESS.md`, `DECISIONS.md` when a decision is made, `docs/TASKS/<id>-*.md`),
+  (`docs/history/PROGRESS.md`, `DECISIONS.md` when a decision is made, `docs/history/tasks/<id>-*.md`),
   the report format of spec §10, then **stop and ask for approval**. GATE tasks need an
   explicit user decision.
 - **No new model, library, dataset or network access without a proposal** that

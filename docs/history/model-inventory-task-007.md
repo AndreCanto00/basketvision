@@ -1,0 +1,189 @@
+# Model inventory of TASK 007 (superseded)
+
+Research of 2026-10-12, before any download. Superseded by D012 and D029: the
+models in use are in [`docs/MODEL_LICENSES.md`](../MODEL_LICENSES.md).
+
+## Decision summary (TASK 007, superseded by D012)
+
+The selected detector is C1 RF-DETR NAS. It exposes `ball`, `player`, `rim`,
+`referee`, and six other basketball classes, so one inference pass will provide
+all detections. The domain label `ball` satisfies the intended COCO `sports
+ball` role. YOLO is excluded. C2 is retained only as an inactive RF-DETR
+contingency if C1 cannot be acquired or benchmarked. Published metrics are
+context only and are not BasketVision results.
+
+| Priority | Candidate | Intended role | Published evidence | Terms | Apple Silicon plan | Gate |
+|---|---|---|---|---|---|---|
+| 1 | `basketball-player-detection-3-ycjdo/18` (RF-DETR NAS) | Single detector for ball, players, rim, referees, and remaining domain classes | 654-image project; aggregate mAP@50 88.2%, precision 93.1%, recall 78.8% | Project page declares CC BY 4.0; RF-DETR object detection Nano–Large is Apache-2.0; Roboflow service-plan terms still apply | Prefer the downloaded native Core ML package; CPU fallback; verify resolved backend | **Selected technically; explicit terms/access approval required** |
+| — | `RFDETRSmall` from `rfdetr==1.11.2` | Inactive contingency only | COCO AP50 72.1, AP50:95 53.0; 32.1M parameters; 512 px | Package and designated Small weights Apache-2.0; COCO image-rights caveat remains | Not scheduled | **Do not download** |
+
+The former DETR, Faster R-CNN, and YOLO11 candidates are not active. Because C1
+already detects the ball, adding YOLO would duplicate inference and introduce
+an unnecessary AGPL/Enterprise decision.
+
+## C1 — Roboflow Universe basketball RF-DETR NAS
+
+### Asset and immutable identity
+
+- Project: [`basketball-player-detection-3-ycjdo`](https://universe.roboflow.com/roboflow-jvuqo/basketball-player-detection-3-ycjdo)
+- Selected versioned model ID: `basketball-player-detection-3-ycjdo/18`
+- Publisher shown by Universe: Roboflow
+- Model type shown by Universe: `RF-DETR NAS`
+- Model date shown by Universe: 2026-04-16
+- Dataset version: `basketball-player-detection-3-ycjdo/18`
+- Dataset size: 654 images
+- Classes: `ball`, `player`, `number`, `referee`, `ball-in-basket`,
+  `player-in-possession`, `player-jump-shot`, `player-layup-dunk`,
+  `player-shot-block`, and `rim`.
+
+Version `/18` is the reproducible remote identity. Universe does not publish a
+direct artifact URL, byte size, or digest on the model page. TASK 008 must use
+the provider metadata, record the selected package/backend IDs and provider
+checksums, then compute a SHA-256 over every downloaded model file before it can
+be loaded again.
+
+### Scope and evidence
+
+Universe reports aggregate mAP@50 88.2%, precision 93.1%, and recall 78.8% for
+the displayed version. The page does not publish per-class ball/rim metrics,
+the validation split, camera domains, or a textual project description.
+Consequently these figures cannot establish recall on the screen recording.
+
+`ball` and `rim` are directly relevant to the next benchmark. Event-like labels
+such as `ball-in-basket` and `player-jump-shot` must not be treated as proof of a
+made basket: the normative pipeline still requires timestamped visual evidence,
+temporal rules, and explicit uncertainty.
+
+### Licensing and access conditions
+
+- The Universe page declares CC BY 4.0 and its citation block identifies that
+  declaration as the dataset license. Attribution to the published project is
+  therefore mandatory when the dataset/model is used.
+- Roboflow's licensing table lists RF-DETR object detection Nano through Large
+  as Apache-2.0 and commercially usable without a separate commercial model
+  license. The exact NAS-selected size is not disclosed on the Universe page.
+- `inference-models` code is Apache-2.0 and supports versioned custom Roboflow
+  model IDs and self-hosting.
+- The platform terms are separate from the model license. Roboflow's Public
+  Plan terms restrict service use to internal, non-commercial use. A future
+  commercial or external deployment therefore needs an appropriate Roboflow
+  plan/agreement even though RF-DETR itself is permissive.
+- No assumption is made that the CC BY label alone is a standalone binary
+  checkpoint license. TASK 008 may proceed only after the user accepts CC BY
+  attribution and confirms that their Roboflow account/plan covers the intended
+  use.
+
+Primary sources:
+
+- [Universe project, version, classes, metrics and declared license](https://universe.roboflow.com/roboflow-jvuqo/basketball-player-detection-3-ycjdo)
+- [Roboflow model licensing table](https://roboflow.com/licensing)
+- [Roboflow platform terms](https://roboflow.com/terms)
+- [Inference Models public API and custom-model loading](https://inference-models.roboflow.com/)
+
+### Local/offline and Mac plan
+
+Use `inference-models[coreml]==0.39.3`, pinned to PyPI publishing commit
+`056b7d43bde27f3e17e39835ce930f3c45de57d9`. The published wheel SHA-256 is
+`eb9c9b1ab5fca3d4f07b1a73e492d267d1bb7e595ea1102e77ba00f1ec1be85a`.
+The package requires Python 3.10–3.13 and the target is arm64 macOS 26.5.1 with
+Python 3.11.9.
+
+The initial metadata/package retrieval requires HTTPS and a Roboflow API key.
+The key must be read from an environment variable, never written to YAML, JSON,
+logs, manifests, or source. Only model metadata and model files may cross the
+network; the source video and extracted frames remain local. After the package
+is cached and hashed, TASK 009 must load it from the local cache without a
+network dependency.
+
+Roboflow documents self-hosting for custom RF-DETR IDs and a Core ML backend on
+Apple Silicon. Its Inference release notes say native Core ML packages have
+been built for Roboflow-trained RF-DETR models since July 2025. Because this
+specific model page does not promise a particular downloadable package, TASK
+008 must inspect provider metadata rather than assume Core ML exists. If it is
+available, select and record it explicitly; otherwise use the compatible CPU
+package. No CUDA/TensorRT route is allowed on this target.
+
+Primary sources:
+
+- [`inference-models` 0.39.3 package, hashes and provenance](https://pypi.org/project/inference-models/)
+- [RF-DETR support, custom IDs, Core ML and self-hosting](https://github.com/roboflow/inference/blob/main/inference_models/docs/models/rfdetr-object-detection.md)
+- [Local cache/package behavior](https://inference-models.roboflow.com/how-to/local-packages/)
+- [Apple/Core ML release evidence](https://github.com/roboflow/inference/releases/tag/v1.7.3)
+
+## C2 — Official RF-DETR Small COCO contingency (inactive)
+
+### Asset and immutable identity
+
+- Runtime: [`rfdetr==1.11.2`](https://pypi.org/project/rfdetr/1.11.2/)
+- Source tag/commit: `1.11.2` /
+  `7433d5919d0f7e72cc6cb78663e0a731afd499e0`
+- PyPI wheel SHA-256:
+  `2f23589567123b59302f1cfa9d14d23630f9f583ee6f3468c5891e33fb103b2a`
+- Class/config: `RFDETRSmall`, 512×512 input
+- Weight filename: `rf-detr-small.pth`
+- Official URL:
+  `https://storage.googleapis.com/rfdetr/small_coco/checkpoint_best_regular.pth`
+- Published MD5: `fb37061c1af7bace359c91b723a8d5c1`
+- HTTP content length checked without downloading: `386045550` bytes
+
+The upstream runtime validates MD5. TASK 008 must additionally calculate and
+pin SHA-256 after the approved download; MD5 is retained only to match the
+publisher's registry.
+
+### Scope, licensing, and runtime
+
+The checkpoint is trained for COCO detection and exposes the generic
+`sports ball` class, not `rim`. Roboflow reports aggregate COCO AP50 72.1 and
+AP50:95 53.0, 32.1M parameters, and 3.5 ms TensorRT latency on an NVIDIA T4.
+The latency is not transferable to this Mac.
+
+The `rfdetr` package and Apache-designated Small weights are Apache-2.0. COCO
+licenses annotations under CC BY 4.0 but does not own the source images; their
+individual Flickr terms remain a commercial-use caveat.
+
+PyTorch CPU is the required reference path. Direct MPS behavior must be tested
+on the target Mac and must fall back cleanly to CPU if an operation is
+unsupported or results diverge. Merely importing the adapter must never
+instantiate `RFDETRSmall`, because construction automatically downloads missing
+weights.
+
+Primary sources:
+
+- [RF-DETR 1.11.2 model matrix, metrics and license split](https://pypi.org/project/rfdetr/1.11.2/)
+- [Pinned weight registry and publisher MD5](https://github.com/roboflow/rf-detr/blob/1.11.2/src/rfdetr/assets/model_weights.py)
+- [Pinned Apache-2.0 license](https://github.com/roboflow/rf-detr/blob/1.11.2/LICENSE)
+- [COCO official terms source](https://github.com/cocodataset/cocodataset.github.io/blob/master/dataset/termsofuse.htm)
+
+## Hoop and event fallback
+
+C1 contains a `rim` class, but its reliability on the pilot is unmeasured. C2
+has no hoop class. The approved no-weight fallback therefore remains normative:
+
+1. initialize a hoop ROI manually per scene;
+2. use a detected `rim` only as a proposal that a human may confirm;
+3. propagate/reinitialize the confirmed ROI in later ROI tasks;
+4. use ball detections and motion only as candidate evidence;
+5. never infer `made` from `ball-in-basket`, motion, or a pass below the ROI
+   alone;
+6. if recall is insufficient, stop and propose limited ball-box annotation or a
+   newly licensed model—do not start training automatically.
+
+## Superseded candidates
+
+The earlier inventory also screened `facebook/detr-resnet-50`, TorchVision
+Faster R-CNN ResNet-50 FPN v2, and `yolo11n.pt`. They are not approved or
+scheduled for download. RF-DETR replaces them because the user selected this
+family and the linked domain model exposes both `ball` and `rim`. Faster R-CNN
+still lacked a standalone weight grant, and YOLO11 still required AGPL-3.0
+compliance or Enterprise terms.
+
+## Approval required before TASK 008
+
+The only proposed acquisition is C1:
+
+- **C1 domain model:** approve version `basketball-player-detection-3-ycjdo/18`,
+  CC BY 4.0 attribution, authenticated one-time package retrieval, and the
+  applicable Roboflow account/plan terms. The source video stays local.
+No C2 or YOLO acquisition is proposed. Approval of C1 is sufficient to start
+TASK 008; every other model remains disabled unless a later measured failure
+causes a new decision gate.

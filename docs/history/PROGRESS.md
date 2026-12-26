@@ -1,6 +1,6 @@
 # Progress
 
-Normative source: `BasketVision_AI_MVP_Spec.md` version 1.0 (2026-10-12).
+Normative source: `docs/history/BasketVision_AI_MVP_Spec.md` version 1.0 (2026-10-12).
 
 | Task | Status | Updated | Evidence |
 |---|---|---|---|
@@ -23,7 +23,7 @@ Normative source: `BasketVision_AI_MVP_Spec.md` version 1.0 (2026-10-12).
 | 017 — Clip generator | Completed; approved | 2026-10-13 | 220 tests pass; clips now 5 s before / 2 s after (D024): made ev_0001 14.52–21.52 s, frame-aligned, anchor at 4.97 s; debug missed clip; checks passed |
 | 018 — Montage generator | Completed; approved | 2026-10-13 | 226 tests pass; highlights.mp4 = ev_0001 (14.52–21.52 s), 6.98 s, original resolution; merging/audio/empty case covered by tests; built in 3.9 s |
 | 019 — Debug overlay and review UI | Completed; approved | 2026-10-13 | 233 tests pass; debug_segment_01.mp4 (1,996 frames) checked at anchors and a rejected candidate; review app works on the real run; reviewed_events.json separate, bound by SHA-256 |
-| 020 — Comparative report and decision gate | Completed; gate passed (D027) | 2026-10-13 | `docs/TASKS/020-decision-report.md`; recommends B (label the rest of the 2:55 video, widen the pilot segment to 0–175 s) then TASK 021 on the whole video |
+| 020 — Comparative report and decision gate | Completed; gate passed (D027) | 2026-10-13 | `docs/history/tasks/020-decision-report.md`; recommends B (label the rest of the 2:55 video, widen the pilot segment to 0–175 s) then TASK 021 on the whole video |
 | 020A — Basketball detector comparison | Completed; approved (D030) | 2026-10-13 | v13 offline, 56 vs 102 ms/frame; same decisions on segment_01 with fewer false candidates (3 vs 5); rim and jump-shot not reliable |
 | 020B — Whole-video preparation | Completed; hoop draft approved, 9 shots annotated by the user | 2026-10-13 | segment widened to 0–175 s; 20 draft hoop keyframes; hoop located 142.3 of 175 s, leave-one-out median 2.5 px |
 | 021 — Whole-video run | Completed; approved | 2026-10-13 | 243 tests pass; basketball v13: made TP 4 / FP 0 / FN 0, 5/5 missed shots found (3 missed, 2 uncertain); COCO: made 3/4 (event_0008 uncertain); highlights 28.0 s |
@@ -35,7 +35,7 @@ Normative source: `BasketVision_AI_MVP_Spec.md` version 1.0 (2026-10-12).
 | 026 — Player tracking | Closed as fragments (D038): identity switches found by the user; trackers kept as fragment source | 2026-10-14 | 318 tests pass; ByteTrack 137 tracks / 4 cross-team switches; appearance tracker 199 tracks / 3 cross-team switches (crop-label check); shooter fragmentation at the jump |
 | 028 — Jersey-number reading (brought forward, D038) | Completed (option 1, D039); approved | 2026-10-14 | 336 tests pass; 200 crops reviewed; detector ≥ 0.7 + closed set per jersey (oracle): single 68 correct / 0 wrong of 125, vote 50 / 2 of 62 window crops; navy 16 / 0 (was 16 / 11); yellowness image dropped |
 | 030 — Fusion, review and outputs | Completed; approved | 2026-10-15 | 363 tests pass; `run --enrolment --player-list` adds the player stages (D043); events 1.1 with shooters; review app corrects the shooter; full run `artifacts/runs/task_030_run` (~50 min) reproduces TASK 021 events and TASK 029 shooters |
-| 031 — Whole-video run, report and gate | Completed; GATE: waiting for the user's decision | 2026-10-15 | 363 tests pass; `docs/TASKS/031-whole-video-gate.md`; full run `task_030_run` (≈ 50 min, player stages ≈ 7 min); in-sample: crops team 229 / 10 wrong / 18 abstained of 257, number 50 / 5 / 38 of 93; shooters team 7 / 0 / 2, number 4 / 0 / 5; recommends A: a second game out of sample, player list from the roster |
+| 031 — Whole-video run, report and gate | Completed; GATE: waiting for the user's decision | 2026-10-15 | 363 tests pass; `docs/PILOT_REPORT.md`; full run `task_030_run` (≈ 50 min, player stages ≈ 7 min); in-sample: crops team 229 / 10 wrong / 18 abstained of 257, number 50 / 5 / 38 of 93; shooters team 7 / 0 / 2, number 4 / 0 / 5; recommends A: a second game out of sample, player list from the roster |
 | 029 — Shooter attribution | Completed; approved by the user | 2026-10-14 | 360 tests pass; on the 9 annotated shots (in-sample): team 7 correct / 0 wrong / 2 null, number 4 / 0 / 5; two D040 fixes (tentative tracks, take time); `artifacts/runs/task_029_shooters/` |
 | 027 — Player identity on the whole video (revised, D038) | Completed; gate passed (D040, D041) | 2026-10-14 | 354 tests pass; reference run `task_027_tracked_identities_v2` (3 consecutive checks, carry ≤ 1 s): team 230 / 9 wrong, number 56 / 5 wrong of 93, shooter in 4 of 8 test shots; earlier: list confirmed (A 0, 2, 3, 6, 11 / B 00, 4, 22, 34, 64); fragments: team 209 / 257 correct, number 59 / 5 wrong of 93, shooter in 4 of 8 test shots; number in the tracking loop (D040): team 230 / 9 wrong, number 59 / 6 wrong, shooter in 6 of 8 |
 
@@ -43,8 +43,8 @@ Normative source: `BasketVision_AI_MVP_Spec.md` version 1.0 (2026-10-12).
 
 Teams/players extension: approach changed to identity by team + jersey
 number (D038, roadmap §3a of the extension spec). TASK 028 (number reading,
-`docs/TASKS/028-jersey-number-reading.md`) is approved (D039). TASK 027
-revised (`docs/TASKS/027-player-identity.md`): identities computed
+`docs/history/tasks/028-jersey-number-reading.md`) is approved (D039). TASK 027
+revised (`docs/history/tasks/027-player-identity.md`): identities computed
 (`artifacts/runs/task_027_identities/`) and measured against the 300
 identity crops reviewed by the user (`artifacts/runs/task_027_identities_eval/`).
 The user then asked for the number in the tracking loop (D040):
@@ -54,11 +54,11 @@ the overlay): `artifacts/runs/task_027_tracked_identities_v2/`. Roboflow's
 fine-tuned SmolVLM reader measured on the 200 number crops (D041): worse
 than EasyOCR and ~135× slower, not adopted. TASK 027 closed on 2026-10-14 (EasyOCR kept, reference identities
 `artifacts/runs/task_027_tracked_identities_v2/`). TASK 029 (shooter
-attribution, `docs/TASKS/029-shooter-attribution.md`) done:
+attribution, `docs/history/tasks/029-shooter-attribution.md`) done:
 `artifacts/runs/task_029_shooters/` (approved). TASK 030
-(`docs/TASKS/030-fusion-review-outputs.md`) done: full run with shooters
+(`docs/history/tasks/030-fusion-review-outputs.md`) done: full run with shooters
 `artifacts/runs/task_030_run/` (approved). TASK 031
-(`docs/TASKS/031-whole-video-gate.md`) is the extension's decision report:
+(`docs/PILOT_REPORT.md`) is the extension's decision report:
 it recommends a second game, out of sample, with the player list from the
 roster; **mandatory human gate**, nothing starts before the user decides.
 

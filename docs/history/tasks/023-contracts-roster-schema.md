@@ -1,7 +1,7 @@
 # Task 023 — Contracts, roster and schema 1.1
 
 First task of the teams/players extension
-(`docs/SPEC_EXTENSION_TEAMS_PLAYERS.md`).
+(`docs/history/SPEC_EXTENSION_TEAMS_PLAYERS.md`).
 
 ## Authorization
 

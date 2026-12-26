@@ -19,7 +19,7 @@ Measured on one 2:55 recording, compared with manual annotations:
 
 **This is a pilot, not an accuracy estimate.** It is one game with nine shots, and some thresholds were set on
 the same video. The next step would be a second game the system has never seen.
-[Full report](docs/TASKS/031-whole-video-gate.md)
+[Full report](docs/PILOT_REPORT.md)
 
 ## How it works
 
@@ -70,7 +70,7 @@ explains each step. [Example outputs](docs/examples/) from the pilot are include
 ## How it was built
 
 I set the goal and the rules, reviewed the labels and approved each step. Claude Code wrote most of the code as
-an agent, and its commits name it as co-author. The [task records](docs/TASKS/) and
+an agent, and its commits name it as co-author. The [task records](docs/history/tasks/) and
 [decisions](DECISIONS.md) show what was tried, measured and rejected.
 
 ## Licenses

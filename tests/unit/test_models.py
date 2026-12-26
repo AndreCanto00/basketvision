@@ -156,9 +156,10 @@ def fake_adapter_registered():
 
 def test_repository_models_config_is_valid() -> None:
     config = load_models_config(REPO_CONFIG)
-    key, entry = config.entry()
+    active, _ = config.entry()
+    _, entry = config.entry("rfdetr_medium_coco")
 
-    assert key == "rfdetr_medium_coco"
+    assert active == "basketball_rfdetr_v13"  # the pipeline's detector (D030)
     assert entry.variant == "RFDETRMedium"
     assert entry.weights.url.startswith("https://")
     assert entry.license.weights == "Apache-2.0"
@@ -557,7 +558,7 @@ def test_cli_models_list_and_fetch_consent(
 
 
 def test_repository_config_applies_the_approved_operating_point() -> None:
-    _, entry = load_models_config(REPO_CONFIG).entry()
+    _, entry = load_models_config(REPO_CONFIG).entry("rfdetr_medium_coco")
 
     assert entry.inference.min_detection_confidence == 0.3
     assert entry.inference.confident_detection_confidence == 0.5

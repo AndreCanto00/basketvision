@@ -25,7 +25,7 @@ after the TASK 021 results.
 4. **Example outputs** (text only) in `docs/examples/`.
 5. **Handoff for the next phase:** `CLAUDE.md` (rules, commands, data state,
    pitfalls; read automatically by a new Claude Code session) and
-   `docs/SPEC_EXTENSION_TEAMS_PLAYERS.md` (TASK 023–031 plan for teams and
+   `docs/history/SPEC_EXTENSION_TEAMS_PLAYERS.md` (TASK 023–031 plan for teams and
    players, with the first message for the next agent).
 
 ## Tests

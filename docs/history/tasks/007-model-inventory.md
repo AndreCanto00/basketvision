@@ -17,7 +17,7 @@ selected RF-DETR and supplied a domain-specific Universe model.
   inactive contingency, immutable identities, license/access separation, Apple
   Silicon plan, and approval checklist.
 - `DECISIONS.md` D011: revised RF-DETR decision and manual-hoop fallback.
-- `PROGRESS.md`, `ARCHITECTURE.md`, and `README.md`: current checkpoint and
+- `docs/history/PROGRESS.md`, `ARCHITECTURE.md`, and `README.md`: current checkpoint and
   boundary documentation.
 
 ## Outcome

@@ -1,8 +1,8 @@
 # BasketVision AI — Estensione: squadre e giocatori (TASK 023–031)
 
 **Versione:** 1.0 · **Data:** 2026-10-13 · **Stato:** piano proposto; nessun task avviato
-**Base:** MVP completato fino a TASK 022 (`PROGRESS.md`). Questa estensione si aggiunge a
-[`BasketVision_AI_MVP_Spec.md`](../BasketVision_AI_MVP_Spec.md), che resta normativa per
+**Base:** MVP completato fino a TASK 022 (`docs/history/PROGRESS.md`). Questa estensione si aggiunge a
+[`docs/history/BasketVision_AI_MVP_Spec.md`](BasketVision_AI_MVP_Spec.md), che resta normativa per
 tutto ciò che qui non è modificato (sezioni 0, 7, 10 in particolare).
 **Origine:** richiesta dell'utente registrata in D027 ("successivamente voglio anche teams e
 player"); approccio ispirato a [Roboflow — Identify basketball players](https://roboflow.com/blog/identify-basketball-players)
@@ -165,8 +165,8 @@ frammenti prudenti e ogni osservazione porta sia il `track_id` sia l'identità.
 
 ## 6. Primo messaggio da inviare al nuovo coding agent
 
-> Leggi `CLAUDE.md`, `BasketVision_AI_MVP_Spec.md` e `docs/SPEC_EXTENSION_TEAMS_PLAYERS.md`,
-> poi `README.md`, `ARCHITECTURE.md`, `DECISIONS.md`, `PROGRESS.md`. L'MVP è completo fino a
+> Leggi `CLAUDE.md`, `docs/history/BasketVision_AI_MVP_Spec.md` e `docs/history/SPEC_EXTENSION_TEAMS_PLAYERS.md`,
+> poi `README.md`, `ARCHITECTURE.md`, `DECISIONS.md`, `docs/history/PROGRESS.md`. L'MVP è completo fino a
 > TASK 022. **Esegui solo TASK 023 — Contratti, roster e schema 1.1** dell'estensione.
 > Non anticipare task successivi, non scaricare modelli o librerie nuove senza proporli con
 > le licenze. Al termine esegui i test, aggiorna i documenti, fornisci il report nel formato

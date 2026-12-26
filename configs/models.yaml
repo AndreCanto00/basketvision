@@ -2,7 +2,7 @@
 # switches the model used by `basketvision models predict` without code changes.
 # Every threshold here is recorded verbatim in each run's detections.json.
 schema_version: "1.0"
-active_detector: rfdetr_medium_coco
+active_detector: basketball_rfdetr_v13  # as in ball_tracking.yaml (D030)
 cache_dir: models/cache
 
 models:

@@ -24,3 +24,6 @@ artifacts/runs/
 artifacts/benchmarks/
 artifacts/exports/
 
+# Videos never go in Git (rights belong to their owners)
+*.mp4
+*.mov

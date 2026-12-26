@@ -168,7 +168,7 @@ resolution, the environment, and the lockfile. Unit tests live separately under
 - `tests/unit/` contains fast tests without video, network, or model assets.
 - `tests/integration/` creates a temporary synthetic MP4 and verifies the
   installed metadata flow with local FFmpeg/ffprobe.
-- `docs/TASKS/` contains records for tasks that have actually been executed.
+- `docs/history/tasks/` contains records for tasks that have actually been executed.
 - `data/raw/` holds user-provided media and `artifacts/runs/` holds generated
   reports; both remain gitignored, as does `models/cache/` (verified weights).
 - `configs/` holds versioned configuration (`models.yaml`, `benchmark.yaml`,

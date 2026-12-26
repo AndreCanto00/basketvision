@@ -607,7 +607,7 @@
   ("Esegui solo TASK 023") and chose the three options below at the start of
   the task
 - **Context:** D027 recorded the user's wish for teams and players;
-  `docs/SPEC_EXTENSION_TEAMS_PLAYERS.md` (TASK 023–031) plans it. Spec §0
+  `docs/history/SPEC_EXTENSION_TEAMS_PLAYERS.md` (TASK 023–031) plans it. Spec §0
   excludes individual player recognition, and `events.json` 1.0 forces
   `team_id` / `player_id` to `null`.
 - **Decision:**
@@ -787,7 +787,7 @@
 - **Consequences:** TASK 026 is closed as "fragments" (its trackers are
   reused, not accepted as identity keepers); TASKS 026-028 become one flow
   (fragments, team, number, identity); the roadmap revision is in
-  `docs/SPEC_EXTENSION_TEAMS_PLAYERS.md` §3a. A small VLM is the fallback
+  `docs/history/SPEC_EXTENSION_TEAMS_PLAYERS.md` §3a. A small VLM is the fallback
   reader, proposed only if EasyOCR is insufficient.
 
 ## D039 — Jersey-number reading operating point

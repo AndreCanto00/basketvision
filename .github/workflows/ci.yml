@@ -1,0 +1,38 @@
+name: CI
+
+on:
+  push:
+    branches: [main]
+  pull_request:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: ci-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  lint:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v7.0.1
+      - uses: astral-sh/setup-uv@v10.4.2
+      - run: uvx ruff@0.14.14 check src tests apps
+      - run: uvx ruff@0.14.14 format --check src tests
+
+  test:
+    # Apple Silicon, the supported platform. Tests that need model weights skip.
+    runs-on: macos-latest
+    strategy:
+      fail-fast: false
+      matrix:
+        suite: [unit, integration]
+    steps:
+      - uses: actions/checkout@v7.0.1
+      - uses: astral-sh/setup-uv@v10.4.2
+        with:
+          enable-cache: true
+      - run: brew install ffmpeg
+      - run: uv sync --locked
+      - run: uv run pytest -q tests/${{ matrix.suite }}
