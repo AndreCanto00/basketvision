@@ -918,3 +918,21 @@
 - **Consequences:** 1.36 s per crop (EasyOCR ~10 ms): reading the 4,940
   number boxes of the video would take ~2 h. The remaining identity errors
   are not reading errors of accepted readings (D040).
+
+## D044 — trackers, reid and rfdetr upgraded; ReID measured, not yet adopted
+
+- **Status:** Upgrade approved by the user on 2026-12-26; adopting ReID in the
+  tracker is open to the user's decision
+- **Context:** `supervision` 0.31 removed ByteTrack (D036). Roboflow released
+  BoT-SORT with ReID (`trackers` 2.7) and an OSNet encoder trained on SportsMOT,
+  which includes basketball. TASK 032 compares them with the D040 tracker.
+- **Decision:**
+  1. `rfdetr` 1.14.1, `supervision` 0.34.2, `trackers` 2.7.1, `reid` 0.1.0.
+     ByteTrack now comes from `trackers`. Detections of both detectors are
+     unchanged on 40 frames each (1,651 boxes, no difference).
+  2. BoT-SORT is not adopted: more numbers right on the crops, but teams and
+     shooters get worse.
+  3. Proposed: keep the D040 tracker and its colour gate, and use the ReID
+     distance instead of the colour distance in the association cost.
+- **Consequences:** The pipeline still runs the D040 tracker with colour only.
+  Measurements: `docs/history/tasks/032-trackers-reid.md`.

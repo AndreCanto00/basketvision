@@ -7,7 +7,7 @@ schema_version: "1.0"
 
 # appearance: own tracker with jersey colour (D037, default after the user
 #   found identity switches with ByteTrack in 5 of 9 windows);
-# bytetrack: supervision 0.30.9 ByteTrack (D036), kept for comparison.
+# bytetrack: ByteTrack from `trackers` (D036, D044), kept for comparison.
 method: appearance
 
 detections:

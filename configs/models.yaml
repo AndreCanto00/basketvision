@@ -10,7 +10,7 @@ models:
     adapter: rfdetr
     variant: RFDETRMedium
     revision: "1.11.2"
-    package: rfdetr==1.11.2
+    package: rfdetr==1.14.1
     approved: true
     approval:
       decision: D012

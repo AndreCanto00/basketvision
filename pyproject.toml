@@ -15,10 +15,12 @@ dependencies = [
     "pillow>=11.3,<13",
     "pydantic>=2.11,<3",
     "pyyaml>=6.0.2,<7",
-    "rfdetr==1.11.2",
+    "rfdetr==1.14.1",
     "scipy>=1.13,<2",
     "streamlit>=1.50,<2",
-    "supervision>=0.30.9,<0.31",  # ByteTrack (D036); removed in 0.31
+    "reid==0.1.0",
+    "supervision>=0.34.2,<0.35",
+    "trackers==2.7.1",
 ]
 
 [project.scripts]

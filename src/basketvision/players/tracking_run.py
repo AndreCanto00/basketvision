@@ -446,8 +446,8 @@ def _payload(
             }
             if config.method == "appearance"
             else {
-                "name": "supervision.ByteTrack",
-                "version": version("supervision"),
+                "name": "trackers.ByteTrackTracker",
+                "version": version("trackers"),
                 "parameters": config.bytetrack.model_dump(),
             }
         ),

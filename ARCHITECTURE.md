@@ -314,7 +314,7 @@ fields of the annotation app. Drafts and human labels are separate fields
 or files, so a draft never becomes ground truth without a review (D035).
 
 TASK 026 adds `players/tracking.py` (pure: duplicate suppression, camera
-offsets, ByteTrack per window through `supervision`, label-free summaries)
+offsets, ByteTrack per window through `trackers`, label-free summaries)
 and `players/tracking_run.py` (`players track`: reads the probe, one decode
 for camera motion, one for the overlay video). `supervision` is imported
 lazily, only when tracking runs (D036).

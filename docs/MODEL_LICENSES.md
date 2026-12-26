@@ -8,6 +8,7 @@ Engineering records of source, version and terms, not legal advice.
 | RF-DETR Medium (COCO) | ball | kept for comparisons (D012, D030) |
 | EasyOCR `english_g2` | jersey numbers | default (D038, D039) |
 | SmolVLM jersey reader | jersey numbers | measured, not adopted (D041) |
+| OSNet x1.0 SportsMOT | player appearance (ReID) | measured, adoption open (D044) |
 
 The first inventory, with the candidates that were not used, is in
 [`docs/history/model-inventory-task-007.md`](history/model-inventory-task-007.md).
@@ -16,7 +17,7 @@ The first inventory, with the candidates that were not used, is in
 
 | Field | Value |
 |---|---|
-| Package | `rfdetr==1.11.2` (PyPI wheel SHA-256 `2f23589567123b59302f1cfa9d14d23630f9f583ee6f3468c5891e33fb103b2a`) |
+| Package | `rfdetr==1.14.1` since D044; acquired with 1.11.2 (PyPI wheel SHA-256 `2f23589567123b59302f1cfa9d14d23630f9f583ee6f3468c5891e33fb103b2a`) |
 | Class / input | `RFDETRMedium`, 576×576, 33.7M parameters |
 | Weights URL | `https://storage.googleapis.com/rfdetr/medium_coco/checkpoint_best_regular.pth` |
 | Publisher MD5 | `7223f764a87b863f02eb8d52bf0ce2ee` (rfdetr 1.11.2 `model_weights.py`; matched the bucket `x-goog-hash` and the download) |
@@ -125,3 +126,16 @@ user's key on 2026-10-14) unless marked otherwise.
 | Local runtime | `inference-models==0.39.3` (locked) has a Hugging Face backend for `smolvlm-v2` (`models/smolvlm/smolvlm_hf.py`); `transformers 5.15.1` and `peft 0.21.2` are already installed. MPS support to verify. Roboflow's serverless endpoint is **not** used (crops would leave the machine) |
 | Access | `ROBOFLOW_API_KEY` from the Keychain, passed to the download process only, as for the detector |
 | Plan if approved | Fetch v3 (smallest, the notebook's), verify hashes and size, record provenance; measure on the 200 reviewed number crops of TASK 028 exactly like EasyOCR (single readings, closed set, false readings on illegible crops), offline. v7 only if v3 is weak and the disk allows |
+
+## ReID encoder OSNet x1.0 SportsMOT — D044 (2026-12-26, TASK 032)
+
+| Field | Value |
+|---|---|
+| Package | `reid==0.1.0`, Apache-2.0 |
+| Weights URL | `https://storage.googleapis.com/com-roboflow-marketing/trackers/trackers_reid_finetuned_encoders/reid_sportsmot_osnet_x1_0/weights.safetensors` |
+| MD5 | `6a4a7dde75674194a98a851926c06246` (matches the bucket hash) |
+| SHA-256 (computed) | `cf7db07ffdc8de6bc98ad26dc40e7df844776688430cd395cb15ae1a5543aa23` |
+| Size | 8,823,720 bytes |
+| Weights license | **Not stated separately** by the publisher |
+| Training data | SportsMOT train split. The `trackers` README lists it as CC BY 4.0; check the dataset's own terms before any commercial use |
+| Cache | `models/cache/osnet_x1_0_sportsmot/` (gitignored); runs offline |

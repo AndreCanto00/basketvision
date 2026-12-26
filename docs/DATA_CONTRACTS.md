@@ -797,7 +797,7 @@ Written by `basketvision players track` (TASK 026,
 `configs/player_tracking.yaml`) with `report.md` and, unless `--no-video`,
 `player_tracks.mp4` (the windows one after the other). Label-free.
 
-- `disclaimer`, `config_path`, `config`; `tracker` (`supervision.ByteTrack`,
+- `disclaimer`, `config_path`, `config`; `tracker` (`trackers.ByteTrackTracker`,
   installed version, parameters); `inputs` (source video with frame size,
   probe path and SHA-256); `model` (the probe's detector provenance);
   `bbox_convention`; `camera_motion` (method, restarted per window;

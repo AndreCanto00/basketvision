@@ -1,7 +1,7 @@
 """Player tracking in the shot windows (TASK 026): pure parts.
 
-Detections of one window are linked with ByteTrack from ``supervision``
-0.30.9 (D036) in camera-compensated coordinates: every box is shifted by the
+Detections of one window are linked with ByteTrack from ``trackers`` (D036,
+D044) in camera-compensated coordinates: every box is shifted by the
 cumulative camera offset of its frame (as for the ball, D018), tracked, and
 stored with its original source-pixel box. ByteTrack returns the matched
 *detection* boxes, so every track point is an observed box; frames where a
@@ -10,7 +10,6 @@ track has no detection are simply absent (no predicted boxes).
 
 from __future__ import annotations
 
-import warnings
 from collections import Counter
 from dataclasses import dataclass, field
 from itertools import pairwise
@@ -131,18 +130,17 @@ def cumulative_offsets(
 
 
 def new_bytetrack(config: ByteTrackConfig) -> Any:
-    import supervision as sv
+    from trackers import ByteTrackTracker
 
-    with warnings.catch_warnings():
-        # Deprecated since 0.28, removed in 0.31; pinned below 0.31 (D036).
-        warnings.filterwarnings("ignore", category=FutureWarning)
-        return sv.ByteTrack(
-            track_activation_threshold=config.track_activation_threshold,
-            lost_track_buffer=config.lost_track_buffer,
-            minimum_matching_threshold=config.minimum_matching_threshold,
-            frame_rate=config.frame_rate,
-            minimum_consecutive_frames=config.minimum_consecutive_frames,
-        )
+    return ByteTrackTracker(
+        track_activation_threshold=config.track_activation_threshold,
+        high_conf_det_threshold=config.track_activation_threshold,
+        lost_track_buffer=config.lost_track_buffer,
+        # The config keeps the 1 - IoU cost limit of the first version (D036).
+        minimum_iou_threshold=1 - config.minimum_matching_threshold,
+        frame_rate=config.frame_rate,
+        minimum_consecutive_frames=config.minimum_consecutive_frames,
+    )
 
 
 def suppress_duplicates(
@@ -213,7 +211,7 @@ def track_window(
 def _track_window_bytetrack(
     frames: list[WindowFrame], event_id: str, config: PlayerTrackingConfig
 ) -> list[Track]:
-    """ByteTrack (supervision) over one window's frames; local track IDs."""
+    """ByteTrack (`trackers`) over one window's frames; local track IDs."""
     import supervision as sv
 
     tracker = new_bytetrack(config.bytetrack)
@@ -235,10 +233,12 @@ def _track_window_bytetrack(
         else:
             detections = sv.Detections.empty()
             detections.data["index"] = np.array([], dtype=int)
-        result = tracker.update_with_detections(detections)
+        result = tracker.update(detections)
         for index, local_id in zip(
             result.data.get("index", []), result.tracker_id, strict=True
         ):
+            if local_id < 0:  # not (yet) part of a confirmed track
+                continue
             detection = kept[int(index)]
             track = tracks.setdefault(int(local_id), Track(int(local_id), event_id))
             track.points.append(_point(frame, detection))
