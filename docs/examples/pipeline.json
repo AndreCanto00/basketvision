@@ -1,70 +1,83 @@
 {
   "schema_version": "1.0",
-  "finished_at": "2026-10-13T20:35:56+00:00",
+  "finished_at": "2026-12-26T18:07:33+00:00",
   "inputs": {
     "source_video": "data/raw/game.mp4",
     "segments": "data/annotations/segments.json",
     "segment_id": "segment_01",
     "hoop_rois": "data/annotations/hoop_rois.json",
     "ground_truth": "data/annotations/ground_truth.json",
-    "ball_config": "configs/ball_tracking.yaml"
+    "ball_config": "configs/ball_tracking.yaml",
+    "enrolment": "artifacts/runs/task_027_enrolment",
+    "player_list": "data/annotations/player_list.json"
   },
   "stages": [
     {
       "stage": "01_hoop_track",
-      "status": "ran",
-      "seconds": 1617.3
+      "status": "reused"
     },
     {
       "stage": "02_ball_detect",
-      "status": "ran",
-      "seconds": 460.8
+      "status": "reused"
     },
     {
       "stage": "03_ball_track",
-      "status": "ran",
-      "seconds": 153.5
+      "status": "reused"
     },
     {
-      "stage": "04_candidates",
+      "stage": "04_identity_features",
       "status": "ran",
-      "seconds": 88.0
+      "seconds": 928.8
     },
     {
-      "stage": "05_shots",
+      "stage": "05_player_identities",
       "status": "ran",
-      "seconds": 90.0
+      "seconds": 279.8
     },
     {
-      "stage": "06_events",
+      "stage": "06_candidates",
+      "status": "reused"
+    },
+    {
+      "stage": "07_shots",
+      "status": "reused"
+    },
+    {
+      "stage": "08_shooters",
+      "status": "ran",
+      "seconds": 90.6
+    },
+    {
+      "stage": "09_events",
       "status": "ran",
       "seconds": 0.1
     },
     {
-      "stage": "07_evaluation",
+      "stage": "10_evaluation",
       "status": "ran",
       "seconds": 0.0
     },
     {
-      "stage": "08_clips",
+      "stage": "11_clips",
       "status": "ran",
-      "seconds": 21.6
+      "seconds": 61.7
     },
     {
-      "stage": "09_montage",
+      "stage": "12_montage",
       "status": "ran",
-      "seconds": 9.7
+      "seconds": 16.1
     },
     {
-      "stage": "10_debug",
+      "stage": "13_debug",
       "status": "ran",
-      "seconds": 103.1
+      "seconds": 139.9
     }
   ],
   "outputs": {
-    "events": "06_events/events.json",
-    "evaluation": "07_evaluation/evaluation.md",
-    "highlights": "09_montage/highlights.mp4",
-    "clips": "08_clips"
+    "events": "09_events/events.json",
+    "evaluation": "10_evaluation/evaluation.md",
+    "shooters": "08_shooters/report.md",
+    "highlights": "12_montage/highlights.mp4",
+    "clips": "11_clips"
   }
 }

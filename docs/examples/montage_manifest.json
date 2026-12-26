@@ -1,9 +1,9 @@
 {
  "schema_version": "1.0",
- "created_at_utc": "2026-10-13T20:34:03+00:00",
- "events_path": "artifacts/runs/repro/06_events/events.json",
- "events_sha256": "0dc11853fa54787ebdf8e347f603260ac8c029085a78eb6ddc1f4cc1283e2805",
- "events_run_id": "06_events",
+ "created_at_utc": "2026-12-26T18:04:57+00:00",
+ "events_path": "artifacts/runs/demo_run/09_events/events.json",
+ "events_sha256": "6c34656ce16b87335902fd53b21472fde8729aa44193940763de5d7543988d5d",
+ "events_run_id": "09_events",
  "config_path": "configs/montage.yaml",
  "config": {
   "schema_version": "1.0",

@@ -16,7 +16,7 @@ How to install BasketVision, prepare a video, run every stage and review the res
 git clone https://github.com/AndreCanto00/basketvision.git && cd basketvision
 uv sync --locked
 uv run basketvision --help
-uv run pytest -q          # 363 tests, about 40 s
+uv run pytest -q          # 372 tests, about one minute
 ```
 
 ## Inputs that are not in Git
@@ -35,7 +35,6 @@ provided locally:
 | `data/annotations/number_crop_labels.json` (+ directory) | ≈ 200 labelled jersey-number crops for reader evaluation | `players sample-number-crops`, then `apps/number_crops_app.py` |
 | `data/annotations/player_list.json` | the user-confirmed player list (team clusters, numbers) | `players enrol`, then confirmation |
 | `data/annotations/identity_crop_labels.json` (+ directory) | ≈ 300 crops of 30-175 s with team + number | `players sample-identity-crops`, then `apps/identity_crops_app.py` |
-| `data/annotations/shooter_drafts.json` | Claude's draft shooter per shot (not ground truth) | written in TASK 025 |
 | `models/cache/` | verified model weights | `basketvision models fetch` (below) |
 
 ## Models
@@ -127,8 +126,9 @@ directories written before TASK 030 used other stage numbers (`04_candidates`
 … `10_debug`) and are not resumed.
 
 On the pilot video (2:55, 5,910 frames, M-series Mac) a full run takes about
-40 minutes, most of it the rim leave-one-out check (≈ 27 min) and detection
-(≈ 7 min with the basketball model).
+40 minutes without the player stages, most of it the rim leave-one-out check
+(≈ 27 min) and detection (≈ 8 min). The player stages added about 7 minutes with
+colour only; ReID makes them slower.
 
 **3. Review:**
 

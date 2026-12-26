@@ -59,7 +59,7 @@ attribution, `docs/history/tasks/029-shooter-attribution.md`) done:
 `artifacts/runs/task_029_shooters/` (approved). TASK 030
 (`docs/history/tasks/030-fusion-review-outputs.md`) done: full run with shooters
 `artifacts/runs/task_030_run/` (approved). TASK 031
-(`docs/PILOT_REPORT.md`) is the extension's decision report:
+(`docs/history/tasks/031-pilot-decision-report.md`) is the extension's decision report:
 it recommends a second game, out of sample, with the player list from the
 roster; **mandatory human gate**, nothing starts before the user decides. The user has
 no second game and asked to show the whole flow on this one: TASK 032 puts ReID

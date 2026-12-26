@@ -1,5 +1,19 @@
 # Decision log
 
+Every technical decision, with its context and consequences. Later entries can
+replace earlier ones. The most important:
+
+| Topic | Decisions |
+|---|---|
+| Detector choice | D012, D029, D030 |
+| Rim and ball tracking | D017, D018 |
+| Shot candidates and rules | D019, D020 |
+| Matching and metrics | D022 |
+| Player identity by team and number | D038, D040 |
+| Model measured and rejected | D041 |
+| Shooter | D042 |
+| New trackers and ReID | D044, D045 |
+
 ## D001 — Minimal standard-library CLI for bootstrap
 
 - **Status:** Accepted

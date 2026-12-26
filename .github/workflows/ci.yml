@@ -18,8 +18,8 @@ jobs:
     steps:
       - uses: actions/checkout@v7.0.1
       - uses: astral-sh/setup-uv@v10.4.2
-      - run: uvx ruff@0.14.14 check src tests apps
-      - run: uvx ruff@0.14.14 format --check src tests
+      - run: uvx ruff@0.14.14 check .
+      - run: uvx ruff@0.14.14 format --check .
 
   test:
     # Apple Silicon, the supported platform. Tests that need model weights skip.

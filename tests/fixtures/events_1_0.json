@@ -1,0 +1,7338 @@
+{
+ "schema_version": "1.0",
+ "source_video": {
+  "id": "56c2401a02c71922",
+  "path": "data/raw/game.mp4",
+  "duration_sec": 175.18099
+ },
+ "run": {
+  "id": "06_events",
+  "created_at_utc": "2026-10-13T20:33:42+00:00",
+  "config_snapshot": "config_snapshot.yaml",
+  "inputs": [
+   {
+    "path": "artifacts/runs/repro/05_shots/shots.json",
+    "sha256": "29e81e932933516b98aeecdc76fa6ed58536429442447c6e755a440e6a6e6443"
+   },
+   {
+    "path": "artifacts/runs/repro/04_candidates/candidates.json",
+    "sha256": "d80c1d1fdfe6bbb4ac446230ed63faba2d521edb84c5f6c628c265647cb791c8"
+   },
+   {
+    "path": "artifacts/runs/repro/01_hoop_track/hoop_track.json",
+    "sha256": "f0769261b2f52852678b7310523b3e6fd45b52cf0c8171dc4991fbc0e4c3fea7"
+   },
+   {
+    "path": "artifacts/runs/repro/03_ball_track/ball_tracks.json",
+    "sha256": "9aa06a51e02935faddcf4f1b3f9bdd733bbe5d386eaf7c4d55cd0992ab05b8e9"
+   }
+  ]
+ },
+ "events": [
+  {
+   "id": "ev_0001",
+   "status": "made",
+   "segment_id": "segment_01",
+   "candidate_id": "cand_0001",
+   "merged_candidate_ids": [],
+   "shot_release_sec": null,
+   "rim_crossing_sec": 19.495,
+   "anchor_sec": 19.495,
+   "anchor_type": "observed_rim_crossing",
+   "team_id": null,
+   "player_id": null,
+   "points": null,
+   "event_score": 0.854,
+   "score_is_calibrated_probability": false,
+   "reasons": [
+    "above_rim",
+    "entered_rim_zone",
+    "crossed_through_rim",
+    "exit_through_net"
+   ],
+   "evidence": [
+    {
+     "kind": "ball_rim_trajectory",
+     "start_sec": 18.495,
+     "end_sec": 20.495,
+     "frame_refs": [
+      {
+       "decode_index": 669,
+       "source_time_sec": 18.5
+      },
+      {
+       "decode_index": 670,
+       "source_time_sec": 18.516667
+      },
+      {
+       "decode_index": 671,
+       "source_time_sec": 18.55
+      },
+      {
+       "decode_index": 672,
+       "source_time_sec": 18.566667
+      },
+      {
+       "decode_index": 673,
+       "source_time_sec": 18.583333
+      },
+      {
+       "decode_index": 674,
+       "source_time_sec": 18.616667
+      },
+      {
+       "decode_index": 675,
+       "source_time_sec": 18.633333
+      },
+      {
+       "decode_index": 676,
+       "source_time_sec": 18.65
+      },
+      {
+       "decode_index": 677,
+       "source_time_sec": 18.683333
+      },
+      {
+       "decode_index": 678,
+       "source_time_sec": 18.7
+      },
+      {
+       "decode_index": 679,
+       "source_time_sec": 18.716667
+      },
+      {
+       "decode_index": 680,
+       "source_time_sec": 18.75
+      },
+      {
+       "decode_index": 681,
+       "source_time_sec": 18.766667
+      },
+      {
+       "decode_index": 682,
+       "source_time_sec": 18.783333
+      },
+      {
+       "decode_index": 683,
+       "source_time_sec": 18.816667
+      },
+      {
+       "decode_index": 684,
+       "source_time_sec": 18.85
+      },
+      {
+       "decode_index": 685,
+       "source_time_sec": 18.883333
+      },
+      {
+       "decode_index": 686,
+       "source_time_sec": 18.9
+      },
+      {
+       "decode_index": 688,
+       "source_time_sec": 18.95
+      },
+      {
+       "decode_index": 689,
+       "source_time_sec": 18.966667
+      },
+      {
+       "decode_index": 690,
+       "source_time_sec": 18.983333
+      },
+      {
+       "decode_index": 691,
+       "source_time_sec": 19.016667
+      },
+      {
+       "decode_index": 692,
+       "source_time_sec": 19.033333
+      },
+      {
+       "decode_index": 699,
+       "source_time_sec": 19.183333
+      },
+      {
+       "decode_index": 700,
+       "source_time_sec": 19.216667
+      },
+      {
+       "decode_index": 701,
+       "source_time_sec": 19.233333
+      },
+      {
+       "decode_index": 702,
+       "source_time_sec": 19.25
+      },
+      {
+       "decode_index": 703,
+       "source_time_sec": 19.283333
+      },
+      {
+       "decode_index": 704,
+       "source_time_sec": 19.3
+      },
+      {
+       "decode_index": 705,
+       "source_time_sec": 19.316667
+      },
+      {
+       "decode_index": 706,
+       "source_time_sec": 19.35
+      },
+      {
+       "decode_index": 707,
+       "source_time_sec": 19.366667
+      },
+      {
+       "decode_index": 708,
+       "source_time_sec": 19.383333
+      },
+      {
+       "decode_index": 709,
+       "source_time_sec": 19.416667
+      },
+      {
+       "decode_index": 710,
+       "source_time_sec": 19.433333
+      },
+      {
+       "decode_index": 711,
+       "source_time_sec": 19.45
+      },
+      {
+       "decode_index": 714,
+       "source_time_sec": 19.516667
+      },
+      {
+       "decode_index": 715,
+       "source_time_sec": 19.55
+      },
+      {
+       "decode_index": 716,
+       "source_time_sec": 19.583333
+      },
+      {
+       "decode_index": 717,
+       "source_time_sec": 19.616667
+      },
+      {
+       "decode_index": 718,
+       "source_time_sec": 19.633333
+      },
+      {
+       "decode_index": 719,
+       "source_time_sec": 19.65
+      },
+      {
+       "decode_index": 720,
+       "source_time_sec": 19.683333
+      },
+      {
+       "decode_index": 721,
+       "source_time_sec": 19.7
+      },
+      {
+       "decode_index": 723,
+       "source_time_sec": 19.75
+      },
+      {
+       "decode_index": 724,
+       "source_time_sec": 19.766667
+      },
+      {
+       "decode_index": 725,
+       "source_time_sec": 19.783333
+      },
+      {
+       "decode_index": 726,
+       "source_time_sec": 19.816667
+      },
+      {
+       "decode_index": 727,
+       "source_time_sec": 19.833333
+      },
+      {
+       "decode_index": 728,
+       "source_time_sec": 19.85
+      },
+      {
+       "decode_index": 729,
+       "source_time_sec": 19.883333
+      },
+      {
+       "decode_index": 731,
+       "source_time_sec": 19.95
+      },
+      {
+       "decode_index": 732,
+       "source_time_sec": 19.966667
+      },
+      {
+       "decode_index": 733,
+       "source_time_sec": 19.983333
+      },
+      {
+       "decode_index": 734,
+       "source_time_sec": 20.016667
+      },
+      {
+       "decode_index": 735,
+       "source_time_sec": 20.033333
+      },
+      {
+       "decode_index": 736,
+       "source_time_sec": 20.05
+      },
+      {
+       "decode_index": 739,
+       "source_time_sec": 20.116667
+      },
+      {
+       "decode_index": 740,
+       "source_time_sec": 20.15
+      },
+      {
+       "decode_index": 741,
+       "source_time_sec": 20.166667
+      }
+     ],
+     "ball_boxes_xyxy": [
+      [
+       740,
+       337,
+       776,
+       373
+      ],
+      [
+       759,
+       308,
+       796,
+       347
+      ],
+      [
+       759,
+       308,
+       796,
+       347
+      ],
+      [
+       759,
+       308,
+       796,
+       347
+      ],
+      [
+       780,
+       281,
+       820,
+       323
+      ],
+      [
+       823,
+       247,
+       857,
+       286
+      ],
+      [
+       823,
+       247,
+       857,
+       286
+      ],
+      [
+       839,
+       238,
+       874,
+       277
+      ],
+      [
+       858,
+       233,
+       891,
+       270
+      ],
+      [
+       858,
+       232,
+       891,
+       270
+      ],
+      [
+       879,
+       211,
+       914,
+       252
+      ],
+      [
+       900,
+       194,
+       934,
+       233
+      ],
+      [
+       900,
+       194,
+       934,
+       233
+      ],
+      [
+       706,
+       482,
+       742,
+       524
+      ],
+      [
+       931,
+       166,
+       970,
+       207
+      ],
+      [
+       952,
+       154,
+       989,
+       194
+      ],
+      [
+       968,
+       146,
+       1007,
+       186
+      ],
+      [
+       968,
+       146,
+       1007,
+       186
+      ],
+      [
+       1003,
+       134,
+       1040,
+       172
+      ],
+      [
+       1003,
+       134,
+       1041,
+       172
+      ],
+      [
+       1003,
+       134,
+       1040,
+       172
+      ],
+      [
+       1022,
+       130,
+       1059,
+       170
+      ],
+      [
+       1022,
+       130,
+       1059,
+       170
+      ],
+      [
+       1133,
+       139,
+       1168,
+       176
+      ],
+      [
+       1154,
+       145,
+       1185,
+       181
+      ],
+      [
+       1154,
+       145,
+       1185,
+       182
+      ],
+      [
+       1169,
+       156,
+       1203,
+       191
+      ],
+      [
+       1186,
+       169,
+       1218,
+       204
+      ],
+      [
+       1186,
+       169,
+       1218,
+       204
+      ],
+      [
+       1202,
+       180,
+       1237,
+       217
+      ],
+      [
+       1221,
+       196,
+       1252,
+       227
+      ],
+      [
+       1221,
+       196,
+       1252,
+       227
+      ],
+      [
+       1221,
+       196,
+       1252,
+       227
+      ],
+      [
+       1241,
+       207,
+       1272,
+       245
+      ],
+      [
+       1241,
+       207,
+       1272,
+       245
+      ],
+      [
+       1276,
+       246,
+       1308,
+       278
+      ],
+      [
+       1308,
+       281,
+       1340,
+       316
+      ],
+      [
+       1311,
+       304,
+       1341,
+       335
+      ],
+      [
+       1305,
+       311,
+       1340,
+       348
+      ],
+      [
+       1308,
+       329,
+       1340,
+       366
+      ],
+      [
+       1308,
+       329,
+       1340,
+       366
+      ],
+      [
+       1309,
+       349,
+       1340,
+       384
+      ],
+      [
+       1308,
+       366,
+       1341,
+       403
+      ],
+      [
+       1308,
+       366,
+       1341,
+       403
+      ],
+      [
+       1308,
+       410,
+       1340,
+       447
+      ],
+      [
+       1308,
+       410,
+       1340,
+       447
+      ],
+      [
+       1309,
+       430,
+       1342,
+       469
+      ],
+      [
+       1309,
+       430,
+       1342,
+       469
+      ],
+      [
+       1309,
+       430,
+       1342,
+       469
+      ],
+      [
+       1303,
+       459,
+       1336,
+       494
+      ],
+      [
+       1297,
+       513,
+       1332,
+       549
+      ],
+      [
+       1298,
+       573,
+       1332,
+       604
+      ],
+      [
+       1298,
+       573,
+       1332,
+       604
+      ],
+      [
+       1297,
+       602,
+       1331,
+       640
+      ],
+      [
+       1299,
+       634,
+       1332,
+       674
+      ],
+      [
+       1299,
+       634,
+       1332,
+       674
+      ],
+      [
+       1301,
+       671,
+       1336,
+       706
+      ],
+      [
+       1291,
+       626,
+       1321,
+       661
+      ],
+      [
+       1282,
+       604,
+       1319,
+       642
+      ],
+      [
+       1282,
+       604,
+       1319,
+       642
+      ]
+     ],
+     "rim_boxes_xyxy": [
+      [
+       1258,
+       231,
+       1350,
+       325
+      ],
+      [
+       1260,
+       233,
+       1352,
+       327
+      ],
+      [
+       1260,
+       233,
+       1352,
+       327
+      ],
+      [
+       1260,
+       233,
+       1352,
+       327
+      ],
+      [
+       1262,
+       233,
+       1354,
+       327
+      ],
+      [
+       1264,
+       241,
+       1356,
+       335
+      ],
+      [
+       1264,
+       241,
+       1356,
+       335
+      ],
+      [
+       1260,
+       255,
+       1352,
+       349
+      ],
+      [
+       1260,
+       267,
+       1352,
+       361
+      ],
+      [
+       1260,
+       267,
+       1352,
+       361
+      ],
+      [
+       1262,
+       267,
+       1354,
+       361
+      ],
+      [
+       1262,
+       263,
+       1354,
+       357
+      ],
+      [
+       1262,
+       263,
+       1354,
+       357
+      ],
+      [
+       1260,
+       263,
+       1352,
+       357
+      ],
+      [
+       1260,
+       263,
+       1352,
+       357
+      ],
+      [
+       1262,
+       263,
+       1354,
+       357
+      ],
+      [
+       1260,
+       263,
+       1352,
+       357
+      ],
+      [
+       1260,
+       263,
+       1352,
+       357
+      ],
+      [
+       1258,
+       263,
+       1350,
+       357
+      ],
+      [
+       1258,
+       263,
+       1350,
+       357
+      ],
+      [
+       1258,
+       263,
+       1350,
+       357
+      ],
+      [
+       1258,
+       263,
+       1350,
+       357
+      ],
+      [
+       1258,
+       263,
+       1350,
+       357
+      ],
+      [
+       1258,
+       263,
+       1350,
+       357
+      ],
+      [
+       1258,
+       263,
+       1350,
+       357
+      ],
+      [
+       1258,
+       263,
+       1350,
+       357
+      ],
+      [
+       1258,
+       263,
+       1350,
+       357
+      ],
+      [
+       1258,
+       263,
+       1350,
+       357
+      ],
+      [
+       1258,
+       263,
+       1350,
+       357
+      ],
+      [
+       1258,
+       263,
+       1350,
+       357
+      ],
+      [
+       1258,
+       263,
+       1350,
+       357
+      ],
+      [
+       1258,
+       263,
+       1350,
+       357
+      ],
+      [
+       1258,
+       263,
+       1350,
+       357
+      ],
+      [
+       1260,
+       263,
+       1352,
+       357
+      ],
+      [
+       1260,
+       261,
+       1352,
+       355
+      ],
+      [
+       1258,
+       263,
+       1350,
+       357
+      ],
+      [
+       1258,
+       263,
+       1350,
+       357
+      ],
+      [
+       1256,
+       263,
+       1348,
+       357
+      ],
+      [
+       1256,
+       263,
+       1348,
+       357
+      ],
+      [
+       1256,
+       263,
+       1348,
+       357
+      ],
+      [
+       1256,
+       263,
+       1348,
+       357
+      ],
+      [
+       1254,
+       263,
+       1346,
+       357
+      ],
+      [
+       1254,
+       263,
+       1346,
+       357
+      ],
+      [
+       1254,
+       263,
+       1346,
+       357
+      ],
+      [
+       1254,
+       263,
+       1346,
+       357
+      ],
+      [
+       1254,
+       263,
+       1346,
+       357
+      ],
+      [
+       1254,
+       263,
+       1346,
+       357
+      ],
+      [
+       1254,
+       263,
+       1346,
+       357
+      ],
+      [
+       1254,
+       263,
+       1346,
+       357
+      ],
+      [
+       1250,
+       263,
+       1342,
+       357
+      ],
+      [
+       1242,
+       261,
+       1334,
+       355
+      ],
+      [
+       1238,
+       261,
+       1330,
+       355
+      ],
+      [
+       1238,
+       261,
+       1330,
+       355
+      ],
+      [
+       1238,
+       261,
+       1330,
+       355
+      ],
+      [
+       1240,
+       261,
+       1332,
+       355
+      ],
+      [
+       1238,
+       261,
+       1330,
+       355
+      ],
+      [
+       1238,
+       261,
+       1330,
+       355
+      ],
+      [
+       1240,
+       261,
+       1332,
+       355
+      ],
+      [
+       1240,
+       261,
+       1332,
+       355
+      ],
+      [
+       1240,
+       261,
+       1332,
+       355
+      ]
+     ],
+     "ball_tracks_file": "artifacts/runs/repro/03_ball_track/ball_tracks.json",
+     "ball_tracks_sha256": "9aa06a51e02935faddcf4f1b3f9bdd733bbe5d386eaf7c4d55cd0992ab05b8e9",
+     "debug_clip": "artifacts/runs/repro/05_shots/clips/cand_0001.mp4"
+    }
+   ],
+   "provenance": [
+    {
+     "stage": "ball_detector",
+     "file": null,
+     "sha256": null,
+     "model_key": "basketball_rfdetr_v13",
+     "variant": "rfdetr-medium",
+     "revision": "13",
+     "weights_sha256": "b736b3d8e66a8c780ca75bff25f37c80cdcd47db4b6292b4edf72d049fde2668",
+     "device": "mps"
+    },
+    {
+     "stage": "hoop_track",
+     "file": "artifacts/runs/repro/01_hoop_track/hoop_track.json",
+     "sha256": "f0769261b2f52852678b7310523b3e6fd45b52cf0c8171dc4991fbc0e4c3fea7",
+     "model_key": null,
+     "variant": null,
+     "revision": null,
+     "weights_sha256": null,
+     "device": null
+    },
+    {
+     "stage": "ball_tracks",
+     "file": "artifacts/runs/repro/03_ball_track/ball_tracks.json",
+     "sha256": "9aa06a51e02935faddcf4f1b3f9bdd733bbe5d386eaf7c4d55cd0992ab05b8e9",
+     "model_key": null,
+     "variant": null,
+     "revision": null,
+     "weights_sha256": null,
+     "device": null
+    },
+    {
+     "stage": "shot_candidates",
+     "file": "artifacts/runs/repro/04_candidates/candidates.json",
+     "sha256": "d80c1d1fdfe6bbb4ac446230ed63faba2d521edb84c5f6c628c265647cb791c8",
+     "model_key": null,
+     "variant": null,
+     "revision": null,
+     "weights_sha256": null,
+     "device": null
+    },
+    {
+     "stage": "shot_rules",
+     "file": "artifacts/runs/repro/05_shots/shots.json",
+     "sha256": "29e81e932933516b98aeecdc76fa6ed58536429442447c6e755a440e6a6e6443",
+     "model_key": null,
+     "variant": null,
+     "revision": null,
+     "weights_sha256": null,
+     "device": null
+    }
+   ],
+   "clip": {
+    "start_sec": 14.495,
+    "end_sec": 21.495
+   },
+   "review_reason": null
+  },
+  {
+   "id": "ev_0002",
+   "status": "missed",
+   "segment_id": "segment_01",
+   "candidate_id": "cand_0003",
+   "merged_candidate_ids": [],
+   "shot_release_sec": null,
+   "rim_crossing_sec": null,
+   "anchor_sec": 44.15,
+   "anchor_type": "closest_observed_rim_approach",
+   "team_id": null,
+   "player_id": null,
+   "points": null,
+   "event_score": 0.657,
+   "score_is_calibrated_probability": false,
+   "reasons": [
+    "above_rim",
+    "entered_rim_zone",
+    "bounced_up",
+    "crossed_outside_rim",
+    "exit_outside_net"
+   ],
+   "evidence": [
+    {
+     "kind": "ball_rim_trajectory",
+     "start_sec": 43.15,
+     "end_sec": 45.15,
+     "frame_refs": [
+      {
+       "decode_index": 1465,
+       "source_time_sec": 43.316667
+      },
+      {
+       "decode_index": 1466,
+       "source_time_sec": 43.35
+      },
+      {
+       "decode_index": 1468,
+       "source_time_sec": 43.416667
+      },
+      {
+       "decode_index": 1469,
+       "source_time_sec": 43.45
+      },
+      {
+       "decode_index": 1482,
+       "source_time_sec": 43.883333
+      },
+      {
+       "decode_index": 1484,
+       "source_time_sec": 43.95
+      },
+      {
+       "decode_index": 1485,
+       "source_time_sec": 43.983333
+      },
+      {
+       "decode_index": 1487,
+       "source_time_sec": 44.05
+      },
+      {
+       "decode_index": 1488,
+       "source_time_sec": 44.083333
+      },
+      {
+       "decode_index": 1489,
+       "source_time_sec": 44.116667
+      },
+      {
+       "decode_index": 1490,
+       "source_time_sec": 44.15
+      },
+      {
+       "decode_index": 1491,
+       "source_time_sec": 44.183333
+      },
+      {
+       "decode_index": 1492,
+       "source_time_sec": 44.216667
+      },
+      {
+       "decode_index": 1495,
+       "source_time_sec": 44.316667
+      },
+      {
+       "decode_index": 1496,
+       "source_time_sec": 44.35
+      },
+      {
+       "decode_index": 1497,
+       "source_time_sec": 44.383333
+      },
+      {
+       "decode_index": 1510,
+       "source_time_sec": 44.816667
+      },
+      {
+       "decode_index": 1512,
+       "source_time_sec": 44.883333
+      },
+      {
+       "decode_index": 1513,
+       "source_time_sec": 44.916667
+      },
+      {
+       "decode_index": 1514,
+       "source_time_sec": 44.95
+      },
+      {
+       "decode_index": 1516,
+       "source_time_sec": 45.016667
+      },
+      {
+       "decode_index": 1517,
+       "source_time_sec": 45.05
+      },
+      {
+       "decode_index": 1518,
+       "source_time_sec": 45.083333
+      },
+      {
+       "decode_index": 1519,
+       "source_time_sec": 45.116667
+      }
+     ],
+     "ball_boxes_xyxy": [
+      [
+       1262,
+       207,
+       1289,
+       237
+      ],
+      [
+       1248,
+       201,
+       1277,
+       233
+      ],
+      [
+       1224,
+       182,
+       1254,
+       215
+      ],
+      [
+       1212,
+       177,
+       1243,
+       208
+      ],
+      [
+       1033,
+       211,
+       1065,
+       246
+      ],
+      [
+       1005,
+       236,
+       1034,
+       272
+      ],
+      [
+       989,
+       250,
+       1019,
+       287
+      ],
+      [
+       962,
+       289,
+       992,
+       324
+      ],
+      [
+       962,
+       289,
+       992,
+       324
+      ],
+      [
+       940,
+       307,
+       971,
+       341
+      ],
+      [
+       928,
+       309,
+       957,
+       342
+      ],
+      [
+       924,
+       288,
+       953,
+       322
+      ],
+      [
+       921,
+       272,
+       947,
+       306
+      ],
+      [
+       907,
+       223,
+       940,
+       260
+      ],
+      [
+       909,
+       215,
+       941,
+       253
+      ],
+      [
+       912,
+       206,
+       946,
+       245
+      ],
+      [
+       956,
+       248,
+       985,
+       282
+      ],
+      [
+       959,
+       276,
+       989,
+       312
+      ],
+      [
+       959,
+       276,
+       989,
+       312
+      ],
+      [
+       966,
+       290,
+       995,
+       326
+      ],
+      [
+       977,
+       352,
+       1003,
+       382
+      ],
+      [
+       977,
+       371,
+       1006,
+       404
+      ],
+      [
+       978,
+       392,
+       1009,
+       430
+      ],
+      [
+       981,
+       417,
+       1012,
+       453
+      ]
+     ],
+     "rim_boxes_xyxy": [
+      [
+       875,
+       339,
+       967,
+       427
+      ],
+      [
+       875,
+       339,
+       967,
+       427
+      ],
+      [
+       875,
+       339,
+       967,
+       427
+      ],
+      [
+       875,
+       339,
+       967,
+       427
+      ],
+      [
+       873,
+       341,
+       965,
+       429
+      ],
+      [
+       873,
+       341,
+       965,
+       429
+      ],
+      [
+       873,
+       341,
+       965,
+       429
+      ],
+      [
+       875,
+       339,
+       967,
+       427
+      ],
+      [
+       873,
+       341,
+       965,
+       429
+      ],
+      [
+       873,
+       341,
+       965,
+       429
+      ],
+      [
+       873,
+       341,
+       965,
+       429
+      ],
+      [
+       873,
+       341,
+       965,
+       429
+      ],
+      [
+       875,
+       337,
+       967,
+       425
+      ],
+      [
+       875,
+       337,
+       967,
+       425
+      ],
+      [
+       875,
+       337,
+       967,
+       425
+      ],
+      [
+       875,
+       337,
+       967,
+       425
+      ],
+      [
+       875,
+       339,
+       967,
+       427
+      ],
+      [
+       875,
+       337,
+       967,
+       425
+      ],
+      [
+       875,
+       339,
+       967,
+       427
+      ],
+      [
+       875,
+       337,
+       967,
+       425
+      ],
+      [
+       875,
+       337,
+       967,
+       425
+      ],
+      [
+       875,
+       337,
+       967,
+       425
+      ],
+      [
+       875,
+       337,
+       967,
+       425
+      ],
+      [
+       875,
+       337,
+       967,
+       425
+      ]
+     ],
+     "ball_tracks_file": "artifacts/runs/repro/03_ball_track/ball_tracks.json",
+     "ball_tracks_sha256": "9aa06a51e02935faddcf4f1b3f9bdd733bbe5d386eaf7c4d55cd0992ab05b8e9",
+     "debug_clip": "artifacts/runs/repro/05_shots/clips/cand_0003.mp4"
+    }
+   ],
+   "provenance": [
+    {
+     "stage": "ball_detector",
+     "file": null,
+     "sha256": null,
+     "model_key": "basketball_rfdetr_v13",
+     "variant": "rfdetr-medium",
+     "revision": "13",
+     "weights_sha256": "b736b3d8e66a8c780ca75bff25f37c80cdcd47db4b6292b4edf72d049fde2668",
+     "device": "mps"
+    },
+    {
+     "stage": "hoop_track",
+     "file": "artifacts/runs/repro/01_hoop_track/hoop_track.json",
+     "sha256": "f0769261b2f52852678b7310523b3e6fd45b52cf0c8171dc4991fbc0e4c3fea7",
+     "model_key": null,
+     "variant": null,
+     "revision": null,
+     "weights_sha256": null,
+     "device": null
+    },
+    {
+     "stage": "ball_tracks",
+     "file": "artifacts/runs/repro/03_ball_track/ball_tracks.json",
+     "sha256": "9aa06a51e02935faddcf4f1b3f9bdd733bbe5d386eaf7c4d55cd0992ab05b8e9",
+     "model_key": null,
+     "variant": null,
+     "revision": null,
+     "weights_sha256": null,
+     "device": null
+    },
+    {
+     "stage": "shot_candidates",
+     "file": "artifacts/runs/repro/04_candidates/candidates.json",
+     "sha256": "d80c1d1fdfe6bbb4ac446230ed63faba2d521edb84c5f6c628c265647cb791c8",
+     "model_key": null,
+     "variant": null,
+     "revision": null,
+     "weights_sha256": null,
+     "device": null
+    },
+    {
+     "stage": "shot_rules",
+     "file": "artifacts/runs/repro/05_shots/shots.json",
+     "sha256": "29e81e932933516b98aeecdc76fa6ed58536429442447c6e755a440e6a6e6443",
+     "model_key": null,
+     "variant": null,
+     "revision": null,
+     "weights_sha256": null,
+     "device": null
+    }
+   ],
+   "clip": {
+    "start_sec": 39.15,
+    "end_sec": 46.15
+   },
+   "review_reason": null
+  },
+  {
+   "id": "ev_0003",
+   "status": "uncertain",
+   "segment_id": "segment_01",
+   "candidate_id": "cand_0004",
+   "merged_candidate_ids": [],
+   "shot_release_sec": null,
+   "rim_crossing_sec": 68.544,
+   "anchor_sec": 68.544,
+   "anchor_type": "observed_rim_crossing",
+   "team_id": null,
+   "player_id": null,
+   "points": null,
+   "event_score": null,
+   "score_is_calibrated_probability": false,
+   "reasons": [
+    "above_rim",
+    "entered_rim_zone",
+    "crossed_through_rim",
+    "exit_outside_net"
+   ],
+   "evidence": [
+    {
+     "kind": "ball_rim_trajectory",
+     "start_sec": 67.544,
+     "end_sec": 69.544,
+     "frame_refs": [
+      {
+       "decode_index": 2279,
+       "source_time_sec": 67.55
+      },
+      {
+       "decode_index": 2280,
+       "source_time_sec": 67.583333
+      },
+      {
+       "decode_index": 2281,
+       "source_time_sec": 67.6
+      },
+      {
+       "decode_index": 2282,
+       "source_time_sec": 67.616667
+      },
+      {
+       "decode_index": 2283,
+       "source_time_sec": 67.65
+      },
+      {
+       "decode_index": 2284,
+       "source_time_sec": 67.666667
+      },
+      {
+       "decode_index": 2285,
+       "source_time_sec": 67.683333
+      },
+      {
+       "decode_index": 2286,
+       "source_time_sec": 67.716667
+      },
+      {
+       "decode_index": 2287,
+       "source_time_sec": 67.733333
+      },
+      {
+       "decode_index": 2288,
+       "source_time_sec": 67.75
+      },
+      {
+       "decode_index": 2289,
+       "source_time_sec": 67.783333
+      },
+      {
+       "decode_index": 2290,
+       "source_time_sec": 67.8
+      },
+      {
+       "decode_index": 2291,
+       "source_time_sec": 67.816667
+      },
+      {
+       "decode_index": 2292,
+       "source_time_sec": 67.85
+      },
+      {
+       "decode_index": 2293,
+       "source_time_sec": 67.866667
+      },
+      {
+       "decode_index": 2294,
+       "source_time_sec": 67.883333
+      },
+      {
+       "decode_index": 2295,
+       "source_time_sec": 67.916667
+      },
+      {
+       "decode_index": 2296,
+       "source_time_sec": 67.933333
+      },
+      {
+       "decode_index": 2297,
+       "source_time_sec": 67.95
+      },
+      {
+       "decode_index": 2298,
+       "source_time_sec": 67.983333
+      },
+      {
+       "decode_index": 2299,
+       "source_time_sec": 68.0
+      },
+      {
+       "decode_index": 2300,
+       "source_time_sec": 68.016667
+      },
+      {
+       "decode_index": 2301,
+       "source_time_sec": 68.05
+      },
+      {
+       "decode_index": 2302,
+       "source_time_sec": 68.066667
+      },
+      {
+       "decode_index": 2303,
+       "source_time_sec": 68.083333
+      },
+      {
+       "decode_index": 2304,
+       "source_time_sec": 68.116667
+      },
+      {
+       "decode_index": 2305,
+       "source_time_sec": 68.133333
+      },
+      {
+       "decode_index": 2306,
+       "source_time_sec": 68.15
+      },
+      {
+       "decode_index": 2307,
+       "source_time_sec": 68.183333
+      },
+      {
+       "decode_index": 2308,
+       "source_time_sec": 68.2
+      },
+      {
+       "decode_index": 2309,
+       "source_time_sec": 68.216667
+      },
+      {
+       "decode_index": 2310,
+       "source_time_sec": 68.25
+      },
+      {
+       "decode_index": 2311,
+       "source_time_sec": 68.283333
+      },
+      {
+       "decode_index": 2312,
+       "source_time_sec": 68.316667
+      },
+      {
+       "decode_index": 2313,
+       "source_time_sec": 68.333333
+      },
+      {
+       "decode_index": 2314,
+       "source_time_sec": 68.35
+      },
+      {
+       "decode_index": 2315,
+       "source_time_sec": 68.383333
+      },
+      {
+       "decode_index": 2316,
+       "source_time_sec": 68.4
+      },
+      {
+       "decode_index": 2317,
+       "source_time_sec": 68.416667
+      },
+      {
+       "decode_index": 2318,
+       "source_time_sec": 68.45
+      },
+      {
+       "decode_index": 2319,
+       "source_time_sec": 68.466667
+      },
+      {
+       "decode_index": 2320,
+       "source_time_sec": 68.483333
+      },
+      {
+       "decode_index": 2321,
+       "source_time_sec": 68.516667
+      },
+      {
+       "decode_index": 2322,
+       "source_time_sec": 68.533333
+      },
+      {
+       "decode_index": 2323,
+       "source_time_sec": 68.55
+      },
+      {
+       "decode_index": 2324,
+       "source_time_sec": 68.583333
+      },
+      {
+       "decode_index": 2325,
+       "source_time_sec": 68.6
+      },
+      {
+       "decode_index": 2326,
+       "source_time_sec": 68.616667
+      },
+      {
+       "decode_index": 2327,
+       "source_time_sec": 68.65
+      },
+      {
+       "decode_index": 2328,
+       "source_time_sec": 68.666667
+      },
+      {
+       "decode_index": 2329,
+       "source_time_sec": 68.683333
+      },
+      {
+       "decode_index": 2330,
+       "source_time_sec": 68.716667
+      },
+      {
+       "decode_index": 2331,
+       "source_time_sec": 68.733333
+      },
+      {
+       "decode_index": 2332,
+       "source_time_sec": 68.75
+      },
+      {
+       "decode_index": 2333,
+       "source_time_sec": 68.783333
+      },
+      {
+       "decode_index": 2334,
+       "source_time_sec": 68.8
+      },
+      {
+       "decode_index": 2335,
+       "source_time_sec": 68.816667
+      },
+      {
+       "decode_index": 2337,
+       "source_time_sec": 68.866667
+      },
+      {
+       "decode_index": 2353,
+       "source_time_sec": 69.216667
+      },
+      {
+       "decode_index": 2354,
+       "source_time_sec": 69.25
+      },
+      {
+       "decode_index": 2355,
+       "source_time_sec": 69.283333
+      },
+      {
+       "decode_index": 2356,
+       "source_time_sec": 69.316667
+      },
+      {
+       "decode_index": 2357,
+       "source_time_sec": 69.333333
+      },
+      {
+       "decode_index": 2361,
+       "source_time_sec": 69.416667
+      },
+      {
+       "decode_index": 2362,
+       "source_time_sec": 69.45
+      },
+      {
+       "decode_index": 2363,
+       "source_time_sec": 69.466667
+      },
+      {
+       "decode_index": 2364,
+       "source_time_sec": 69.483333
+      },
+      {
+       "decode_index": 2365,
+       "source_time_sec": 69.516667
+      },
+      {
+       "decode_index": 2366,
+       "source_time_sec": 69.533333
+      }
+     ],
+     "ball_boxes_xyxy": [
+      [
+       1165,
+       478,
+       1201,
+       518
+      ],
+      [
+       1160,
+       455,
+       1195,
+       495
+      ],
+      [
+       1160,
+       455,
+       1195,
+       495
+      ],
+      [
+       1157,
+       432,
+       1192,
+       471
+      ],
+      [
+       1160,
+       411,
+       1196,
+       447
+      ],
+      [
+       1160,
+       411,
+       1196,
+       447
+      ],
+      [
+       1165,
+       389,
+       1200,
+       428
+      ],
+      [
+       1176,
+       371,
+       1210,
+       407
+      ],
+      [
+       1176,
+       371,
+       1210,
+       407
+      ],
+      [
+       1182,
+       355,
+       1215,
+       389
+      ],
+      [
+       1188,
+       338,
+       1222,
+       373
+      ],
+      [
+       1188,
+       338,
+       1222,
+       373
+      ],
+      [
+       1188,
+       338,
+       1222,
+       372
+      ],
+      [
+       1195,
+       322,
+       1227,
+       355
+      ],
+      [
+       1195,
+       322,
+       1227,
+       355
+      ],
+      [
+       1210,
+       302,
+       1240,
+       334
+      ],
+      [
+       1219,
+       291,
+       1250,
+       324
+      ],
+      [
+       1219,
+       291,
+       1250,
+       324
+      ],
+      [
+       1228,
+       280,
+       1256,
+       314
+      ],
+      [
+       1230,
+       272,
+       1262,
+       306
+      ],
+      [
+       1230,
+       272,
+       1262,
+       306
+      ],
+      [
+       1231,
+       266,
+       1265,
+       303
+      ],
+      [
+       1240,
+       262,
+       1272,
+       298
+      ],
+      [
+       1240,
+       262,
+       1272,
+       298
+      ],
+      [
+       1246,
+       261,
+       1275,
+       296
+      ],
+      [
+       1251,
+       261,
+       1281,
+       295
+      ],
+      [
+       1251,
+       261,
+       1281,
+       295
+      ],
+      [
+       1255,
+       262,
+       1286,
+       296
+      ],
+      [
+       1260,
+       263,
+       1293,
+       298
+      ],
+      [
+       1260,
+       263,
+       1293,
+       298
+      ],
+      [
+       1266,
+       270,
+       1298,
+       302
+      ],
+      [
+       1274,
+       275,
+       1305,
+       306
+      ],
+      [
+       1274,
+       275,
+       1305,
+       306
+      ],
+      [
+       1282,
+       282,
+       1313,
+       313
+      ],
+      [
+       1282,
+       282,
+       1313,
+       313
+      ],
+      [
+       1296,
+       297,
+       1325,
+       329
+      ],
+      [
+       1298,
+       306,
+       1328,
+       339
+      ],
+      [
+       1298,
+       306,
+       1328,
+       339
+      ],
+      [
+       1302,
+       314,
+       1334,
+       347
+      ],
+      [
+       1307,
+       322,
+       1338,
+       356
+      ],
+      [
+       1307,
+       322,
+       1338,
+       356
+      ],
+      [
+       1313,
+       331,
+       1344,
+       363
+      ],
+      [
+       1320,
+       341,
+       1352,
+       375
+      ],
+      [
+       1320,
+       341,
+       1352,
+       375
+      ],
+      [
+       1323,
+       352,
+       1356,
+       383
+      ],
+      [
+       1320,
+       359,
+       1353,
+       396
+      ],
+      [
+       1320,
+       359,
+       1353,
+       396
+      ],
+      [
+       1315,
+       372,
+       1349,
+       405
+      ],
+      [
+       1312,
+       387,
+       1343,
+       419
+      ],
+      [
+       1312,
+       387,
+       1343,
+       419
+      ],
+      [
+       1312,
+       387,
+       1343,
+       419
+      ],
+      [
+       1307,
+       399,
+       1337,
+       432
+      ],
+      [
+       1307,
+       399,
+       1337,
+       432
+      ],
+      [
+       1300,
+       429,
+       1333,
+       465
+      ],
+      [
+       1297,
+       449,
+       1328,
+       481
+      ],
+      [
+       1297,
+       449,
+       1328,
+       481
+      ],
+      [
+       1296,
+       470,
+       1328,
+       504
+      ],
+      [
+       1289,
+       487,
+       1318,
+       522
+      ],
+      [
+       1352,
+       640,
+       1385,
+       675
+      ],
+      [
+       1370,
+       638,
+       1401,
+       676
+      ],
+      [
+       1386,
+       640,
+       1417,
+       676
+      ],
+      [
+       1390,
+       585,
+       1419,
+       624
+      ],
+      [
+       1390,
+       585,
+       1419,
+       624
+      ],
+      [
+       1455,
+       699,
+       1489,
+       739
+      ],
+      [
+       1349,
+       805,
+       1394,
+       839
+      ],
+      [
+       1349,
+       805,
+       1394,
+       839
+      ],
+      [
+       1363,
+       798,
+       1414,
+       843
+      ],
+      [
+       1363,
+       798,
+       1414,
+       844
+      ],
+      [
+       1363,
+       798,
+       1414,
+       844
+      ]
+     ],
+     "rim_boxes_xyxy": [
+      [
+       1303,
+       344,
+       1386,
+       423
+      ],
+      [
+       1303,
+       344,
+       1386,
+       423
+      ],
+      [
+       1306,
+       342,
+       1395,
+       427
+      ],
+      [
+       1308,
+       342,
+       1397,
+       427
+      ],
+      [
+       1307,
+       344,
+       1390,
+       423
+      ],
+      [
+       1310,
+       342,
+       1399,
+       427
+      ],
+      [
+       1310,
+       342,
+       1399,
+       427
+      ],
+      [
+       1307,
+       344,
+       1390,
+       423
+      ],
+      [
+       1307,
+       344,
+       1390,
+       423
+      ],
+      [
+       1312,
+       342,
+       1401,
+       427
+      ],
+      [
+       1314,
+       342,
+       1403,
+       427
+      ],
+      [
+       1314,
+       342,
+       1403,
+       427
+      ],
+      [
+       1314,
+       342,
+       1403,
+       427
+      ],
+      [
+       1316,
+       342,
+       1405,
+       427
+      ],
+      [
+       1316,
+       342,
+       1405,
+       427
+      ],
+      [
+       1315,
+       344,
+       1398,
+       423
+      ],
+      [
+       1315,
+       344,
+       1398,
+       423
+      ],
+      [
+       1315,
+       344,
+       1398,
+       423
+      ],
+      [
+       1315,
+       344,
+       1398,
+       423
+      ],
+      [
+       1318,
+       342,
+       1407,
+       427
+      ],
+      [
+       1318,
+       342,
+       1407,
+       427
+      ],
+      [
+       1318,
+       342,
+       1407,
+       427
+      ],
+      [
+       1318,
+       342,
+       1407,
+       427
+      ],
+      [
+       1318,
+       342,
+       1407,
+       427
+      ],
+      [
+       1318,
+       342,
+       1407,
+       427
+      ],
+      [
+       1318,
+       342,
+       1407,
+       427
+      ],
+      [
+       1318,
+       342,
+       1407,
+       427
+      ],
+      [
+       1320,
+       342,
+       1409,
+       427
+      ],
+      [
+       1320,
+       342,
+       1409,
+       427
+      ],
+      [
+       1320,
+       342,
+       1409,
+       427
+      ],
+      [
+       1322,
+       342,
+       1411,
+       427
+      ],
+      [
+       1321,
+       344,
+       1404,
+       423
+      ],
+      [
+       1321,
+       344,
+       1404,
+       423
+      ],
+      [
+       1323,
+       344,
+       1406,
+       423
+      ],
+      [
+       1323,
+       344,
+       1406,
+       423
+      ],
+      [
+       1323,
+       344,
+       1409,
+       426
+      ],
+      [
+       1323,
+       344,
+       1409,
+       426
+      ],
+      [
+       1323,
+       344,
+       1409,
+       426
+      ],
+      [
+       1323,
+       344,
+       1409,
+       426
+      ],
+      [
+       1323,
+       344,
+       1409,
+       426
+      ],
+      [
+       1323,
+       344,
+       1409,
+       426
+      ],
+      [
+       1323,
+       344,
+       1409,
+       426
+      ],
+      [
+       1323,
+       344,
+       1409,
+       426
+      ],
+      [
+       1325,
+       344,
+       1408,
+       423
+      ],
+      [
+       1323,
+       344,
+       1409,
+       426
+      ],
+      [
+       1325,
+       344,
+       1411,
+       426
+      ],
+      [
+       1327,
+       344,
+       1410,
+       423
+      ],
+      [
+       1325,
+       344,
+       1411,
+       426
+      ],
+      [
+       1325,
+       344,
+       1411,
+       426
+      ],
+      [
+       1325,
+       344,
+       1411,
+       426
+      ],
+      [
+       1327,
+       344,
+       1410,
+       423
+      ],
+      [
+       1325,
+       344,
+       1411,
+       426
+      ],
+      [
+       1327,
+       344,
+       1410,
+       423
+      ],
+      [
+       1325,
+       344,
+       1411,
+       426
+      ],
+      [
+       1325,
+       344,
+       1411,
+       426
+      ],
+      [
+       1325,
+       344,
+       1411,
+       426
+      ],
+      [
+       1325,
+       344,
+       1411,
+       426
+      ],
+      [
+       1325,
+       344,
+       1411,
+       426
+      ],
+      [
+       1327,
+       344,
+       1410,
+       423
+      ],
+      [
+       1327,
+       344,
+       1410,
+       423
+      ],
+      [
+       1327,
+       344,
+       1410,
+       423
+      ],
+      [
+       1327,
+       344,
+       1410,
+       423
+      ],
+      [
+       1327,
+       344,
+       1410,
+       423
+      ],
+      [
+       1327,
+       344,
+       1410,
+       423
+      ],
+      [
+       1327,
+       344,
+       1410,
+       423
+      ],
+      [
+       1327,
+       344,
+       1410,
+       423
+      ],
+      [
+       1325,
+       344,
+       1411,
+       426
+      ],
+      [
+       1325,
+       344,
+       1411,
+       426
+      ],
+      [
+       1327,
+       344,
+       1410,
+       423
+      ]
+     ],
+     "ball_tracks_file": "artifacts/runs/repro/03_ball_track/ball_tracks.json",
+     "ball_tracks_sha256": "9aa06a51e02935faddcf4f1b3f9bdd733bbe5d386eaf7c4d55cd0992ab05b8e9",
+     "debug_clip": "artifacts/runs/repro/05_shots/clips/cand_0004.mp4"
+    }
+   ],
+   "provenance": [
+    {
+     "stage": "ball_detector",
+     "file": null,
+     "sha256": null,
+     "model_key": "basketball_rfdetr_v13",
+     "variant": "rfdetr-medium",
+     "revision": "13",
+     "weights_sha256": "b736b3d8e66a8c780ca75bff25f37c80cdcd47db4b6292b4edf72d049fde2668",
+     "device": "mps"
+    },
+    {
+     "stage": "hoop_track",
+     "file": "artifacts/runs/repro/01_hoop_track/hoop_track.json",
+     "sha256": "f0769261b2f52852678b7310523b3e6fd45b52cf0c8171dc4991fbc0e4c3fea7",
+     "model_key": null,
+     "variant": null,
+     "revision": null,
+     "weights_sha256": null,
+     "device": null
+    },
+    {
+     "stage": "ball_tracks",
+     "file": "artifacts/runs/repro/03_ball_track/ball_tracks.json",
+     "sha256": "9aa06a51e02935faddcf4f1b3f9bdd733bbe5d386eaf7c4d55cd0992ab05b8e9",
+     "model_key": null,
+     "variant": null,
+     "revision": null,
+     "weights_sha256": null,
+     "device": null
+    },
+    {
+     "stage": "shot_candidates",
+     "file": "artifacts/runs/repro/04_candidates/candidates.json",
+     "sha256": "d80c1d1fdfe6bbb4ac446230ed63faba2d521edb84c5f6c628c265647cb791c8",
+     "model_key": null,
+     "variant": null,
+     "revision": null,
+     "weights_sha256": null,
+     "device": null
+    },
+    {
+     "stage": "shot_rules",
+     "file": "artifacts/runs/repro/05_shots/shots.json",
+     "sha256": "29e81e932933516b98aeecdc76fa6ed58536429442447c6e755a440e6a6e6443",
+     "model_key": null,
+     "variant": null,
+     "revision": null,
+     "weights_sha256": null,
+     "device": null
+    }
+   ],
+   "clip": {
+    "start_sec": 63.544,
+    "end_sec": 70.544
+   },
+   "review_reason": "the ball crossed the rim height inside the rim but was then seen away from the net"
+  },
+  {
+   "id": "ev_0004",
+   "status": "uncertain",
+   "segment_id": "segment_01",
+   "candidate_id": "cand_0005",
+   "merged_candidate_ids": [],
+   "shot_release_sec": null,
+   "rim_crossing_sec": null,
+   "anchor_sec": 77.75,
+   "anchor_type": "closest_observed_rim_approach",
+   "team_id": null,
+   "player_id": null,
+   "points": null,
+   "event_score": null,
+   "score_is_calibrated_probability": false,
+   "reasons": [
+    "above_rim",
+    "entered_rim_zone",
+    "lost_at_rim"
+   ],
+   "evidence": [
+    {
+     "kind": "ball_rim_trajectory",
+     "start_sec": 76.75,
+     "end_sec": 78.75,
+     "frame_refs": [
+      {
+       "decode_index": 2632,
+       "source_time_sec": 77.483333
+      },
+      {
+       "decode_index": 2633,
+       "source_time_sec": 77.516667
+      },
+      {
+       "decode_index": 2634,
+       "source_time_sec": 77.55
+      },
+      {
+       "decode_index": 2635,
+       "source_time_sec": 77.583333
+      },
+      {
+       "decode_index": 2636,
+       "source_time_sec": 77.616667
+      },
+      {
+       "decode_index": 2637,
+       "source_time_sec": 77.65
+      },
+      {
+       "decode_index": 2638,
+       "source_time_sec": 77.683333
+      },
+      {
+       "decode_index": 2639,
+       "source_time_sec": 77.716667
+      },
+      {
+       "decode_index": 2640,
+       "source_time_sec": 77.75
+      },
+      {
+       "decode_index": 2641,
+       "source_time_sec": 77.783333
+      },
+      {
+       "decode_index": 2642,
+       "source_time_sec": 77.816667
+      },
+      {
+       "decode_index": 2643,
+       "source_time_sec": 77.85
+      },
+      {
+       "decode_index": 2644,
+       "source_time_sec": 77.883333
+      },
+      {
+       "decode_index": 2645,
+       "source_time_sec": 77.916667
+      },
+      {
+       "decode_index": 2646,
+       "source_time_sec": 77.95
+      },
+      {
+       "decode_index": 2647,
+       "source_time_sec": 77.983333
+      },
+      {
+       "decode_index": 2648,
+       "source_time_sec": 78.016667
+      },
+      {
+       "decode_index": 2651,
+       "source_time_sec": 78.116667
+      },
+      {
+       "decode_index": 2652,
+       "source_time_sec": 78.15
+      },
+      {
+       "decode_index": 2654,
+       "source_time_sec": 78.216667
+      },
+      {
+       "decode_index": 2655,
+       "source_time_sec": 78.25
+      },
+      {
+       "decode_index": 2656,
+       "source_time_sec": 78.283333
+      },
+      {
+       "decode_index": 2657,
+       "source_time_sec": 78.316667
+      },
+      {
+       "decode_index": 2659,
+       "source_time_sec": 78.383333
+      }
+     ],
+     "ball_boxes_xyxy": [
+      [
+       1612,
+       109,
+       1647,
+       135
+      ],
+      [
+       1616,
+       115,
+       1652,
+       156
+      ],
+      [
+       1618,
+       135,
+       1655,
+       176
+      ],
+      [
+       1621,
+       154,
+       1661,
+       196
+      ],
+      [
+       1624,
+       179,
+       1663,
+       219
+      ],
+      [
+       1628,
+       205,
+       1666,
+       240
+      ],
+      [
+       1628,
+       205,
+       1666,
+       240
+      ],
+      [
+       1633,
+       230,
+       1668,
+       266
+      ],
+      [
+       1626,
+       245,
+       1661,
+       283
+      ],
+      [
+       1618,
+       239,
+       1651,
+       279
+      ],
+      [
+       1612,
+       240,
+       1646,
+       278
+      ],
+      [
+       1604,
+       243,
+       1638,
+       280
+      ],
+      [
+       1597,
+       247,
+       1628,
+       283
+      ],
+      [
+       1588,
+       254,
+       1621,
+       287
+      ],
+      [
+       1579,
+       257,
+       1615,
+       292
+      ],
+      [
+       1574,
+       264,
+       1606,
+       299
+      ],
+      [
+       1569,
+       273,
+       1600,
+       308
+      ],
+      [
+       1548,
+       309,
+       1582,
+       342
+      ],
+      [
+       1548,
+       308,
+       1582,
+       342
+      ],
+      [
+       1530,
+       352,
+       1561,
+       386
+      ],
+      [
+       1527,
+       371,
+       1557,
+       403
+      ],
+      [
+       1519,
+       392,
+       1549,
+       427
+      ],
+      [
+       1514,
+       405,
+       1543,
+       436
+      ],
+      [
+       1507,
+       430,
+       1537,
+       463
+      ]
+     ],
+     "rim_boxes_xyxy": [
+      [
+       1647,
+       256,
+       1752,
+       356
+      ],
+      [
+       1647,
+       256,
+       1752,
+       356
+      ],
+      [
+       1647,
+       256,
+       1752,
+       356
+      ],
+      [
+       1647,
+       256,
+       1752,
+       356
+      ],
+      [
+       1647,
+       256,
+       1752,
+       356
+      ],
+      [
+       1647,
+       256,
+       1752,
+       356
+      ],
+      [
+       1647,
+       256,
+       1752,
+       356
+      ],
+      [
+       1647,
+       256,
+       1752,
+       356
+      ],
+      [
+       1647,
+       256,
+       1752,
+       356
+      ],
+      [
+       1647,
+       256,
+       1752,
+       356
+      ],
+      [
+       1647,
+       256,
+       1752,
+       356
+      ],
+      [
+       1647,
+       256,
+       1752,
+       356
+      ],
+      [
+       1647,
+       256,
+       1752,
+       356
+      ],
+      [
+       1647,
+       256,
+       1752,
+       356
+      ],
+      [
+       1647,
+       256,
+       1752,
+       356
+      ],
+      [
+       1647,
+       256,
+       1752,
+       356
+      ],
+      [
+       1647,
+       256,
+       1752,
+       356
+      ],
+      [
+       1649,
+       256,
+       1754,
+       356
+      ],
+      [
+       1649,
+       256,
+       1754,
+       356
+      ],
+      [
+       1649,
+       256,
+       1754,
+       356
+      ],
+      [
+       1649,
+       256,
+       1754,
+       356
+      ],
+      [
+       1649,
+       256,
+       1754,
+       356
+      ],
+      [
+       1649,
+       256,
+       1754,
+       356
+      ],
+      [
+       1649,
+       256,
+       1754,
+       356
+      ]
+     ],
+     "ball_tracks_file": "artifacts/runs/repro/03_ball_track/ball_tracks.json",
+     "ball_tracks_sha256": "9aa06a51e02935faddcf4f1b3f9bdd733bbe5d386eaf7c4d55cd0992ab05b8e9",
+     "debug_clip": "artifacts/runs/repro/05_shots/clips/cand_0005.mp4"
+    }
+   ],
+   "provenance": [
+    {
+     "stage": "ball_detector",
+     "file": null,
+     "sha256": null,
+     "model_key": "basketball_rfdetr_v13",
+     "variant": "rfdetr-medium",
+     "revision": "13",
+     "weights_sha256": "b736b3d8e66a8c780ca75bff25f37c80cdcd47db4b6292b4edf72d049fde2668",
+     "device": "mps"
+    },
+    {
+     "stage": "hoop_track",
+     "file": "artifacts/runs/repro/01_hoop_track/hoop_track.json",
+     "sha256": "f0769261b2f52852678b7310523b3e6fd45b52cf0c8171dc4991fbc0e4c3fea7",
+     "model_key": null,
+     "variant": null,
+     "revision": null,
+     "weights_sha256": null,
+     "device": null
+    },
+    {
+     "stage": "ball_tracks",
+     "file": "artifacts/runs/repro/03_ball_track/ball_tracks.json",
+     "sha256": "9aa06a51e02935faddcf4f1b3f9bdd733bbe5d386eaf7c4d55cd0992ab05b8e9",
+     "model_key": null,
+     "variant": null,
+     "revision": null,
+     "weights_sha256": null,
+     "device": null
+    },
+    {
+     "stage": "shot_candidates",
+     "file": "artifacts/runs/repro/04_candidates/candidates.json",
+     "sha256": "d80c1d1fdfe6bbb4ac446230ed63faba2d521edb84c5f6c628c265647cb791c8",
+     "model_key": null,
+     "variant": null,
+     "revision": null,
+     "weights_sha256": null,
+     "device": null
+    },
+    {
+     "stage": "shot_rules",
+     "file": "artifacts/runs/repro/05_shots/shots.json",
+     "sha256": "29e81e932933516b98aeecdc76fa6ed58536429442447c6e755a440e6a6e6443",
+     "model_key": null,
+     "variant": null,
+     "revision": null,
+     "weights_sha256": null,
+     "device": null
+    }
+   ],
+   "clip": {
+    "start_sec": 72.75,
+    "end_sec": 79.75
+   },
+   "review_reason": "the ball reached the rim area and was not observed again"
+  },
+  {
+   "id": "ev_0005",
+   "status": "made",
+   "segment_id": "segment_01",
+   "candidate_id": "cand_0007",
+   "merged_candidate_ids": [],
+   "shot_release_sec": null,
+   "rim_crossing_sec": 88.343,
+   "anchor_sec": 88.343,
+   "anchor_type": "observed_rim_crossing",
+   "team_id": null,
+   "player_id": null,
+   "points": null,
+   "event_score": 0.686,
+   "score_is_calibrated_probability": false,
+   "reasons": [
+    "above_rim",
+    "entered_rim_zone",
+    "bounced_up",
+    "crossed_through_rim",
+    "exit_through_net"
+   ],
+   "evidence": [
+    {
+     "kind": "ball_rim_trajectory",
+     "start_sec": 87.343,
+     "end_sec": 89.343,
+     "frame_refs": [
+      {
+       "decode_index": 2932,
+       "source_time_sec": 87.35
+      },
+      {
+       "decode_index": 2933,
+       "source_time_sec": 87.366667
+      },
+      {
+       "decode_index": 2934,
+       "source_time_sec": 87.383333
+      },
+      {
+       "decode_index": 2935,
+       "source_time_sec": 87.416667
+      },
+      {
+       "decode_index": 2936,
+       "source_time_sec": 87.433333
+      },
+      {
+       "decode_index": 2937,
+       "source_time_sec": 87.45
+      },
+      {
+       "decode_index": 2938,
+       "source_time_sec": 87.483333
+      },
+      {
+       "decode_index": 2939,
+       "source_time_sec": 87.516667
+      },
+      {
+       "decode_index": 2940,
+       "source_time_sec": 87.55
+      },
+      {
+       "decode_index": 2941,
+       "source_time_sec": 87.566667
+      },
+      {
+       "decode_index": 2942,
+       "source_time_sec": 87.583333
+      },
+      {
+       "decode_index": 2943,
+       "source_time_sec": 87.616667
+      },
+      {
+       "decode_index": 2944,
+       "source_time_sec": 87.633333
+      },
+      {
+       "decode_index": 2945,
+       "source_time_sec": 87.65
+      },
+      {
+       "decode_index": 2946,
+       "source_time_sec": 87.683333
+      },
+      {
+       "decode_index": 2947,
+       "source_time_sec": 87.7
+      },
+      {
+       "decode_index": 2948,
+       "source_time_sec": 87.716667
+      },
+      {
+       "decode_index": 2949,
+       "source_time_sec": 87.75
+      },
+      {
+       "decode_index": 2950,
+       "source_time_sec": 87.766667
+      },
+      {
+       "decode_index": 2951,
+       "source_time_sec": 87.783333
+      },
+      {
+       "decode_index": 2952,
+       "source_time_sec": 87.816667
+      },
+      {
+       "decode_index": 2953,
+       "source_time_sec": 87.833333
+      },
+      {
+       "decode_index": 2954,
+       "source_time_sec": 87.85
+      },
+      {
+       "decode_index": 2955,
+       "source_time_sec": 87.883333
+      },
+      {
+       "decode_index": 2956,
+       "source_time_sec": 87.9
+      },
+      {
+       "decode_index": 2958,
+       "source_time_sec": 87.95
+      },
+      {
+       "decode_index": 2960,
+       "source_time_sec": 88.016667
+      },
+      {
+       "decode_index": 2961,
+       "source_time_sec": 88.05
+      },
+      {
+       "decode_index": 2962,
+       "source_time_sec": 88.083333
+      },
+      {
+       "decode_index": 2963,
+       "source_time_sec": 88.1
+      },
+      {
+       "decode_index": 2964,
+       "source_time_sec": 88.116667
+      },
+      {
+       "decode_index": 2965,
+       "source_time_sec": 88.15
+      },
+      {
+       "decode_index": 2966,
+       "source_time_sec": 88.166667
+      },
+      {
+       "decode_index": 2967,
+       "source_time_sec": 88.183333
+      },
+      {
+       "decode_index": 2968,
+       "source_time_sec": 88.216667
+      },
+      {
+       "decode_index": 2969,
+       "source_time_sec": 88.25
+      },
+      {
+       "decode_index": 2970,
+       "source_time_sec": 88.283333
+      },
+      {
+       "decode_index": 2971,
+       "source_time_sec": 88.3
+      },
+      {
+       "decode_index": 2972,
+       "source_time_sec": 88.316667
+      },
+      {
+       "decode_index": 2973,
+       "source_time_sec": 88.35
+      },
+      {
+       "decode_index": 2974,
+       "source_time_sec": 88.366667
+      },
+      {
+       "decode_index": 2975,
+       "source_time_sec": 88.383333
+      },
+      {
+       "decode_index": 2976,
+       "source_time_sec": 88.416667
+      },
+      {
+       "decode_index": 2977,
+       "source_time_sec": 88.433333
+      },
+      {
+       "decode_index": 2978,
+       "source_time_sec": 88.45
+      },
+      {
+       "decode_index": 2979,
+       "source_time_sec": 88.483333
+      },
+      {
+       "decode_index": 2980,
+       "source_time_sec": 88.5
+      },
+      {
+       "decode_index": 2981,
+       "source_time_sec": 88.516667
+      },
+      {
+       "decode_index": 2982,
+       "source_time_sec": 88.55
+      },
+      {
+       "decode_index": 2983,
+       "source_time_sec": 88.583333
+      },
+      {
+       "decode_index": 2984,
+       "source_time_sec": 88.616667
+      },
+      {
+       "decode_index": 2985,
+       "source_time_sec": 88.633333
+      },
+      {
+       "decode_index": 2986,
+       "source_time_sec": 88.65
+      }
+     ],
+     "ball_boxes_xyxy": [
+      [
+       1544,
+       488,
+       1585,
+       530
+      ],
+      [
+       1544,
+       488,
+       1586,
+       530
+      ],
+      [
+       1545,
+       488,
+       1586,
+       530
+      ],
+      [
+       1545,
+       471,
+       1584,
+       510
+      ],
+      [
+       1545,
+       471,
+       1584,
+       510
+      ],
+      [
+       1549,
+       430,
+       1587,
+       470
+      ],
+      [
+       1548,
+       407,
+       1584,
+       448
+      ],
+      [
+       1547,
+       386,
+       1584,
+       425
+      ],
+      [
+       1547,
+       369,
+       1581,
+       404
+      ],
+      [
+       1547,
+       369,
+       1581,
+       404
+      ],
+      [
+       1546,
+       354,
+       1578,
+       386
+      ],
+      [
+       1543,
+       332,
+       1579,
+       369
+      ],
+      [
+       1543,
+       332,
+       1579,
+       369
+      ],
+      [
+       1539,
+       314,
+       1576,
+       351
+      ],
+      [
+       1537,
+       301,
+       1574,
+       338
+      ],
+      [
+       1537,
+       301,
+       1574,
+       338
+      ],
+      [
+       1535,
+       289,
+       1572,
+       325
+      ],
+      [
+       1535,
+       282,
+       1570,
+       318
+      ],
+      [
+       1535,
+       282,
+       1570,
+       318
+      ],
+      [
+       1534,
+       276,
+       1567,
+       310
+      ],
+      [
+       1534,
+       276,
+       1566,
+       310
+      ],
+      [
+       1534,
+       276,
+       1566,
+       310
+      ],
+      [
+       1532,
+       268,
+       1565,
+       305
+      ],
+      [
+       1529,
+       260,
+       1561,
+       295
+      ],
+      [
+       1529,
+       260,
+       1561,
+       295
+      ],
+      [
+       1525,
+       255,
+       1555,
+       291
+      ],
+      [
+       1521,
+       258,
+       1549,
+       292
+      ],
+      [
+       1519,
+       263,
+       1547,
+       297
+      ],
+      [
+       1516,
+       268,
+       1546,
+       304
+      ],
+      [
+       1516,
+       268,
+       1546,
+       304
+      ],
+      [
+       1516,
+       277,
+       1545,
+       309
+      ],
+      [
+       1513,
+       285,
+       1545,
+       320
+      ],
+      [
+       1513,
+       285,
+       1545,
+       320
+      ],
+      [
+       1506,
+       296,
+       1540,
+       331
+      ],
+      [
+       1504,
+       307,
+       1538,
+       339
+      ],
+      [
+       1502,
+       320,
+       1535,
+       355
+      ],
+      [
+       1502,
+       320,
+       1535,
+       355
+      ],
+      [
+       1502,
+       320,
+       1535,
+       355
+      ],
+      [
+       1498,
+       338,
+       1530,
+       367
+      ],
+      [
+       1473,
+       358,
+       1502,
+       388
+      ],
+      [
+       1473,
+       358,
+       1502,
+       388
+      ],
+      [
+       1493,
+       379,
+       1522,
+       409
+      ],
+      [
+       1487,
+       395,
+       1518,
+       429
+      ],
+      [
+       1487,
+       395,
+       1518,
+       429
+      ],
+      [
+       1483,
+       409,
+       1517,
+       446
+      ],
+      [
+       1481,
+       428,
+       1512,
+       464
+      ],
+      [
+       1481,
+       428,
+       1512,
+       464
+      ],
+      [
+       1481,
+       449,
+       1514,
+       484
+      ],
+      [
+       1480,
+       470,
+       1515,
+       506
+      ],
+      [
+       1480,
+       493,
+       1515,
+       528
+      ],
+      [
+       1480,
+       493,
+       1515,
+       528
+      ],
+      [
+       1480,
+       493,
+       1515,
+       528
+      ],
+      [
+       1481,
+       518,
+       1516,
+       552
+      ]
+     ],
+     "rim_boxes_xyxy": [
+      [
+       1453,
+       348,
+       1540,
+       431
+      ],
+      [
+       1453,
+       348,
+       1540,
+       431
+      ],
+      [
+       1453,
+       348,
+       1540,
+       431
+      ],
+      [
+       1453,
+       348,
+       1540,
+       431
+      ],
+      [
+       1453,
+       348,
+       1540,
+       431
+      ],
+      [
+       1453,
+       348,
+       1540,
+       431
+      ],
+      [
+       1453,
+       348,
+       1540,
+       431
+      ],
+      [
+       1453,
+       348,
+       1540,
+       431
+      ],
+      [
+       1453,
+       348,
+       1540,
+       431
+      ],
+      [
+       1453,
+       348,
+       1540,
+       431
+      ],
+      [
+       1453,
+       348,
+       1540,
+       431
+      ],
+      [
+       1453,
+       348,
+       1540,
+       431
+      ],
+      [
+       1453,
+       348,
+       1540,
+       431
+      ],
+      [
+       1453,
+       348,
+       1540,
+       431
+      ],
+      [
+       1453,
+       348,
+       1540,
+       431
+      ],
+      [
+       1453,
+       348,
+       1540,
+       431
+      ],
+      [
+       1455,
+       348,
+       1542,
+       431
+      ],
+      [
+       1455,
+       348,
+       1542,
+       431
+      ],
+      [
+       1455,
+       348,
+       1542,
+       431
+      ],
+      [
+       1455,
+       348,
+       1542,
+       431
+      ],
+      [
+       1455,
+       348,
+       1542,
+       431
+      ],
+      [
+       1455,
+       348,
+       1542,
+       431
+      ],
+      [
+       1455,
+       348,
+       1542,
+       431
+      ],
+      [
+       1455,
+       348,
+       1542,
+       431
+      ],
+      [
+       1455,
+       348,
+       1542,
+       431
+      ],
+      [
+       1455,
+       348,
+       1542,
+       431
+      ],
+      [
+       1457,
+       348,
+       1544,
+       431
+      ],
+      [
+       1457,
+       348,
+       1544,
+       431
+      ],
+      [
+       1457,
+       348,
+       1544,
+       431
+      ],
+      [
+       1457,
+       348,
+       1544,
+       431
+      ],
+      [
+       1459,
+       348,
+       1546,
+       431
+      ],
+      [
+       1459,
+       348,
+       1546,
+       431
+      ],
+      [
+       1459,
+       348,
+       1546,
+       431
+      ],
+      [
+       1459,
+       348,
+       1546,
+       431
+      ],
+      [
+       1459,
+       348,
+       1546,
+       431
+      ],
+      [
+       1459,
+       348,
+       1546,
+       431
+      ],
+      [
+       1459,
+       348,
+       1546,
+       431
+      ],
+      [
+       1459,
+       348,
+       1546,
+       431
+      ],
+      [
+       1459,
+       348,
+       1546,
+       431
+      ],
+      [
+       1459,
+       348,
+       1546,
+       431
+      ],
+      [
+       1459,
+       348,
+       1546,
+       431
+      ],
+      [
+       1459,
+       348,
+       1546,
+       431
+      ],
+      [
+       1459,
+       348,
+       1546,
+       431
+      ],
+      [
+       1459,
+       348,
+       1546,
+       431
+      ],
+      [
+       1457,
+       348,
+       1549,
+       437
+      ],
+      [
+       1459,
+       348,
+       1551,
+       437
+      ],
+      [
+       1459,
+       348,
+       1551,
+       437
+      ],
+      [
+       1461,
+       348,
+       1553,
+       437
+      ],
+      [
+       1463,
+       348,
+       1555,
+       437
+      ],
+      [
+       1467,
+       348,
+       1559,
+       437
+      ],
+      [
+       1467,
+       348,
+       1559,
+       437
+      ],
+      [
+       1467,
+       348,
+       1559,
+       437
+      ],
+      [
+       1469,
+       348,
+       1561,
+       437
+      ]
+     ],
+     "ball_tracks_file": "artifacts/runs/repro/03_ball_track/ball_tracks.json",
+     "ball_tracks_sha256": "9aa06a51e02935faddcf4f1b3f9bdd733bbe5d386eaf7c4d55cd0992ab05b8e9",
+     "debug_clip": "artifacts/runs/repro/05_shots/clips/cand_0007.mp4"
+    }
+   ],
+   "provenance": [
+    {
+     "stage": "ball_detector",
+     "file": null,
+     "sha256": null,
+     "model_key": "basketball_rfdetr_v13",
+     "variant": "rfdetr-medium",
+     "revision": "13",
+     "weights_sha256": "b736b3d8e66a8c780ca75bff25f37c80cdcd47db4b6292b4edf72d049fde2668",
+     "device": "mps"
+    },
+    {
+     "stage": "hoop_track",
+     "file": "artifacts/runs/repro/01_hoop_track/hoop_track.json",
+     "sha256": "f0769261b2f52852678b7310523b3e6fd45b52cf0c8171dc4991fbc0e4c3fea7",
+     "model_key": null,
+     "variant": null,
+     "revision": null,
+     "weights_sha256": null,
+     "device": null
+    },
+    {
+     "stage": "ball_tracks",
+     "file": "artifacts/runs/repro/03_ball_track/ball_tracks.json",
+     "sha256": "9aa06a51e02935faddcf4f1b3f9bdd733bbe5d386eaf7c4d55cd0992ab05b8e9",
+     "model_key": null,
+     "variant": null,
+     "revision": null,
+     "weights_sha256": null,
+     "device": null
+    },
+    {
+     "stage": "shot_candidates",
+     "file": "artifacts/runs/repro/04_candidates/candidates.json",
+     "sha256": "d80c1d1fdfe6bbb4ac446230ed63faba2d521edb84c5f6c628c265647cb791c8",
+     "model_key": null,
+     "variant": null,
+     "revision": null,
+     "weights_sha256": null,
+     "device": null
+    },
+    {
+     "stage": "shot_rules",
+     "file": "artifacts/runs/repro/05_shots/shots.json",
+     "sha256": "29e81e932933516b98aeecdc76fa6ed58536429442447c6e755a440e6a6e6443",
+     "model_key": null,
+     "variant": null,
+     "revision": null,
+     "weights_sha256": null,
+     "device": null
+    }
+   ],
+   "clip": {
+    "start_sec": 83.343,
+    "end_sec": 90.343
+   },
+   "review_reason": null
+  },
+  {
+   "id": "ev_0006",
+   "status": "missed",
+   "segment_id": "segment_01",
+   "candidate_id": "cand_0008",
+   "merged_candidate_ids": [],
+   "shot_release_sec": null,
+   "rim_crossing_sec": null,
+   "anchor_sec": 112.317,
+   "anchor_type": "closest_observed_rim_approach",
+   "team_id": null,
+   "player_id": null,
+   "points": null,
+   "event_score": 0.835,
+   "score_is_calibrated_probability": false,
+   "reasons": [
+    "above_rim",
+    "entered_rim_zone",
+    "crossed_outside_rim",
+    "exit_outside_net"
+   ],
+   "evidence": [
+    {
+     "kind": "ball_rim_trajectory",
+     "start_sec": 111.317,
+     "end_sec": 113.317,
+     "frame_refs": [
+      {
+       "decode_index": 3766,
+       "source_time_sec": 111.333333
+      },
+      {
+       "decode_index": 3767,
+       "source_time_sec": 111.35
+      },
+      {
+       "decode_index": 3768,
+       "source_time_sec": 111.383333
+      },
+      {
+       "decode_index": 3769,
+       "source_time_sec": 111.4
+      },
+      {
+       "decode_index": 3770,
+       "source_time_sec": 111.416667
+      },
+      {
+       "decode_index": 3771,
+       "source_time_sec": 111.45
+      },
+      {
+       "decode_index": 3772,
+       "source_time_sec": 111.466667
+      },
+      {
+       "decode_index": 3773,
+       "source_time_sec": 111.483333
+      },
+      {
+       "decode_index": 3774,
+       "source_time_sec": 111.516667
+      },
+      {
+       "decode_index": 3775,
+       "source_time_sec": 111.533333
+      },
+      {
+       "decode_index": 3776,
+       "source_time_sec": 111.55
+      },
+      {
+       "decode_index": 3777,
+       "source_time_sec": 111.583333
+      },
+      {
+       "decode_index": 3778,
+       "source_time_sec": 111.6
+      },
+      {
+       "decode_index": 3779,
+       "source_time_sec": 111.616667
+      },
+      {
+       "decode_index": 3783,
+       "source_time_sec": 111.716667
+      },
+      {
+       "decode_index": 3785,
+       "source_time_sec": 111.75
+      },
+      {
+       "decode_index": 3786,
+       "source_time_sec": 111.783333
+      },
+      {
+       "decode_index": 3787,
+       "source_time_sec": 111.8
+      },
+      {
+       "decode_index": 3788,
+       "source_time_sec": 111.816667
+      },
+      {
+       "decode_index": 3793,
+       "source_time_sec": 111.983333
+      },
+      {
+       "decode_index": 3794,
+       "source_time_sec": 112.016667
+      },
+      {
+       "decode_index": 3795,
+       "source_time_sec": 112.05
+      },
+      {
+       "decode_index": 3796,
+       "source_time_sec": 112.083333
+      },
+      {
+       "decode_index": 3797,
+       "source_time_sec": 112.116667
+      },
+      {
+       "decode_index": 3798,
+       "source_time_sec": 112.15
+      },
+      {
+       "decode_index": 3799,
+       "source_time_sec": 112.183333
+      },
+      {
+       "decode_index": 3800,
+       "source_time_sec": 112.216667
+      },
+      {
+       "decode_index": 3801,
+       "source_time_sec": 112.25
+      },
+      {
+       "decode_index": 3802,
+       "source_time_sec": 112.283333
+      },
+      {
+       "decode_index": 3803,
+       "source_time_sec": 112.316667
+      },
+      {
+       "decode_index": 3804,
+       "source_time_sec": 112.35
+      },
+      {
+       "decode_index": 3805,
+       "source_time_sec": 112.383333
+      },
+      {
+       "decode_index": 3806,
+       "source_time_sec": 112.416667
+      },
+      {
+       "decode_index": 3807,
+       "source_time_sec": 112.45
+      },
+      {
+       "decode_index": 3808,
+       "source_time_sec": 112.483333
+      },
+      {
+       "decode_index": 3809,
+       "source_time_sec": 112.516667
+      },
+      {
+       "decode_index": 3810,
+       "source_time_sec": 112.55
+      },
+      {
+       "decode_index": 3811,
+       "source_time_sec": 112.583333
+      },
+      {
+       "decode_index": 3812,
+       "source_time_sec": 112.616667
+      },
+      {
+       "decode_index": 3813,
+       "source_time_sec": 112.65
+      },
+      {
+       "decode_index": 3814,
+       "source_time_sec": 112.683333
+      },
+      {
+       "decode_index": 3816,
+       "source_time_sec": 112.75
+      },
+      {
+       "decode_index": 3819,
+       "source_time_sec": 112.85
+      },
+      {
+       "decode_index": 3820,
+       "source_time_sec": 112.883333
+      },
+      {
+       "decode_index": 3821,
+       "source_time_sec": 112.916667
+      },
+      {
+       "decode_index": 3822,
+       "source_time_sec": 112.95
+      }
+     ],
+     "ball_boxes_xyxy": [
+      [
+       1599,
+       232,
+       1635,
+       276
+      ],
+      [
+       1592,
+       207,
+       1631,
+       252
+      ],
+      [
+       1586,
+       185,
+       1627,
+       230
+      ],
+      [
+       1586,
+       185,
+       1627,
+       230
+      ],
+      [
+       1581,
+       165,
+       1622,
+       207
+      ],
+      [
+       1579,
+       146,
+       1618,
+       184
+      ],
+      [
+       1579,
+       146,
+       1618,
+       184
+      ],
+      [
+       1578,
+       128,
+       1617,
+       171
+      ],
+      [
+       1576,
+       115,
+       1614,
+       159
+      ],
+      [
+       1576,
+       115,
+       1614,
+       159
+      ],
+      [
+       1572,
+       109,
+       1612,
+       148
+      ],
+      [
+       1572,
+       109,
+       1612,
+       148
+      ],
+      [
+       1572,
+       109,
+       1612,
+       148
+      ],
+      [
+       1571,
+       108,
+       1612,
+       134
+      ],
+      [
+       218,
+       513,
+       313,
+       653
+      ],
+      [
+       223,
+       513,
+       312,
+       642
+      ],
+      [
+       225,
+       512,
+       306,
+       629
+      ],
+      [
+       225,
+       512,
+       306,
+       630
+      ],
+      [
+       225,
+       512,
+       308,
+       634
+      ],
+      [
+       1546,
+       112,
+       1578,
+       150
+      ],
+      [
+       1543,
+       120,
+       1576,
+       161
+      ],
+      [
+       1541,
+       134,
+       1573,
+       169
+      ],
+      [
+       1541,
+       134,
+       1573,
+       169
+      ],
+      [
+       1527,
+       142,
+       1565,
+       180
+      ],
+      [
+       1502,
+       167,
+       1538,
+       205
+      ],
+      [
+       1487,
+       180,
+       1523,
+       216
+      ],
+      [
+       1474,
+       195,
+       1509,
+       232
+      ],
+      [
+       1460,
+       211,
+       1495,
+       248
+      ],
+      [
+       1445,
+       230,
+       1479,
+       266
+      ],
+      [
+       1435,
+       241,
+       1466,
+       279
+      ],
+      [
+       1420,
+       245,
+       1450,
+       280
+      ],
+      [
+       1403,
+       247,
+       1437,
+       282
+      ],
+      [
+       1388,
+       254,
+       1421,
+       289
+      ],
+      [
+       1376,
+       261,
+       1407,
+       297
+      ],
+      [
+       1359,
+       269,
+       1393,
+       307
+      ],
+      [
+       1359,
+       269,
+       1393,
+       307
+      ],
+      [
+       1343,
+       279,
+       1377,
+       317
+      ],
+      [
+       1314,
+       305,
+       1348,
+       339
+      ],
+      [
+       1297,
+       319,
+       1332,
+       355
+      ],
+      [
+       1284,
+       336,
+       1316,
+       373
+      ],
+      [
+       1266,
+       355,
+       1301,
+       391
+      ],
+      [
+       1246,
+       368,
+       1283,
+       404
+      ],
+      [
+       1275,
+       366,
+       1312,
+       402
+      ],
+      [
+       1275,
+       368,
+       1309,
+       402
+      ],
+      [
+       1275,
+       368,
+       1309,
+       402
+      ],
+      [
+       1271,
+       381,
+       1302,
+       410
+      ]
+     ],
+     "rim_boxes_xyxy": [
+      [
+       1426,
+       253,
+       1516,
+       339
+      ],
+      [
+       1426,
+       253,
+       1516,
+       339
+      ],
+      [
+       1426,
+       253,
+       1516,
+       339
+      ],
+      [
+       1426,
+       253,
+       1516,
+       339
+      ],
+      [
+       1426,
+       253,
+       1516,
+       339
+      ],
+      [
+       1426,
+       253,
+       1516,
+       339
+      ],
+      [
+       1426,
+       253,
+       1516,
+       339
+      ],
+      [
+       1426,
+       253,
+       1516,
+       339
+      ],
+      [
+       1426,
+       253,
+       1516,
+       339
+      ],
+      [
+       1426,
+       253,
+       1516,
+       339
+      ],
+      [
+       1426,
+       253,
+       1516,
+       339
+      ],
+      [
+       1426,
+       253,
+       1516,
+       339
+      ],
+      [
+       1426,
+       253,
+       1516,
+       339
+      ],
+      [
+       1426,
+       253,
+       1516,
+       339
+      ],
+      [
+       1426,
+       253,
+       1516,
+       339
+      ],
+      [
+       1426,
+       253,
+       1516,
+       339
+      ],
+      [
+       1426,
+       253,
+       1516,
+       339
+      ],
+      [
+       1426,
+       253,
+       1516,
+       339
+      ],
+      [
+       1426,
+       253,
+       1516,
+       339
+      ],
+      [
+       1426,
+       253,
+       1516,
+       339
+      ],
+      [
+       1426,
+       253,
+       1516,
+       339
+      ],
+      [
+       1426,
+       253,
+       1516,
+       339
+      ],
+      [
+       1426,
+       253,
+       1516,
+       339
+      ],
+      [
+       1426,
+       253,
+       1516,
+       339
+      ],
+      [
+       1426,
+       253,
+       1516,
+       339
+      ],
+      [
+       1426,
+       253,
+       1516,
+       339
+      ],
+      [
+       1426,
+       253,
+       1516,
+       339
+      ],
+      [
+       1426,
+       253,
+       1516,
+       339
+      ],
+      [
+       1426,
+       253,
+       1516,
+       339
+      ],
+      [
+       1426,
+       253,
+       1516,
+       339
+      ],
+      [
+       1426,
+       253,
+       1516,
+       339
+      ],
+      [
+       1428,
+       253,
+       1518,
+       339
+      ],
+      [
+       1428,
+       253,
+       1518,
+       339
+      ],
+      [
+       1428,
+       253,
+       1518,
+       339
+      ],
+      [
+       1428,
+       253,
+       1518,
+       339
+      ],
+      [
+       1428,
+       253,
+       1518,
+       339
+      ],
+      [
+       1428,
+       253,
+       1518,
+       339
+      ],
+      [
+       1428,
+       253,
+       1518,
+       339
+      ],
+      [
+       1428,
+       253,
+       1518,
+       339
+      ],
+      [
+       1428,
+       253,
+       1518,
+       339
+      ],
+      [
+       1428,
+       253,
+       1518,
+       339
+      ],
+      [
+       1428,
+       253,
+       1518,
+       339
+      ],
+      [
+       1428,
+       253,
+       1518,
+       339
+      ],
+      [
+       1428,
+       253,
+       1518,
+       339
+      ],
+      [
+       1428,
+       253,
+       1518,
+       339
+      ],
+      [
+       1428,
+       253,
+       1518,
+       339
+      ]
+     ],
+     "ball_tracks_file": "artifacts/runs/repro/03_ball_track/ball_tracks.json",
+     "ball_tracks_sha256": "9aa06a51e02935faddcf4f1b3f9bdd733bbe5d386eaf7c4d55cd0992ab05b8e9",
+     "debug_clip": "artifacts/runs/repro/05_shots/clips/cand_0008.mp4"
+    }
+   ],
+   "provenance": [
+    {
+     "stage": "ball_detector",
+     "file": null,
+     "sha256": null,
+     "model_key": "basketball_rfdetr_v13",
+     "variant": "rfdetr-medium",
+     "revision": "13",
+     "weights_sha256": "b736b3d8e66a8c780ca75bff25f37c80cdcd47db4b6292b4edf72d049fde2668",
+     "device": "mps"
+    },
+    {
+     "stage": "hoop_track",
+     "file": "artifacts/runs/repro/01_hoop_track/hoop_track.json",
+     "sha256": "f0769261b2f52852678b7310523b3e6fd45b52cf0c8171dc4991fbc0e4c3fea7",
+     "model_key": null,
+     "variant": null,
+     "revision": null,
+     "weights_sha256": null,
+     "device": null
+    },
+    {
+     "stage": "ball_tracks",
+     "file": "artifacts/runs/repro/03_ball_track/ball_tracks.json",
+     "sha256": "9aa06a51e02935faddcf4f1b3f9bdd733bbe5d386eaf7c4d55cd0992ab05b8e9",
+     "model_key": null,
+     "variant": null,
+     "revision": null,
+     "weights_sha256": null,
+     "device": null
+    },
+    {
+     "stage": "shot_candidates",
+     "file": "artifacts/runs/repro/04_candidates/candidates.json",
+     "sha256": "d80c1d1fdfe6bbb4ac446230ed63faba2d521edb84c5f6c628c265647cb791c8",
+     "model_key": null,
+     "variant": null,
+     "revision": null,
+     "weights_sha256": null,
+     "device": null
+    },
+    {
+     "stage": "shot_rules",
+     "file": "artifacts/runs/repro/05_shots/shots.json",
+     "sha256": "29e81e932933516b98aeecdc76fa6ed58536429442447c6e755a440e6a6e6443",
+     "model_key": null,
+     "variant": null,
+     "revision": null,
+     "weights_sha256": null,
+     "device": null
+    }
+   ],
+   "clip": {
+    "start_sec": 107.317,
+    "end_sec": 114.317
+   },
+   "review_reason": null
+  },
+  {
+   "id": "ev_0007",
+   "status": "missed",
+   "segment_id": "segment_01",
+   "candidate_id": "cand_0009",
+   "merged_candidate_ids": [],
+   "shot_release_sec": null,
+   "rim_crossing_sec": null,
+   "anchor_sec": 122.717,
+   "anchor_type": "closest_observed_rim_approach",
+   "team_id": null,
+   "player_id": null,
+   "points": null,
+   "event_score": 0.803,
+   "score_is_calibrated_probability": false,
+   "reasons": [
+    "above_rim",
+    "entered_rim_zone",
+    "crossed_outside_rim",
+    "exit_outside_net"
+   ],
+   "evidence": [
+    {
+     "kind": "ball_rim_trajectory",
+     "start_sec": 121.717,
+     "end_sec": 123.717,
+     "frame_refs": [
+      {
+       "decode_index": 4150,
+       "source_time_sec": 121.75
+      },
+      {
+       "decode_index": 4151,
+       "source_time_sec": 121.766667
+      },
+      {
+       "decode_index": 4152,
+       "source_time_sec": 121.783333
+      },
+      {
+       "decode_index": 4153,
+       "source_time_sec": 121.816667
+      },
+      {
+       "decode_index": 4154,
+       "source_time_sec": 121.833333
+      },
+      {
+       "decode_index": 4155,
+       "source_time_sec": 121.85
+      },
+      {
+       "decode_index": 4156,
+       "source_time_sec": 121.883333
+      },
+      {
+       "decode_index": 4157,
+       "source_time_sec": 121.9
+      },
+      {
+       "decode_index": 4158,
+       "source_time_sec": 121.916667
+      },
+      {
+       "decode_index": 4159,
+       "source_time_sec": 121.95
+      },
+      {
+       "decode_index": 4160,
+       "source_time_sec": 121.966667
+      },
+      {
+       "decode_index": 4162,
+       "source_time_sec": 122.016667
+      },
+      {
+       "decode_index": 4163,
+       "source_time_sec": 122.05
+      },
+      {
+       "decode_index": 4164,
+       "source_time_sec": 122.083333
+      },
+      {
+       "decode_index": 4165,
+       "source_time_sec": 122.116667
+      },
+      {
+       "decode_index": 4166,
+       "source_time_sec": 122.15
+      },
+      {
+       "decode_index": 4167,
+       "source_time_sec": 122.183333
+      },
+      {
+       "decode_index": 4168,
+       "source_time_sec": 122.216667
+      },
+      {
+       "decode_index": 4169,
+       "source_time_sec": 122.25
+      },
+      {
+       "decode_index": 4170,
+       "source_time_sec": 122.283333
+      },
+      {
+       "decode_index": 4171,
+       "source_time_sec": 122.316667
+      },
+      {
+       "decode_index": 4172,
+       "source_time_sec": 122.35
+      },
+      {
+       "decode_index": 4173,
+       "source_time_sec": 122.383333
+      },
+      {
+       "decode_index": 4175,
+       "source_time_sec": 122.45
+      },
+      {
+       "decode_index": 4178,
+       "source_time_sec": 122.55
+      },
+      {
+       "decode_index": 4179,
+       "source_time_sec": 122.583333
+      },
+      {
+       "decode_index": 4180,
+       "source_time_sec": 122.616667
+      },
+      {
+       "decode_index": 4181,
+       "source_time_sec": 122.65
+      },
+      {
+       "decode_index": 4182,
+       "source_time_sec": 122.683333
+      },
+      {
+       "decode_index": 4183,
+       "source_time_sec": 122.716667
+      },
+      {
+       "decode_index": 4184,
+       "source_time_sec": 122.75
+      },
+      {
+       "decode_index": 4185,
+       "source_time_sec": 122.783333
+      },
+      {
+       "decode_index": 4186,
+       "source_time_sec": 122.816667
+      },
+      {
+       "decode_index": 4187,
+       "source_time_sec": 122.85
+      },
+      {
+       "decode_index": 4188,
+       "source_time_sec": 122.883333
+      },
+      {
+       "decode_index": 4189,
+       "source_time_sec": 122.916667
+      },
+      {
+       "decode_index": 4190,
+       "source_time_sec": 122.95
+      },
+      {
+       "decode_index": 4191,
+       "source_time_sec": 122.983333
+      },
+      {
+       "decode_index": 4192,
+       "source_time_sec": 123.016667
+      },
+      {
+       "decode_index": 4193,
+       "source_time_sec": 123.05
+      },
+      {
+       "decode_index": 4194,
+       "source_time_sec": 123.083333
+      },
+      {
+       "decode_index": 4195,
+       "source_time_sec": 123.115
+      },
+      {
+       "decode_index": 4198,
+       "source_time_sec": 123.215
+      },
+      {
+       "decode_index": 4199,
+       "source_time_sec": 123.248333
+      },
+      {
+       "decode_index": 4200,
+       "source_time_sec": 123.281667
+      },
+      {
+       "decode_index": 4202,
+       "source_time_sec": 123.348333
+      },
+      {
+       "decode_index": 4203,
+       "source_time_sec": 123.381667
+      },
+      {
+       "decode_index": 4204,
+       "source_time_sec": 123.415
+      },
+      {
+       "decode_index": 4205,
+       "source_time_sec": 123.448333
+      },
+      {
+       "decode_index": 4206,
+       "source_time_sec": 123.481667
+      },
+      {
+       "decode_index": 4207,
+       "source_time_sec": 123.515
+      },
+      {
+       "decode_index": 4208,
+       "source_time_sec": 123.548333
+      },
+      {
+       "decode_index": 4209,
+       "source_time_sec": 123.581667
+      },
+      {
+       "decode_index": 4210,
+       "source_time_sec": 123.615
+      },
+      {
+       "decode_index": 4211,
+       "source_time_sec": 123.648333
+      },
+      {
+       "decode_index": 4212,
+       "source_time_sec": 123.681667
+      },
+      {
+       "decode_index": 4213,
+       "source_time_sec": 123.715
+      }
+     ],
+     "ball_boxes_xyxy": [
+      [
+       1049,
+       206,
+       1085,
+       251
+      ],
+      [
+       1049,
+       206,
+       1085,
+       251
+      ],
+      [
+       1036,
+       187,
+       1072,
+       230
+      ],
+      [
+       1021,
+       170,
+       1059,
+       213
+      ],
+      [
+       1021,
+       170,
+       1059,
+       213
+      ],
+      [
+       1005,
+       155,
+       1043,
+       198
+      ],
+      [
+       988,
+       143,
+       1029,
+       186
+      ],
+      [
+       988,
+       143,
+       1029,
+       186
+      ],
+      [
+       977,
+       131,
+       1014,
+       176
+      ],
+      [
+       962,
+       123,
+       1000,
+       164
+      ],
+      [
+       961,
+       123,
+       1000,
+       164
+      ],
+      [
+       934,
+       113,
+       972,
+       152
+      ],
+      [
+       923,
+       110,
+       959,
+       148
+      ],
+      [
+       923,
+       110,
+       959,
+       148
+      ],
+      [
+       911,
+       109,
+       948,
+       146
+      ],
+      [
+       884,
+       109,
+       922,
+       147
+      ],
+      [
+       874,
+       109,
+       910,
+       149
+      ],
+      [
+       864,
+       112,
+       900,
+       153
+      ],
+      [
+       850,
+       119,
+       887,
+       158
+      ],
+      [
+       838,
+       124,
+       876,
+       164
+      ],
+      [
+       830,
+       133,
+       867,
+       171
+      ],
+      [
+       821,
+       143,
+       855,
+       182
+      ],
+      [
+       811,
+       155,
+       845,
+       194
+      ],
+      [
+       792,
+       180,
+       824,
+       217
+      ],
+      [
+       770,
+       213,
+       805,
+       250
+      ],
+      [
+       754,
+       250,
+       785,
+       287
+      ],
+      [
+       745,
+       268,
+       779,
+       308
+      ],
+      [
+       737,
+       291,
+       769,
+       326
+      ],
+      [
+       727,
+       316,
+       758,
+       351
+      ],
+      [
+       730,
+       329,
+       758,
+       356
+      ],
+      [
+       738,
+       328,
+       771,
+       359
+      ],
+      [
+       738,
+       325,
+       766,
+       356
+      ],
+      [
+       732,
+       312,
+       760,
+       345
+      ],
+      [
+       732,
+       303,
+       762,
+       337
+      ],
+      [
+       732,
+       303,
+       762,
+       337
+      ],
+      [
+       732,
+       296,
+       760,
+       331
+      ],
+      [
+       745,
+       293,
+       776,
+       326
+      ],
+      [
+       754,
+       295,
+       785,
+       328
+      ],
+      [
+       761,
+       297,
+       792,
+       331
+      ],
+      [
+       770,
+       306,
+       800,
+       336
+      ],
+      [
+       779,
+       311,
+       806,
+       344
+      ],
+      [
+       785,
+       320,
+       811,
+       350
+      ],
+      [
+       798,
+       317,
+       829,
+       348
+      ],
+      [
+       802,
+       317,
+       833,
+       348
+      ],
+      [
+       802,
+       317,
+       833,
+       348
+      ],
+      [
+       818,
+       331,
+       846,
+       360
+      ],
+      [
+       823,
+       334,
+       850,
+       366
+      ],
+      [
+       827,
+       341,
+       854,
+       375
+      ],
+      [
+       832,
+       347,
+       858,
+       382
+      ],
+      [
+       829,
+       358,
+       862,
+       395
+      ],
+      [
+       834,
+       374,
+       867,
+       407
+      ],
+      [
+       835,
+       383,
+       870,
+       419
+      ],
+      [
+       840,
+       398,
+       873,
+       434
+      ],
+      [
+       843,
+       416,
+       878,
+       451
+      ],
+      [
+       839,
+       419,
+       872,
+       454
+      ],
+      [
+       829,
+       417,
+       862,
+       453
+      ],
+      [
+       829,
+       417,
+       862,
+       453
+      ]
+     ],
+     "rim_boxes_xyxy": [
+      [
+       691,
+       334,
+       784,
+       424
+      ],
+      [
+       691,
+       334,
+       784,
+       424
+      ],
+      [
+       693,
+       334,
+       786,
+       424
+      ],
+      [
+       693,
+       334,
+       786,
+       424
+      ],
+      [
+       693,
+       334,
+       786,
+       424
+      ],
+      [
+       693,
+       334,
+       786,
+       424
+      ],
+      [
+       693,
+       334,
+       786,
+       424
+      ],
+      [
+       693,
+       334,
+       786,
+       424
+      ],
+      [
+       693,
+       334,
+       786,
+       424
+      ],
+      [
+       693,
+       334,
+       786,
+       424
+      ],
+      [
+       693,
+       334,
+       786,
+       424
+      ],
+      [
+       693,
+       334,
+       786,
+       424
+      ],
+      [
+       693,
+       334,
+       786,
+       424
+      ],
+      [
+       693,
+       334,
+       786,
+       424
+      ],
+      [
+       693,
+       334,
+       786,
+       424
+      ],
+      [
+       693,
+       334,
+       786,
+       424
+      ],
+      [
+       693,
+       334,
+       786,
+       424
+      ],
+      [
+       693,
+       334,
+       786,
+       424
+      ],
+      [
+       693,
+       334,
+       786,
+       424
+      ],
+      [
+       693,
+       334,
+       786,
+       424
+      ],
+      [
+       693,
+       334,
+       786,
+       424
+      ],
+      [
+       693,
+       334,
+       786,
+       424
+      ],
+      [
+       693,
+       334,
+       786,
+       424
+      ],
+      [
+       693,
+       334,
+       786,
+       424
+      ],
+      [
+       693,
+       334,
+       786,
+       424
+      ],
+      [
+       693,
+       334,
+       786,
+       424
+      ],
+      [
+       693,
+       334,
+       786,
+       424
+      ],
+      [
+       693,
+       334,
+       786,
+       424
+      ],
+      [
+       693,
+       334,
+       786,
+       424
+      ],
+      [
+       693,
+       334,
+       786,
+       424
+      ],
+      [
+       693,
+       334,
+       786,
+       424
+      ],
+      [
+       693,
+       334,
+       786,
+       424
+      ],
+      [
+       699,
+       334,
+       792,
+       424
+      ],
+      [
+       705,
+       334,
+       798,
+       424
+      ],
+      [
+       705,
+       334,
+       798,
+       424
+      ],
+      [
+       713,
+       334,
+       806,
+       424
+      ],
+      [
+       723,
+       334,
+       816,
+       424
+      ],
+      [
+       723,
+       334,
+       816,
+       424
+      ],
+      [
+       723,
+       334,
+       816,
+       424
+      ],
+      [
+       723,
+       334,
+       816,
+       424
+      ],
+      [
+       723,
+       334,
+       816,
+       424
+      ],
+      [
+       723,
+       334,
+       816,
+       424
+      ],
+      [
+       723,
+       334,
+       816,
+       424
+      ],
+      [
+       723,
+       334,
+       816,
+       424
+      ],
+      [
+       723,
+       334,
+       816,
+       424
+      ],
+      [
+       723,
+       334,
+       816,
+       424
+      ],
+      [
+       723,
+       334,
+       816,
+       424
+      ],
+      [
+       723,
+       334,
+       816,
+       424
+      ],
+      [
+       723,
+       334,
+       816,
+       424
+      ],
+      [
+       723,
+       334,
+       816,
+       424
+      ],
+      [
+       723,
+       334,
+       816,
+       424
+      ],
+      [
+       723,
+       334,
+       816,
+       424
+      ],
+      [
+       723,
+       334,
+       816,
+       424
+      ],
+      [
+       723,
+       334,
+       816,
+       424
+      ],
+      [
+       721,
+       334,
+       814,
+       424
+      ],
+      [
+       721,
+       334,
+       814,
+       424
+      ],
+      [
+       721,
+       334,
+       814,
+       424
+      ]
+     ],
+     "ball_tracks_file": "artifacts/runs/repro/03_ball_track/ball_tracks.json",
+     "ball_tracks_sha256": "9aa06a51e02935faddcf4f1b3f9bdd733bbe5d386eaf7c4d55cd0992ab05b8e9",
+     "debug_clip": "artifacts/runs/repro/05_shots/clips/cand_0009.mp4"
+    }
+   ],
+   "provenance": [
+    {
+     "stage": "ball_detector",
+     "file": null,
+     "sha256": null,
+     "model_key": "basketball_rfdetr_v13",
+     "variant": "rfdetr-medium",
+     "revision": "13",
+     "weights_sha256": "b736b3d8e66a8c780ca75bff25f37c80cdcd47db4b6292b4edf72d049fde2668",
+     "device": "mps"
+    },
+    {
+     "stage": "hoop_track",
+     "file": "artifacts/runs/repro/01_hoop_track/hoop_track.json",
+     "sha256": "f0769261b2f52852678b7310523b3e6fd45b52cf0c8171dc4991fbc0e4c3fea7",
+     "model_key": null,
+     "variant": null,
+     "revision": null,
+     "weights_sha256": null,
+     "device": null
+    },
+    {
+     "stage": "ball_tracks",
+     "file": "artifacts/runs/repro/03_ball_track/ball_tracks.json",
+     "sha256": "9aa06a51e02935faddcf4f1b3f9bdd733bbe5d386eaf7c4d55cd0992ab05b8e9",
+     "model_key": null,
+     "variant": null,
+     "revision": null,
+     "weights_sha256": null,
+     "device": null
+    },
+    {
+     "stage": "shot_candidates",
+     "file": "artifacts/runs/repro/04_candidates/candidates.json",
+     "sha256": "d80c1d1fdfe6bbb4ac446230ed63faba2d521edb84c5f6c628c265647cb791c8",
+     "model_key": null,
+     "variant": null,
+     "revision": null,
+     "weights_sha256": null,
+     "device": null
+    },
+    {
+     "stage": "shot_rules",
+     "file": "artifacts/runs/repro/05_shots/shots.json",
+     "sha256": "29e81e932933516b98aeecdc76fa6ed58536429442447c6e755a440e6a6e6443",
+     "model_key": null,
+     "variant": null,
+     "revision": null,
+     "weights_sha256": null,
+     "device": null
+    }
+   ],
+   "clip": {
+    "start_sec": 117.717,
+    "end_sec": 124.717
+   },
+   "review_reason": null
+  },
+  {
+   "id": "ev_0008",
+   "status": "made",
+   "segment_id": "segment_01",
+   "candidate_id": "cand_0010",
+   "merged_candidate_ids": [],
+   "shot_release_sec": null,
+   "rim_crossing_sec": 144.374,
+   "anchor_sec": 144.374,
+   "anchor_type": "observed_rim_crossing",
+   "team_id": null,
+   "player_id": null,
+   "points": null,
+   "event_score": 0.803,
+   "score_is_calibrated_probability": false,
+   "reasons": [
+    "above_rim",
+    "entered_rim_zone",
+    "crossed_through_rim",
+    "exit_through_net"
+   ],
+   "evidence": [
+    {
+     "kind": "ball_rim_trajectory",
+     "start_sec": 143.374,
+     "end_sec": 145.374,
+     "frame_refs": [
+      {
+       "decode_index": 4887,
+       "source_time_sec": 143.381667
+      },
+      {
+       "decode_index": 4888,
+       "source_time_sec": 143.415
+      },
+      {
+       "decode_index": 4889,
+       "source_time_sec": 143.448333
+      },
+      {
+       "decode_index": 4890,
+       "source_time_sec": 143.481667
+      },
+      {
+       "decode_index": 4891,
+       "source_time_sec": 143.515
+      },
+      {
+       "decode_index": 4893,
+       "source_time_sec": 143.581667
+      },
+      {
+       "decode_index": 4894,
+       "source_time_sec": 143.615
+      },
+      {
+       "decode_index": 4895,
+       "source_time_sec": 143.648333
+      },
+      {
+       "decode_index": 4896,
+       "source_time_sec": 143.681667
+      },
+      {
+       "decode_index": 4897,
+       "source_time_sec": 143.715
+      },
+      {
+       "decode_index": 4898,
+       "source_time_sec": 143.748333
+      },
+      {
+       "decode_index": 4899,
+       "source_time_sec": 143.781667
+      },
+      {
+       "decode_index": 4907,
+       "source_time_sec": 144.048333
+      },
+      {
+       "decode_index": 4908,
+       "source_time_sec": 144.081667
+      },
+      {
+       "decode_index": 4909,
+       "source_time_sec": 144.115
+      },
+      {
+       "decode_index": 4910,
+       "source_time_sec": 144.148333
+      },
+      {
+       "decode_index": 4911,
+       "source_time_sec": 144.181667
+      },
+      {
+       "decode_index": 4912,
+       "source_time_sec": 144.215
+      },
+      {
+       "decode_index": 4913,
+       "source_time_sec": 144.248333
+      },
+      {
+       "decode_index": 4914,
+       "source_time_sec": 144.281667
+      },
+      {
+       "decode_index": 4915,
+       "source_time_sec": 144.315
+      },
+      {
+       "decode_index": 4919,
+       "source_time_sec": 144.448333
+      },
+      {
+       "decode_index": 4925,
+       "source_time_sec": 144.648333
+      },
+      {
+       "decode_index": 4926,
+       "source_time_sec": 144.681667
+      },
+      {
+       "decode_index": 4927,
+       "source_time_sec": 144.715
+      },
+      {
+       "decode_index": 4928,
+       "source_time_sec": 144.748333
+      },
+      {
+       "decode_index": 4929,
+       "source_time_sec": 144.781667
+      },
+      {
+       "decode_index": 4930,
+       "source_time_sec": 144.815
+      },
+      {
+       "decode_index": 4931,
+       "source_time_sec": 144.848333
+      },
+      {
+       "decode_index": 4932,
+       "source_time_sec": 144.881667
+      },
+      {
+       "decode_index": 4933,
+       "source_time_sec": 144.915
+      },
+      {
+       "decode_index": 4934,
+       "source_time_sec": 144.948333
+      },
+      {
+       "decode_index": 4935,
+       "source_time_sec": 144.981667
+      },
+      {
+       "decode_index": 4936,
+       "source_time_sec": 145.015
+      },
+      {
+       "decode_index": 4937,
+       "source_time_sec": 145.048333
+      },
+      {
+       "decode_index": 4938,
+       "source_time_sec": 145.081667
+      }
+     ],
+     "ball_boxes_xyxy": [
+      [
+       910,
+       279,
+       946,
+       315
+      ],
+      [
+       932,
+       258,
+       964,
+       293
+      ],
+      [
+       949,
+       237,
+       982,
+       274
+      ],
+      [
+       972,
+       220,
+       1005,
+       256
+      ],
+      [
+       988,
+       204,
+       1021,
+       238
+      ],
+      [
+       1032,
+       178,
+       1066,
+       213
+      ],
+      [
+       1053,
+       163,
+       1084,
+       202
+      ],
+      [
+       1077,
+       153,
+       1112,
+       190
+      ],
+      [
+       1095,
+       144,
+       1128,
+       183
+      ],
+      [
+       1118,
+       136,
+       1153,
+       174
+      ],
+      [
+       1118,
+       136,
+       1153,
+       174
+      ],
+      [
+       1137,
+       130,
+       1174,
+       168
+      ],
+      [
+       1331,
+       149,
+       1364,
+       185
+      ],
+      [
+       1352,
+       156,
+       1386,
+       196
+      ],
+      [
+       1375,
+       170,
+       1409,
+       209
+      ],
+      [
+       1396,
+       181,
+       1429,
+       219
+      ],
+      [
+       1420,
+       198,
+       1452,
+       234
+      ],
+      [
+       1420,
+       198,
+       1452,
+       234
+      ],
+      [
+       1441,
+       213,
+       1471,
+       246
+      ],
+      [
+       1488,
+       250,
+       1517,
+       284
+      ],
+      [
+       1485,
+       257,
+       1518,
+       291
+      ],
+      [
+       1457,
+       278,
+       1489,
+       313
+      ],
+      [
+       1454,
+       299,
+       1487,
+       331
+      ],
+      [
+       1456,
+       303,
+       1487,
+       338
+      ],
+      [
+       1459,
+       308,
+       1492,
+       345
+      ],
+      [
+       1461,
+       315,
+       1495,
+       354
+      ],
+      [
+       1464,
+       329,
+       1497,
+       364
+      ],
+      [
+       1468,
+       342,
+       1502,
+       375
+      ],
+      [
+       1470,
+       356,
+       1503,
+       390
+      ],
+      [
+       1472,
+       367,
+       1505,
+       403
+      ],
+      [
+       1473,
+       384,
+       1508,
+       420
+      ],
+      [
+       1475,
+       402,
+       1511,
+       438
+      ],
+      [
+       1478,
+       419,
+       1513,
+       456
+      ],
+      [
+       1481,
+       441,
+       1514,
+       478
+      ],
+      [
+       1481,
+       441,
+       1514,
+       478
+      ],
+      [
+       1484,
+       461,
+       1514,
+       497
+      ]
+     ],
+     "rim_boxes_xyxy": [
+      [
+       1442,
+       256,
+       1541,
+       350
+      ],
+      [
+       1442,
+       256,
+       1541,
+       350
+      ],
+      [
+       1442,
+       256,
+       1541,
+       350
+      ],
+      [
+       1454,
+       257,
+       1545,
+       344
+      ],
+      [
+       1442,
+       256,
+       1541,
+       350
+      ],
+      [
+       1442,
+       256,
+       1541,
+       350
+      ],
+      [
+       1442,
+       256,
+       1541,
+       350
+      ],
+      [
+       1456,
+       257,
+       1547,
+       344
+      ],
+      [
+       1456,
+       257,
+       1547,
+       344
+      ],
+      [
+       1456,
+       257,
+       1547,
+       344
+      ],
+      [
+       1456,
+       257,
+       1547,
+       344
+      ],
+      [
+       1456,
+       257,
+       1547,
+       344
+      ],
+      [
+       1442,
+       258,
+       1541,
+       352
+      ],
+      [
+       1442,
+       258,
+       1541,
+       352
+      ],
+      [
+       1442,
+       258,
+       1541,
+       352
+      ],
+      [
+       1454,
+       259,
+       1545,
+       346
+      ],
+      [
+       1442,
+       258,
+       1541,
+       352
+      ],
+      [
+       1454,
+       259,
+       1545,
+       346
+      ],
+      [
+       1454,
+       259,
+       1545,
+       346
+      ],
+      [
+       1442,
+       260,
+       1541,
+       354
+      ],
+      [
+       1454,
+       261,
+       1545,
+       348
+      ],
+      [
+       1444,
+       260,
+       1543,
+       354
+      ],
+      [
+       1454,
+       261,
+       1545,
+       348
+      ],
+      [
+       1454,
+       261,
+       1545,
+       348
+      ],
+      [
+       1442,
+       260,
+       1541,
+       354
+      ],
+      [
+       1442,
+       260,
+       1541,
+       354
+      ],
+      [
+       1442,
+       260,
+       1541,
+       354
+      ],
+      [
+       1444,
+       260,
+       1543,
+       354
+      ],
+      [
+       1444,
+       260,
+       1543,
+       354
+      ],
+      [
+       1444,
+       260,
+       1543,
+       354
+      ],
+      [
+       1444,
+       260,
+       1543,
+       354
+      ],
+      [
+       1444,
+       260,
+       1543,
+       354
+      ],
+      [
+       1444,
+       260,
+       1543,
+       354
+      ],
+      [
+       1444,
+       260,
+       1543,
+       354
+      ],
+      [
+       1456,
+       261,
+       1547,
+       348
+      ],
+      [
+       1456,
+       261,
+       1547,
+       348
+      ]
+     ],
+     "ball_tracks_file": "artifacts/runs/repro/03_ball_track/ball_tracks.json",
+     "ball_tracks_sha256": "9aa06a51e02935faddcf4f1b3f9bdd733bbe5d386eaf7c4d55cd0992ab05b8e9",
+     "debug_clip": "artifacts/runs/repro/05_shots/clips/cand_0010.mp4"
+    }
+   ],
+   "provenance": [
+    {
+     "stage": "ball_detector",
+     "file": null,
+     "sha256": null,
+     "model_key": "basketball_rfdetr_v13",
+     "variant": "rfdetr-medium",
+     "revision": "13",
+     "weights_sha256": "b736b3d8e66a8c780ca75bff25f37c80cdcd47db4b6292b4edf72d049fde2668",
+     "device": "mps"
+    },
+    {
+     "stage": "hoop_track",
+     "file": "artifacts/runs/repro/01_hoop_track/hoop_track.json",
+     "sha256": "f0769261b2f52852678b7310523b3e6fd45b52cf0c8171dc4991fbc0e4c3fea7",
+     "model_key": null,
+     "variant": null,
+     "revision": null,
+     "weights_sha256": null,
+     "device": null
+    },
+    {
+     "stage": "ball_tracks",
+     "file": "artifacts/runs/repro/03_ball_track/ball_tracks.json",
+     "sha256": "9aa06a51e02935faddcf4f1b3f9bdd733bbe5d386eaf7c4d55cd0992ab05b8e9",
+     "model_key": null,
+     "variant": null,
+     "revision": null,
+     "weights_sha256": null,
+     "device": null
+    },
+    {
+     "stage": "shot_candidates",
+     "file": "artifacts/runs/repro/04_candidates/candidates.json",
+     "sha256": "d80c1d1fdfe6bbb4ac446230ed63faba2d521edb84c5f6c628c265647cb791c8",
+     "model_key": null,
+     "variant": null,
+     "revision": null,
+     "weights_sha256": null,
+     "device": null
+    },
+    {
+     "stage": "shot_rules",
+     "file": "artifacts/runs/repro/05_shots/shots.json",
+     "sha256": "29e81e932933516b98aeecdc76fa6ed58536429442447c6e755a440e6a6e6443",
+     "model_key": null,
+     "variant": null,
+     "revision": null,
+     "weights_sha256": null,
+     "device": null
+    }
+   ],
+   "clip": {
+    "start_sec": 139.374,
+    "end_sec": 146.374
+   },
+   "review_reason": null
+  },
+  {
+   "id": "ev_0009",
+   "status": "made",
+   "segment_id": "segment_01",
+   "candidate_id": "cand_0012",
+   "merged_candidate_ids": [],
+   "shot_release_sec": null,
+   "rim_crossing_sec": 163.023,
+   "anchor_sec": 163.023,
+   "anchor_type": "observed_rim_crossing",
+   "team_id": null,
+   "player_id": null,
+   "points": null,
+   "event_score": 0.67,
+   "score_is_calibrated_probability": false,
+   "reasons": [
+    "above_rim",
+    "entered_rim_zone",
+    "bounced_up",
+    "crossed_through_rim",
+    "exit_through_net"
+   ],
+   "evidence": [
+    {
+     "kind": "ball_rim_trajectory",
+     "start_sec": 162.023,
+     "end_sec": 164.023,
+     "frame_refs": [
+      {
+       "decode_index": 5519,
+       "source_time_sec": 162.215
+      },
+      {
+       "decode_index": 5520,
+       "source_time_sec": 162.248333
+      },
+      {
+       "decode_index": 5521,
+       "source_time_sec": 162.281667
+      },
+      {
+       "decode_index": 5522,
+       "source_time_sec": 162.315
+      },
+      {
+       "decode_index": 5523,
+       "source_time_sec": 162.348333
+      },
+      {
+       "decode_index": 5524,
+       "source_time_sec": 162.381667
+      },
+      {
+       "decode_index": 5525,
+       "source_time_sec": 162.415
+      },
+      {
+       "decode_index": 5526,
+       "source_time_sec": 162.448333
+      },
+      {
+       "decode_index": 5527,
+       "source_time_sec": 162.481667
+      },
+      {
+       "decode_index": 5528,
+       "source_time_sec": 162.515
+      },
+      {
+       "decode_index": 5529,
+       "source_time_sec": 162.548333
+      },
+      {
+       "decode_index": 5530,
+       "source_time_sec": 162.581667
+      },
+      {
+       "decode_index": 5531,
+       "source_time_sec": 162.615
+      },
+      {
+       "decode_index": 5532,
+       "source_time_sec": 162.648333
+      },
+      {
+       "decode_index": 5533,
+       "source_time_sec": 162.681667
+      },
+      {
+       "decode_index": 5534,
+       "source_time_sec": 162.715
+      },
+      {
+       "decode_index": 5535,
+       "source_time_sec": 162.748333
+      },
+      {
+       "decode_index": 5536,
+       "source_time_sec": 162.781667
+      },
+      {
+       "decode_index": 5537,
+       "source_time_sec": 162.815
+      },
+      {
+       "decode_index": 5538,
+       "source_time_sec": 162.848333
+      },
+      {
+       "decode_index": 5539,
+       "source_time_sec": 162.881667
+      },
+      {
+       "decode_index": 5540,
+       "source_time_sec": 162.915
+      },
+      {
+       "decode_index": 5541,
+       "source_time_sec": 162.948333
+      },
+      {
+       "decode_index": 5542,
+       "source_time_sec": 162.981667
+      },
+      {
+       "decode_index": 5545,
+       "source_time_sec": 163.081667
+      },
+      {
+       "decode_index": 5546,
+       "source_time_sec": 163.115
+      },
+      {
+       "decode_index": 5547,
+       "source_time_sec": 163.148333
+      },
+      {
+       "decode_index": 5548,
+       "source_time_sec": 163.181667
+      },
+      {
+       "decode_index": 5549,
+       "source_time_sec": 163.215
+      },
+      {
+       "decode_index": 5550,
+       "source_time_sec": 163.248333
+      },
+      {
+       "decode_index": 5551,
+       "source_time_sec": 163.281667
+      },
+      {
+       "decode_index": 5552,
+       "source_time_sec": 163.315
+      },
+      {
+       "decode_index": 5553,
+       "source_time_sec": 163.348333
+      },
+      {
+       "decode_index": 5554,
+       "source_time_sec": 163.381667
+      }
+     ],
+     "ball_boxes_xyxy": [
+      [
+       1139,
+       476,
+       1170,
+       512
+      ],
+      [
+       1136,
+       456,
+       1164,
+       493
+      ],
+      [
+       1136,
+       455,
+       1165,
+       489
+      ],
+      [
+       1126,
+       434,
+       1158,
+       470
+      ],
+      [
+       1109,
+       399,
+       1140,
+       432
+      ],
+      [
+       1101,
+       380,
+       1131,
+       415
+      ],
+      [
+       1093,
+       367,
+       1125,
+       401
+      ],
+      [
+       1088,
+       353,
+       1116,
+       386
+      ],
+      [
+       1075,
+       340,
+       1108,
+       374
+      ],
+      [
+       1069,
+       327,
+       1096,
+       358
+      ],
+      [
+       1059,
+       318,
+       1088,
+       349
+      ],
+      [
+       1050,
+       307,
+       1079,
+       339
+      ],
+      [
+       1043,
+       300,
+       1072,
+       332
+      ],
+      [
+       1043,
+       300,
+       1072,
+       332
+      ],
+      [
+       1042,
+       295,
+       1072,
+       329
+      ],
+      [
+       1042,
+       291,
+       1073,
+       328
+      ],
+      [
+       1041,
+       291,
+       1073,
+       326
+      ],
+      [
+       1039,
+       292,
+       1072,
+       329
+      ],
+      [
+       1040,
+       296,
+       1071,
+       331
+      ],
+      [
+       1043,
+       302,
+       1073,
+       335
+      ],
+      [
+       1041,
+       306,
+       1072,
+       339
+      ],
+      [
+       1042,
+       312,
+       1072,
+       346
+      ],
+      [
+       1040,
+       324,
+       1072,
+       355
+      ],
+      [
+       1040,
+       332,
+       1066,
+       360
+      ],
+      [
+       1022,
+       357,
+       1051,
+       387
+      ],
+      [
+       1022,
+       357,
+       1051,
+       387
+      ],
+      [
+       1019,
+       372,
+       1051,
+       403
+      ],
+      [
+       1010,
+       390,
+       1040,
+       423
+      ],
+      [
+       1007,
+       402,
+       1037,
+       434
+      ],
+      [
+       1003,
+       413,
+       1035,
+       446
+      ],
+      [
+       998,
+       427,
+       1031,
+       461
+      ],
+      [
+       996,
+       441,
+       1028,
+       476
+      ],
+      [
+       991,
+       457,
+       1025,
+       492
+      ],
+      [
+       989,
+       478,
+       1021,
+       510
+      ]
+     ],
+     "rim_boxes_xyxy": [
+      [
+       989,
+       335,
+       1077,
+       419
+      ],
+      [
+       989,
+       335,
+       1077,
+       419
+      ],
+      [
+       989,
+       335,
+       1077,
+       419
+      ],
+      [
+       989,
+       335,
+       1077,
+       419
+      ],
+      [
+       989,
+       335,
+       1077,
+       419
+      ],
+      [
+       989,
+       335,
+       1077,
+       419
+      ],
+      [
+       989,
+       335,
+       1077,
+       419
+      ],
+      [
+       989,
+       335,
+       1077,
+       419
+      ],
+      [
+       989,
+       335,
+       1077,
+       419
+      ],
+      [
+       989,
+       335,
+       1077,
+       419
+      ],
+      [
+       989,
+       335,
+       1077,
+       419
+      ],
+      [
+       988,
+       336,
+       1075,
+       419
+      ],
+      [
+       988,
+       336,
+       1075,
+       419
+      ],
+      [
+       989,
+       335,
+       1077,
+       419
+      ],
+      [
+       989,
+       335,
+       1077,
+       419
+      ],
+      [
+       988,
+       336,
+       1075,
+       419
+      ],
+      [
+       988,
+       336,
+       1075,
+       419
+      ],
+      [
+       989,
+       335,
+       1077,
+       419
+      ],
+      [
+       989,
+       335,
+       1077,
+       419
+      ],
+      [
+       989,
+       335,
+       1077,
+       419
+      ],
+      [
+       989,
+       335,
+       1077,
+       419
+      ],
+      [
+       989,
+       335,
+       1077,
+       419
+      ],
+      [
+       989,
+       335,
+       1077,
+       419
+      ],
+      [
+       990,
+       336,
+       1077,
+       419
+      ],
+      [
+       990,
+       336,
+       1077,
+       419
+      ],
+      [
+       990,
+       336,
+       1077,
+       419
+      ],
+      [
+       990,
+       336,
+       1077,
+       419
+      ],
+      [
+       994,
+       336,
+       1081,
+       419
+      ],
+      [
+       994,
+       336,
+       1081,
+       419
+      ],
+      [
+       994,
+       336,
+       1081,
+       419
+      ],
+      [
+       994,
+       336,
+       1081,
+       419
+      ],
+      [
+       994,
+       336,
+       1081,
+       419
+      ],
+      [
+       994,
+       336,
+       1081,
+       419
+      ],
+      [
+       994,
+       336,
+       1081,
+       419
+      ]
+     ],
+     "ball_tracks_file": "artifacts/runs/repro/03_ball_track/ball_tracks.json",
+     "ball_tracks_sha256": "9aa06a51e02935faddcf4f1b3f9bdd733bbe5d386eaf7c4d55cd0992ab05b8e9",
+     "debug_clip": "artifacts/runs/repro/05_shots/clips/cand_0012.mp4"
+    }
+   ],
+   "provenance": [
+    {
+     "stage": "ball_detector",
+     "file": null,
+     "sha256": null,
+     "model_key": "basketball_rfdetr_v13",
+     "variant": "rfdetr-medium",
+     "revision": "13",
+     "weights_sha256": "b736b3d8e66a8c780ca75bff25f37c80cdcd47db4b6292b4edf72d049fde2668",
+     "device": "mps"
+    },
+    {
+     "stage": "hoop_track",
+     "file": "artifacts/runs/repro/01_hoop_track/hoop_track.json",
+     "sha256": "f0769261b2f52852678b7310523b3e6fd45b52cf0c8171dc4991fbc0e4c3fea7",
+     "model_key": null,
+     "variant": null,
+     "revision": null,
+     "weights_sha256": null,
+     "device": null
+    },
+    {
+     "stage": "ball_tracks",
+     "file": "artifacts/runs/repro/03_ball_track/ball_tracks.json",
+     "sha256": "9aa06a51e02935faddcf4f1b3f9bdd733bbe5d386eaf7c4d55cd0992ab05b8e9",
+     "model_key": null,
+     "variant": null,
+     "revision": null,
+     "weights_sha256": null,
+     "device": null
+    },
+    {
+     "stage": "shot_candidates",
+     "file": "artifacts/runs/repro/04_candidates/candidates.json",
+     "sha256": "d80c1d1fdfe6bbb4ac446230ed63faba2d521edb84c5f6c628c265647cb791c8",
+     "model_key": null,
+     "variant": null,
+     "revision": null,
+     "weights_sha256": null,
+     "device": null
+    },
+    {
+     "stage": "shot_rules",
+     "file": "artifacts/runs/repro/05_shots/shots.json",
+     "sha256": "29e81e932933516b98aeecdc76fa6ed58536429442447c6e755a440e6a6e6443",
+     "model_key": null,
+     "variant": null,
+     "revision": null,
+     "weights_sha256": null,
+     "device": null
+    }
+   ],
+   "clip": {
+    "start_sec": 158.023,
+    "end_sec": 165.023
+   },
+   "review_reason": null
+  }
+ ]
+}

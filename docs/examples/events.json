@@ -1,30 +1,34 @@
 {
- "schema_version": "1.0",
+ "schema_version": "1.1",
  "source_video": {
   "id": "56c2401a02c71922",
   "path": "data/raw/game.mp4",
   "duration_sec": 175.18099
  },
  "run": {
-  "id": "06_events",
-  "created_at_utc": "2026-10-13T20:33:42+00:00",
+  "id": "09_events",
+  "created_at_utc": "2026-12-26T18:03:56+00:00",
   "config_snapshot": "config_snapshot.yaml",
   "inputs": [
    {
-    "path": "artifacts/runs/repro/05_shots/shots.json",
-    "sha256": "29e81e932933516b98aeecdc76fa6ed58536429442447c6e755a440e6a6e6443"
+    "path": "artifacts/runs/demo_run/07_shots/shots.json",
+    "sha256": "378a03b46c9d3d93847d69611ce76640a7caeb6df594f491ce3268462855fce2"
    },
    {
-    "path": "artifacts/runs/repro/04_candidates/candidates.json",
-    "sha256": "d80c1d1fdfe6bbb4ac446230ed63faba2d521edb84c5f6c628c265647cb791c8"
+    "path": "artifacts/runs/task_030_run/06_candidates/candidates.json",
+    "sha256": "a12dcb4398f4f0f3ff7931784037c9ae2efa4a38f5d5014c53870dba654b863a"
    },
    {
-    "path": "artifacts/runs/repro/01_hoop_track/hoop_track.json",
-    "sha256": "f0769261b2f52852678b7310523b3e6fd45b52cf0c8171dc4991fbc0e4c3fea7"
+    "path": "artifacts/runs/task_030_run/01_hoop_track/hoop_track.json",
+    "sha256": "41ef8d94a4a40df662d0cc4f4980d3050c98f10127818301e6f0c623888a8ef9"
    },
    {
-    "path": "artifacts/runs/repro/03_ball_track/ball_tracks.json",
-    "sha256": "9aa06a51e02935faddcf4f1b3f9bdd733bbe5d386eaf7c4d55cd0992ab05b8e9"
+    "path": "artifacts/runs/task_030_run/03_ball_track/ball_tracks.json",
+    "sha256": "009ef79d0a205648cd9d93047ebeafc1c2e34c6b462425fb6bd02b0a4520bf81"
+   },
+   {
+    "path": "artifacts/runs/demo_run/08_shooters/shooters.json",
+    "sha256": "d6b43339612b93201bd60d0e9bcea1fd2de04b9a291706c8f89cc9a45dbe1b33"
    }
   ]
  },
@@ -39,8 +43,8 @@
    "rim_crossing_sec": 19.495,
    "anchor_sec": 19.495,
    "anchor_type": "observed_rim_crossing",
-   "team_id": null,
-   "player_id": null,
+   "team_id": "team_a",
+   "player_id": "team_a#0",
    "points": null,
    "event_score": 0.854,
    "score_is_calibrated_probability": false,
@@ -1021,9 +1025,9 @@
        355
       ]
      ],
-     "ball_tracks_file": "artifacts/runs/repro/03_ball_track/ball_tracks.json",
-     "ball_tracks_sha256": "9aa06a51e02935faddcf4f1b3f9bdd733bbe5d386eaf7c4d55cd0992ab05b8e9",
-     "debug_clip": "artifacts/runs/repro/05_shots/clips/cand_0001.mp4"
+     "ball_tracks_file": "artifacts/runs/task_030_run/03_ball_track/ball_tracks.json",
+     "ball_tracks_sha256": "009ef79d0a205648cd9d93047ebeafc1c2e34c6b462425fb6bd02b0a4520bf81",
+     "debug_clip": "artifacts/runs/demo_run/07_shots/clips/cand_0001.mp4"
     }
    ],
    "provenance": [
@@ -1039,8 +1043,8 @@
     },
     {
      "stage": "hoop_track",
-     "file": "artifacts/runs/repro/01_hoop_track/hoop_track.json",
-     "sha256": "f0769261b2f52852678b7310523b3e6fd45b52cf0c8171dc4991fbc0e4c3fea7",
+     "file": "artifacts/runs/task_030_run/01_hoop_track/hoop_track.json",
+     "sha256": "41ef8d94a4a40df662d0cc4f4980d3050c98f10127818301e6f0c623888a8ef9",
      "model_key": null,
      "variant": null,
      "revision": null,
@@ -1049,8 +1053,8 @@
     },
     {
      "stage": "ball_tracks",
-     "file": "artifacts/runs/repro/03_ball_track/ball_tracks.json",
-     "sha256": "9aa06a51e02935faddcf4f1b3f9bdd733bbe5d386eaf7c4d55cd0992ab05b8e9",
+     "file": "artifacts/runs/task_030_run/03_ball_track/ball_tracks.json",
+     "sha256": "009ef79d0a205648cd9d93047ebeafc1c2e34c6b462425fb6bd02b0a4520bf81",
      "model_key": null,
      "variant": null,
      "revision": null,
@@ -1059,8 +1063,8 @@
     },
     {
      "stage": "shot_candidates",
-     "file": "artifacts/runs/repro/04_candidates/candidates.json",
-     "sha256": "d80c1d1fdfe6bbb4ac446230ed63faba2d521edb84c5f6c628c265647cb791c8",
+     "file": "artifacts/runs/task_030_run/06_candidates/candidates.json",
+     "sha256": "a12dcb4398f4f0f3ff7931784037c9ae2efa4a38f5d5014c53870dba654b863a",
      "model_key": null,
      "variant": null,
      "revision": null,
@@ -1069,8 +1073,8 @@
     },
     {
      "stage": "shot_rules",
-     "file": "artifacts/runs/repro/05_shots/shots.json",
-     "sha256": "29e81e932933516b98aeecdc76fa6ed58536429442447c6e755a440e6a6e6443",
+     "file": "artifacts/runs/demo_run/07_shots/shots.json",
+     "sha256": "378a03b46c9d3d93847d69611ce76640a7caeb6df594f491ce3268462855fce2",
      "model_key": null,
      "variant": null,
      "revision": null,
@@ -1082,7 +1086,52 @@
     "start_sec": 14.495,
     "end_sec": 21.495
    },
-   "review_reason": null
+   "review_reason": null,
+   "shooter": {
+    "track_id": 52,
+    "team_id": "team_a",
+    "jersey_number": "0",
+    "player_name": null,
+    "method": "ball_ascent_holder (D042)",
+    "attribution_score": null,
+    "team_score": null,
+    "jersey_score": null,
+    "score_is_calibrated_probability": false,
+    "evidence_frames": [
+     {
+      "decode_index": 682,
+      "source_time_sec": 18.783333,
+      "player_box_xyxy": [
+       663,
+       481,
+       789,
+       773
+      ]
+     }
+    ],
+    "provenance": [
+     {
+      "stage": "shooter_attribution",
+      "file": "artifacts/runs/demo_run/08_shooters/shooters.json",
+      "sha256": "d6b43339612b93201bd60d0e9bcea1fd2de04b9a291706c8f89cc9a45dbe1b33",
+      "model_key": null,
+      "variant": null,
+      "revision": null,
+      "weights_sha256": null,
+      "device": null
+     },
+     {
+      "stage": "player_identities",
+      "file": "artifacts/runs/demo_run/05_player_identities/tracked_points.json",
+      "sha256": "b84671b5a34d43961e0faeccb4c8b7dd931ef47f8d44b7ed578a55ae8b3d4d64",
+      "model_key": null,
+      "variant": null,
+      "revision": null,
+      "weights_sha256": null,
+      "device": null
+     }
+    ]
+   }
   },
   {
    "id": "ev_0002",
@@ -1094,7 +1143,7 @@
    "rim_crossing_sec": null,
    "anchor_sec": 44.15,
    "anchor_type": "closest_observed_rim_approach",
-   "team_id": null,
+   "team_id": "team_b",
    "player_id": null,
    "points": null,
    "event_score": 0.657,
@@ -1501,9 +1550,9 @@
        425
       ]
      ],
-     "ball_tracks_file": "artifacts/runs/repro/03_ball_track/ball_tracks.json",
-     "ball_tracks_sha256": "9aa06a51e02935faddcf4f1b3f9bdd733bbe5d386eaf7c4d55cd0992ab05b8e9",
-     "debug_clip": "artifacts/runs/repro/05_shots/clips/cand_0003.mp4"
+     "ball_tracks_file": "artifacts/runs/task_030_run/03_ball_track/ball_tracks.json",
+     "ball_tracks_sha256": "009ef79d0a205648cd9d93047ebeafc1c2e34c6b462425fb6bd02b0a4520bf81",
+     "debug_clip": "artifacts/runs/demo_run/07_shots/clips/cand_0003.mp4"
     }
    ],
    "provenance": [
@@ -1519,8 +1568,8 @@
     },
     {
      "stage": "hoop_track",
-     "file": "artifacts/runs/repro/01_hoop_track/hoop_track.json",
-     "sha256": "f0769261b2f52852678b7310523b3e6fd45b52cf0c8171dc4991fbc0e4c3fea7",
+     "file": "artifacts/runs/task_030_run/01_hoop_track/hoop_track.json",
+     "sha256": "41ef8d94a4a40df662d0cc4f4980d3050c98f10127818301e6f0c623888a8ef9",
      "model_key": null,
      "variant": null,
      "revision": null,
@@ -1529,8 +1578,8 @@
     },
     {
      "stage": "ball_tracks",
-     "file": "artifacts/runs/repro/03_ball_track/ball_tracks.json",
-     "sha256": "9aa06a51e02935faddcf4f1b3f9bdd733bbe5d386eaf7c4d55cd0992ab05b8e9",
+     "file": "artifacts/runs/task_030_run/03_ball_track/ball_tracks.json",
+     "sha256": "009ef79d0a205648cd9d93047ebeafc1c2e34c6b462425fb6bd02b0a4520bf81",
      "model_key": null,
      "variant": null,
      "revision": null,
@@ -1539,8 +1588,8 @@
     },
     {
      "stage": "shot_candidates",
-     "file": "artifacts/runs/repro/04_candidates/candidates.json",
-     "sha256": "d80c1d1fdfe6bbb4ac446230ed63faba2d521edb84c5f6c628c265647cb791c8",
+     "file": "artifacts/runs/task_030_run/06_candidates/candidates.json",
+     "sha256": "a12dcb4398f4f0f3ff7931784037c9ae2efa4a38f5d5014c53870dba654b863a",
      "model_key": null,
      "variant": null,
      "revision": null,
@@ -1549,8 +1598,8 @@
     },
     {
      "stage": "shot_rules",
-     "file": "artifacts/runs/repro/05_shots/shots.json",
-     "sha256": "29e81e932933516b98aeecdc76fa6ed58536429442447c6e755a440e6a6e6443",
+     "file": "artifacts/runs/demo_run/07_shots/shots.json",
+     "sha256": "378a03b46c9d3d93847d69611ce76640a7caeb6df594f491ce3268462855fce2",
      "model_key": null,
      "variant": null,
      "revision": null,
@@ -1562,7 +1611,52 @@
     "start_sec": 39.15,
     "end_sec": 46.15
    },
-   "review_reason": null
+   "review_reason": null,
+   "shooter": {
+    "track_id": 150,
+    "team_id": "team_b",
+    "jersey_number": null,
+    "player_name": null,
+    "method": "ball_ascent_holder (D042)",
+    "attribution_score": null,
+    "team_score": null,
+    "jersey_score": null,
+    "score_is_calibrated_probability": false,
+    "evidence_frames": [
+     {
+      "decode_index": 1452,
+      "source_time_sec": 42.916667,
+      "player_box_xyxy": [
+       1398,
+       437,
+       1471,
+       680
+      ]
+     }
+    ],
+    "provenance": [
+     {
+      "stage": "shooter_attribution",
+      "file": "artifacts/runs/demo_run/08_shooters/shooters.json",
+      "sha256": "d6b43339612b93201bd60d0e9bcea1fd2de04b9a291706c8f89cc9a45dbe1b33",
+      "model_key": null,
+      "variant": null,
+      "revision": null,
+      "weights_sha256": null,
+      "device": null
+     },
+     {
+      "stage": "player_identities",
+      "file": "artifacts/runs/demo_run/05_player_identities/tracked_points.json",
+      "sha256": "b84671b5a34d43961e0faeccb4c8b7dd931ef47f8d44b7ed578a55ae8b3d4d64",
+      "model_key": null,
+      "variant": null,
+      "revision": null,
+      "weights_sha256": null,
+      "device": null
+     }
+    ]
+   }
   },
   {
    "id": "ev_0003",
@@ -1574,7 +1668,7 @@
    "rim_crossing_sec": 68.544,
    "anchor_sec": 68.544,
    "anchor_type": "observed_rim_crossing",
-   "team_id": null,
+   "team_id": "team_b",
    "player_id": null,
    "points": null,
    "event_score": null,
@@ -2700,9 +2794,9 @@
        423
       ]
      ],
-     "ball_tracks_file": "artifacts/runs/repro/03_ball_track/ball_tracks.json",
-     "ball_tracks_sha256": "9aa06a51e02935faddcf4f1b3f9bdd733bbe5d386eaf7c4d55cd0992ab05b8e9",
-     "debug_clip": "artifacts/runs/repro/05_shots/clips/cand_0004.mp4"
+     "ball_tracks_file": "artifacts/runs/task_030_run/03_ball_track/ball_tracks.json",
+     "ball_tracks_sha256": "009ef79d0a205648cd9d93047ebeafc1c2e34c6b462425fb6bd02b0a4520bf81",
+     "debug_clip": "artifacts/runs/demo_run/07_shots/clips/cand_0004.mp4"
     }
    ],
    "provenance": [
@@ -2718,8 +2812,8 @@
     },
     {
      "stage": "hoop_track",
-     "file": "artifacts/runs/repro/01_hoop_track/hoop_track.json",
-     "sha256": "f0769261b2f52852678b7310523b3e6fd45b52cf0c8171dc4991fbc0e4c3fea7",
+     "file": "artifacts/runs/task_030_run/01_hoop_track/hoop_track.json",
+     "sha256": "41ef8d94a4a40df662d0cc4f4980d3050c98f10127818301e6f0c623888a8ef9",
      "model_key": null,
      "variant": null,
      "revision": null,
@@ -2728,8 +2822,8 @@
     },
     {
      "stage": "ball_tracks",
-     "file": "artifacts/runs/repro/03_ball_track/ball_tracks.json",
-     "sha256": "9aa06a51e02935faddcf4f1b3f9bdd733bbe5d386eaf7c4d55cd0992ab05b8e9",
+     "file": "artifacts/runs/task_030_run/03_ball_track/ball_tracks.json",
+     "sha256": "009ef79d0a205648cd9d93047ebeafc1c2e34c6b462425fb6bd02b0a4520bf81",
      "model_key": null,
      "variant": null,
      "revision": null,
@@ -2738,8 +2832,8 @@
     },
     {
      "stage": "shot_candidates",
-     "file": "artifacts/runs/repro/04_candidates/candidates.json",
-     "sha256": "d80c1d1fdfe6bbb4ac446230ed63faba2d521edb84c5f6c628c265647cb791c8",
+     "file": "artifacts/runs/task_030_run/06_candidates/candidates.json",
+     "sha256": "a12dcb4398f4f0f3ff7931784037c9ae2efa4a38f5d5014c53870dba654b863a",
      "model_key": null,
      "variant": null,
      "revision": null,
@@ -2748,8 +2842,8 @@
     },
     {
      "stage": "shot_rules",
-     "file": "artifacts/runs/repro/05_shots/shots.json",
-     "sha256": "29e81e932933516b98aeecdc76fa6ed58536429442447c6e755a440e6a6e6443",
+     "file": "artifacts/runs/demo_run/07_shots/shots.json",
+     "sha256": "378a03b46c9d3d93847d69611ce76640a7caeb6df594f491ce3268462855fce2",
      "model_key": null,
      "variant": null,
      "revision": null,
@@ -2761,7 +2855,52 @@
     "start_sec": 63.544,
     "end_sec": 70.544
    },
-   "review_reason": "the ball crossed the rim height inside the rim but was then seen away from the net"
+   "review_reason": "the ball crossed the rim height inside the rim but was then seen away from the net",
+   "shooter": {
+    "track_id": 213,
+    "team_id": "team_b",
+    "jersey_number": null,
+    "player_name": null,
+    "method": "ball_ascent_holder (D042)",
+    "attribution_score": null,
+    "team_score": null,
+    "jersey_score": null,
+    "score_is_calibrated_probability": false,
+    "evidence_frames": [
+     {
+      "decode_index": 2287,
+      "source_time_sec": 67.733333,
+      "player_box_xyxy": [
+       1140,
+       412,
+       1249,
+       728
+      ]
+     }
+    ],
+    "provenance": [
+     {
+      "stage": "shooter_attribution",
+      "file": "artifacts/runs/demo_run/08_shooters/shooters.json",
+      "sha256": "d6b43339612b93201bd60d0e9bcea1fd2de04b9a291706c8f89cc9a45dbe1b33",
+      "model_key": null,
+      "variant": null,
+      "revision": null,
+      "weights_sha256": null,
+      "device": null
+     },
+     {
+      "stage": "player_identities",
+      "file": "artifacts/runs/demo_run/05_player_identities/tracked_points.json",
+      "sha256": "b84671b5a34d43961e0faeccb4c8b7dd931ef47f8d44b7ed578a55ae8b3d4d64",
+      "model_key": null,
+      "variant": null,
+      "revision": null,
+      "weights_sha256": null,
+      "device": null
+     }
+    ]
+   }
   },
   {
    "id": "ev_0004",
@@ -2773,8 +2912,8 @@
    "rim_crossing_sec": null,
    "anchor_sec": 77.75,
    "anchor_type": "closest_observed_rim_approach",
-   "team_id": null,
-   "player_id": null,
+   "team_id": "team_a",
+   "player_id": "team_a#0",
    "points": null,
    "event_score": null,
    "score_is_calibrated_probability": false,
@@ -3178,9 +3317,9 @@
        356
       ]
      ],
-     "ball_tracks_file": "artifacts/runs/repro/03_ball_track/ball_tracks.json",
-     "ball_tracks_sha256": "9aa06a51e02935faddcf4f1b3f9bdd733bbe5d386eaf7c4d55cd0992ab05b8e9",
-     "debug_clip": "artifacts/runs/repro/05_shots/clips/cand_0005.mp4"
+     "ball_tracks_file": "artifacts/runs/task_030_run/03_ball_track/ball_tracks.json",
+     "ball_tracks_sha256": "009ef79d0a205648cd9d93047ebeafc1c2e34c6b462425fb6bd02b0a4520bf81",
+     "debug_clip": "artifacts/runs/demo_run/07_shots/clips/cand_0005.mp4"
     }
    ],
    "provenance": [
@@ -3196,8 +3335,8 @@
     },
     {
      "stage": "hoop_track",
-     "file": "artifacts/runs/repro/01_hoop_track/hoop_track.json",
-     "sha256": "f0769261b2f52852678b7310523b3e6fd45b52cf0c8171dc4991fbc0e4c3fea7",
+     "file": "artifacts/runs/task_030_run/01_hoop_track/hoop_track.json",
+     "sha256": "41ef8d94a4a40df662d0cc4f4980d3050c98f10127818301e6f0c623888a8ef9",
      "model_key": null,
      "variant": null,
      "revision": null,
@@ -3206,8 +3345,8 @@
     },
     {
      "stage": "ball_tracks",
-     "file": "artifacts/runs/repro/03_ball_track/ball_tracks.json",
-     "sha256": "9aa06a51e02935faddcf4f1b3f9bdd733bbe5d386eaf7c4d55cd0992ab05b8e9",
+     "file": "artifacts/runs/task_030_run/03_ball_track/ball_tracks.json",
+     "sha256": "009ef79d0a205648cd9d93047ebeafc1c2e34c6b462425fb6bd02b0a4520bf81",
      "model_key": null,
      "variant": null,
      "revision": null,
@@ -3216,8 +3355,8 @@
     },
     {
      "stage": "shot_candidates",
-     "file": "artifacts/runs/repro/04_candidates/candidates.json",
-     "sha256": "d80c1d1fdfe6bbb4ac446230ed63faba2d521edb84c5f6c628c265647cb791c8",
+     "file": "artifacts/runs/task_030_run/06_candidates/candidates.json",
+     "sha256": "a12dcb4398f4f0f3ff7931784037c9ae2efa4a38f5d5014c53870dba654b863a",
      "model_key": null,
      "variant": null,
      "revision": null,
@@ -3226,8 +3365,8 @@
     },
     {
      "stage": "shot_rules",
-     "file": "artifacts/runs/repro/05_shots/shots.json",
-     "sha256": "29e81e932933516b98aeecdc76fa6ed58536429442447c6e755a440e6a6e6443",
+     "file": "artifacts/runs/demo_run/07_shots/shots.json",
+     "sha256": "378a03b46c9d3d93847d69611ce76640a7caeb6df594f491ce3268462855fce2",
      "model_key": null,
      "variant": null,
      "revision": null,
@@ -3239,7 +3378,52 @@
     "start_sec": 72.75,
     "end_sec": 79.75
    },
-   "review_reason": "the ball reached the rim area and was not observed again"
+   "review_reason": "the ball reached the rim area and was not observed again",
+   "shooter": {
+    "track_id": 192,
+    "team_id": "team_a",
+    "jersey_number": "0",
+    "player_name": null,
+    "method": "ball_ascent_holder (D042)",
+    "attribution_score": null,
+    "team_score": null,
+    "jersey_score": null,
+    "score_is_calibrated_probability": false,
+    "evidence_frames": [
+     {
+      "decode_index": 2600,
+      "source_time_sec": 76.45,
+      "player_box_xyxy": [
+       1357,
+       457,
+       1490,
+       960
+      ]
+     }
+    ],
+    "provenance": [
+     {
+      "stage": "shooter_attribution",
+      "file": "artifacts/runs/demo_run/08_shooters/shooters.json",
+      "sha256": "d6b43339612b93201bd60d0e9bcea1fd2de04b9a291706c8f89cc9a45dbe1b33",
+      "model_key": null,
+      "variant": null,
+      "revision": null,
+      "weights_sha256": null,
+      "device": null
+     },
+     {
+      "stage": "player_identities",
+      "file": "artifacts/runs/demo_run/05_player_identities/tracked_points.json",
+      "sha256": "b84671b5a34d43961e0faeccb4c8b7dd931ef47f8d44b7ed578a55ae8b3d4d64",
+      "model_key": null,
+      "variant": null,
+      "revision": null,
+      "weights_sha256": null,
+      "device": null
+     }
+    ]
+   }
   },
   {
    "id": "ev_0005",
@@ -4122,9 +4306,9 @@
        437
       ]
      ],
-     "ball_tracks_file": "artifacts/runs/repro/03_ball_track/ball_tracks.json",
-     "ball_tracks_sha256": "9aa06a51e02935faddcf4f1b3f9bdd733bbe5d386eaf7c4d55cd0992ab05b8e9",
-     "debug_clip": "artifacts/runs/repro/05_shots/clips/cand_0007.mp4"
+     "ball_tracks_file": "artifacts/runs/task_030_run/03_ball_track/ball_tracks.json",
+     "ball_tracks_sha256": "009ef79d0a205648cd9d93047ebeafc1c2e34c6b462425fb6bd02b0a4520bf81",
+     "debug_clip": "artifacts/runs/demo_run/07_shots/clips/cand_0007.mp4"
     }
    ],
    "provenance": [
@@ -4140,8 +4324,8 @@
     },
     {
      "stage": "hoop_track",
-     "file": "artifacts/runs/repro/01_hoop_track/hoop_track.json",
-     "sha256": "f0769261b2f52852678b7310523b3e6fd45b52cf0c8171dc4991fbc0e4c3fea7",
+     "file": "artifacts/runs/task_030_run/01_hoop_track/hoop_track.json",
+     "sha256": "41ef8d94a4a40df662d0cc4f4980d3050c98f10127818301e6f0c623888a8ef9",
      "model_key": null,
      "variant": null,
      "revision": null,
@@ -4150,8 +4334,8 @@
     },
     {
      "stage": "ball_tracks",
-     "file": "artifacts/runs/repro/03_ball_track/ball_tracks.json",
-     "sha256": "9aa06a51e02935faddcf4f1b3f9bdd733bbe5d386eaf7c4d55cd0992ab05b8e9",
+     "file": "artifacts/runs/task_030_run/03_ball_track/ball_tracks.json",
+     "sha256": "009ef79d0a205648cd9d93047ebeafc1c2e34c6b462425fb6bd02b0a4520bf81",
      "model_key": null,
      "variant": null,
      "revision": null,
@@ -4160,8 +4344,8 @@
     },
     {
      "stage": "shot_candidates",
-     "file": "artifacts/runs/repro/04_candidates/candidates.json",
-     "sha256": "d80c1d1fdfe6bbb4ac446230ed63faba2d521edb84c5f6c628c265647cb791c8",
+     "file": "artifacts/runs/task_030_run/06_candidates/candidates.json",
+     "sha256": "a12dcb4398f4f0f3ff7931784037c9ae2efa4a38f5d5014c53870dba654b863a",
      "model_key": null,
      "variant": null,
      "revision": null,
@@ -4170,8 +4354,8 @@
     },
     {
      "stage": "shot_rules",
-     "file": "artifacts/runs/repro/05_shots/shots.json",
-     "sha256": "29e81e932933516b98aeecdc76fa6ed58536429442447c6e755a440e6a6e6443",
+     "file": "artifacts/runs/demo_run/07_shots/shots.json",
+     "sha256": "378a03b46c9d3d93847d69611ce76640a7caeb6df594f491ce3268462855fce2",
      "model_key": null,
      "variant": null,
      "revision": null,
@@ -4183,7 +4367,8 @@
     "start_sec": 83.343,
     "end_sec": 90.343
    },
-   "review_reason": null
+   "review_reason": null,
+   "shooter": null
   },
   {
    "id": "ev_0006",
@@ -4195,8 +4380,8 @@
    "rim_crossing_sec": null,
    "anchor_sec": 112.317,
    "anchor_type": "closest_observed_rim_approach",
-   "team_id": null,
-   "player_id": null,
+   "team_id": "team_a",
+   "player_id": "team_a#2",
    "points": null,
    "event_score": 0.835,
    "score_is_calibrated_probability": false,
@@ -4953,9 +5138,9 @@
        339
       ]
      ],
-     "ball_tracks_file": "artifacts/runs/repro/03_ball_track/ball_tracks.json",
-     "ball_tracks_sha256": "9aa06a51e02935faddcf4f1b3f9bdd733bbe5d386eaf7c4d55cd0992ab05b8e9",
-     "debug_clip": "artifacts/runs/repro/05_shots/clips/cand_0008.mp4"
+     "ball_tracks_file": "artifacts/runs/task_030_run/03_ball_track/ball_tracks.json",
+     "ball_tracks_sha256": "009ef79d0a205648cd9d93047ebeafc1c2e34c6b462425fb6bd02b0a4520bf81",
+     "debug_clip": "artifacts/runs/demo_run/07_shots/clips/cand_0008.mp4"
     }
    ],
    "provenance": [
@@ -4971,8 +5156,8 @@
     },
     {
      "stage": "hoop_track",
-     "file": "artifacts/runs/repro/01_hoop_track/hoop_track.json",
-     "sha256": "f0769261b2f52852678b7310523b3e6fd45b52cf0c8171dc4991fbc0e4c3fea7",
+     "file": "artifacts/runs/task_030_run/01_hoop_track/hoop_track.json",
+     "sha256": "41ef8d94a4a40df662d0cc4f4980d3050c98f10127818301e6f0c623888a8ef9",
      "model_key": null,
      "variant": null,
      "revision": null,
@@ -4981,8 +5166,8 @@
     },
     {
      "stage": "ball_tracks",
-     "file": "artifacts/runs/repro/03_ball_track/ball_tracks.json",
-     "sha256": "9aa06a51e02935faddcf4f1b3f9bdd733bbe5d386eaf7c4d55cd0992ab05b8e9",
+     "file": "artifacts/runs/task_030_run/03_ball_track/ball_tracks.json",
+     "sha256": "009ef79d0a205648cd9d93047ebeafc1c2e34c6b462425fb6bd02b0a4520bf81",
      "model_key": null,
      "variant": null,
      "revision": null,
@@ -4991,8 +5176,8 @@
     },
     {
      "stage": "shot_candidates",
-     "file": "artifacts/runs/repro/04_candidates/candidates.json",
-     "sha256": "d80c1d1fdfe6bbb4ac446230ed63faba2d521edb84c5f6c628c265647cb791c8",
+     "file": "artifacts/runs/task_030_run/06_candidates/candidates.json",
+     "sha256": "a12dcb4398f4f0f3ff7931784037c9ae2efa4a38f5d5014c53870dba654b863a",
      "model_key": null,
      "variant": null,
      "revision": null,
@@ -5001,8 +5186,8 @@
     },
     {
      "stage": "shot_rules",
-     "file": "artifacts/runs/repro/05_shots/shots.json",
-     "sha256": "29e81e932933516b98aeecdc76fa6ed58536429442447c6e755a440e6a6e6443",
+     "file": "artifacts/runs/demo_run/07_shots/shots.json",
+     "sha256": "378a03b46c9d3d93847d69611ce76640a7caeb6df594f491ce3268462855fce2",
      "model_key": null,
      "variant": null,
      "revision": null,
@@ -5014,7 +5199,52 @@
     "start_sec": 107.317,
     "end_sec": 114.317
    },
-   "review_reason": null
+   "review_reason": null,
+   "shooter": {
+    "track_id": 310,
+    "team_id": "team_a",
+    "jersey_number": "2",
+    "player_name": null,
+    "method": "ball_ascent_holder (D042)",
+    "attribution_score": null,
+    "team_score": null,
+    "jersey_score": null,
+    "score_is_calibrated_probability": false,
+    "evidence_frames": [
+     {
+      "decode_index": 3763,
+      "source_time_sec": 111.266667,
+      "player_box_xyxy": [
+       1558,
+       367,
+       1661,
+       775
+      ]
+     }
+    ],
+    "provenance": [
+     {
+      "stage": "shooter_attribution",
+      "file": "artifacts/runs/demo_run/08_shooters/shooters.json",
+      "sha256": "d6b43339612b93201bd60d0e9bcea1fd2de04b9a291706c8f89cc9a45dbe1b33",
+      "model_key": null,
+      "variant": null,
+      "revision": null,
+      "weights_sha256": null,
+      "device": null
+     },
+     {
+      "stage": "player_identities",
+      "file": "artifacts/runs/demo_run/05_player_identities/tracked_points.json",
+      "sha256": "b84671b5a34d43961e0faeccb4c8b7dd931ef47f8d44b7ed578a55ae8b3d4d64",
+      "model_key": null,
+      "variant": null,
+      "revision": null,
+      "weights_sha256": null,
+      "device": null
+     }
+    ]
+   }
   },
   {
    "id": "ev_0007",
@@ -5026,8 +5256,8 @@
    "rim_crossing_sec": null,
    "anchor_sec": 122.717,
    "anchor_type": "closest_observed_rim_approach",
-   "team_id": null,
-   "player_id": null,
+   "team_id": "team_b",
+   "player_id": "team_b#22",
    "points": null,
    "event_score": 0.803,
    "score_is_calibrated_probability": false,
@@ -5960,9 +6190,9 @@
        424
       ]
      ],
-     "ball_tracks_file": "artifacts/runs/repro/03_ball_track/ball_tracks.json",
-     "ball_tracks_sha256": "9aa06a51e02935faddcf4f1b3f9bdd733bbe5d386eaf7c4d55cd0992ab05b8e9",
-     "debug_clip": "artifacts/runs/repro/05_shots/clips/cand_0009.mp4"
+     "ball_tracks_file": "artifacts/runs/task_030_run/03_ball_track/ball_tracks.json",
+     "ball_tracks_sha256": "009ef79d0a205648cd9d93047ebeafc1c2e34c6b462425fb6bd02b0a4520bf81",
+     "debug_clip": "artifacts/runs/demo_run/07_shots/clips/cand_0009.mp4"
     }
    ],
    "provenance": [
@@ -5978,8 +6208,8 @@
     },
     {
      "stage": "hoop_track",
-     "file": "artifacts/runs/repro/01_hoop_track/hoop_track.json",
-     "sha256": "f0769261b2f52852678b7310523b3e6fd45b52cf0c8171dc4991fbc0e4c3fea7",
+     "file": "artifacts/runs/task_030_run/01_hoop_track/hoop_track.json",
+     "sha256": "41ef8d94a4a40df662d0cc4f4980d3050c98f10127818301e6f0c623888a8ef9",
      "model_key": null,
      "variant": null,
      "revision": null,
@@ -5988,8 +6218,8 @@
     },
     {
      "stage": "ball_tracks",
-     "file": "artifacts/runs/repro/03_ball_track/ball_tracks.json",
-     "sha256": "9aa06a51e02935faddcf4f1b3f9bdd733bbe5d386eaf7c4d55cd0992ab05b8e9",
+     "file": "artifacts/runs/task_030_run/03_ball_track/ball_tracks.json",
+     "sha256": "009ef79d0a205648cd9d93047ebeafc1c2e34c6b462425fb6bd02b0a4520bf81",
      "model_key": null,
      "variant": null,
      "revision": null,
@@ -5998,8 +6228,8 @@
     },
     {
      "stage": "shot_candidates",
-     "file": "artifacts/runs/repro/04_candidates/candidates.json",
-     "sha256": "d80c1d1fdfe6bbb4ac446230ed63faba2d521edb84c5f6c628c265647cb791c8",
+     "file": "artifacts/runs/task_030_run/06_candidates/candidates.json",
+     "sha256": "a12dcb4398f4f0f3ff7931784037c9ae2efa4a38f5d5014c53870dba654b863a",
      "model_key": null,
      "variant": null,
      "revision": null,
@@ -6008,8 +6238,8 @@
     },
     {
      "stage": "shot_rules",
-     "file": "artifacts/runs/repro/05_shots/shots.json",
-     "sha256": "29e81e932933516b98aeecdc76fa6ed58536429442447c6e755a440e6a6e6443",
+     "file": "artifacts/runs/demo_run/07_shots/shots.json",
+     "sha256": "378a03b46c9d3d93847d69611ce76640a7caeb6df594f491ce3268462855fce2",
      "model_key": null,
      "variant": null,
      "revision": null,
@@ -6021,7 +6251,52 @@
     "start_sec": 117.717,
     "end_sec": 124.717
    },
-   "review_reason": null
+   "review_reason": null,
+   "shooter": {
+    "track_id": 369,
+    "team_id": "team_b",
+    "jersey_number": "22",
+    "player_name": null,
+    "method": "ball_ascent_holder (D042)",
+    "attribution_score": null,
+    "team_score": null,
+    "jersey_score": null,
+    "score_is_calibrated_probability": false,
+    "evidence_frames": [
+     {
+      "decode_index": 4139,
+      "source_time_sec": 121.5,
+      "player_box_xyxy": [
+       1154,
+       503,
+       1268,
+       936
+      ]
+     }
+    ],
+    "provenance": [
+     {
+      "stage": "shooter_attribution",
+      "file": "artifacts/runs/demo_run/08_shooters/shooters.json",
+      "sha256": "d6b43339612b93201bd60d0e9bcea1fd2de04b9a291706c8f89cc9a45dbe1b33",
+      "model_key": null,
+      "variant": null,
+      "revision": null,
+      "weights_sha256": null,
+      "device": null
+     },
+     {
+      "stage": "player_identities",
+      "file": "artifacts/runs/demo_run/05_player_identities/tracked_points.json",
+      "sha256": "b84671b5a34d43961e0faeccb4c8b7dd931ef47f8d44b7ed578a55ae8b3d4d64",
+      "model_key": null,
+      "variant": null,
+      "revision": null,
+      "weights_sha256": null,
+      "device": null
+     }
+    ]
+   }
   },
   {
    "id": "ev_0008",
@@ -6631,9 +6906,9 @@
        348
       ]
      ],
-     "ball_tracks_file": "artifacts/runs/repro/03_ball_track/ball_tracks.json",
-     "ball_tracks_sha256": "9aa06a51e02935faddcf4f1b3f9bdd733bbe5d386eaf7c4d55cd0992ab05b8e9",
-     "debug_clip": "artifacts/runs/repro/05_shots/clips/cand_0010.mp4"
+     "ball_tracks_file": "artifacts/runs/task_030_run/03_ball_track/ball_tracks.json",
+     "ball_tracks_sha256": "009ef79d0a205648cd9d93047ebeafc1c2e34c6b462425fb6bd02b0a4520bf81",
+     "debug_clip": "artifacts/runs/demo_run/07_shots/clips/cand_0010.mp4"
     }
    ],
    "provenance": [
@@ -6649,8 +6924,8 @@
     },
     {
      "stage": "hoop_track",
-     "file": "artifacts/runs/repro/01_hoop_track/hoop_track.json",
-     "sha256": "f0769261b2f52852678b7310523b3e6fd45b52cf0c8171dc4991fbc0e4c3fea7",
+     "file": "artifacts/runs/task_030_run/01_hoop_track/hoop_track.json",
+     "sha256": "41ef8d94a4a40df662d0cc4f4980d3050c98f10127818301e6f0c623888a8ef9",
      "model_key": null,
      "variant": null,
      "revision": null,
@@ -6659,8 +6934,8 @@
     },
     {
      "stage": "ball_tracks",
-     "file": "artifacts/runs/repro/03_ball_track/ball_tracks.json",
-     "sha256": "9aa06a51e02935faddcf4f1b3f9bdd733bbe5d386eaf7c4d55cd0992ab05b8e9",
+     "file": "artifacts/runs/task_030_run/03_ball_track/ball_tracks.json",
+     "sha256": "009ef79d0a205648cd9d93047ebeafc1c2e34c6b462425fb6bd02b0a4520bf81",
      "model_key": null,
      "variant": null,
      "revision": null,
@@ -6669,8 +6944,8 @@
     },
     {
      "stage": "shot_candidates",
-     "file": "artifacts/runs/repro/04_candidates/candidates.json",
-     "sha256": "d80c1d1fdfe6bbb4ac446230ed63faba2d521edb84c5f6c628c265647cb791c8",
+     "file": "artifacts/runs/task_030_run/06_candidates/candidates.json",
+     "sha256": "a12dcb4398f4f0f3ff7931784037c9ae2efa4a38f5d5014c53870dba654b863a",
      "model_key": null,
      "variant": null,
      "revision": null,
@@ -6679,8 +6954,8 @@
     },
     {
      "stage": "shot_rules",
-     "file": "artifacts/runs/repro/05_shots/shots.json",
-     "sha256": "29e81e932933516b98aeecdc76fa6ed58536429442447c6e755a440e6a6e6443",
+     "file": "artifacts/runs/demo_run/07_shots/shots.json",
+     "sha256": "378a03b46c9d3d93847d69611ce76640a7caeb6df594f491ce3268462855fce2",
      "model_key": null,
      "variant": null,
      "revision": null,
@@ -6692,7 +6967,8 @@
     "start_sec": 139.374,
     "end_sec": 146.374
    },
-   "review_reason": null
+   "review_reason": null,
+   "shooter": null
   },
   {
    "id": "ev_0009",
@@ -6704,7 +6980,7 @@
    "rim_crossing_sec": 163.023,
    "anchor_sec": 163.023,
    "anchor_type": "observed_rim_crossing",
-   "team_id": null,
+   "team_id": "team_b",
    "player_id": null,
    "points": null,
    "event_score": 0.67,
@@ -7271,9 +7547,9 @@
        419
       ]
      ],
-     "ball_tracks_file": "artifacts/runs/repro/03_ball_track/ball_tracks.json",
-     "ball_tracks_sha256": "9aa06a51e02935faddcf4f1b3f9bdd733bbe5d386eaf7c4d55cd0992ab05b8e9",
-     "debug_clip": "artifacts/runs/repro/05_shots/clips/cand_0012.mp4"
+     "ball_tracks_file": "artifacts/runs/task_030_run/03_ball_track/ball_tracks.json",
+     "ball_tracks_sha256": "009ef79d0a205648cd9d93047ebeafc1c2e34c6b462425fb6bd02b0a4520bf81",
+     "debug_clip": "artifacts/runs/demo_run/07_shots/clips/cand_0012.mp4"
     }
    ],
    "provenance": [
@@ -7289,8 +7565,8 @@
     },
     {
      "stage": "hoop_track",
-     "file": "artifacts/runs/repro/01_hoop_track/hoop_track.json",
-     "sha256": "f0769261b2f52852678b7310523b3e6fd45b52cf0c8171dc4991fbc0e4c3fea7",
+     "file": "artifacts/runs/task_030_run/01_hoop_track/hoop_track.json",
+     "sha256": "41ef8d94a4a40df662d0cc4f4980d3050c98f10127818301e6f0c623888a8ef9",
      "model_key": null,
      "variant": null,
      "revision": null,
@@ -7299,8 +7575,8 @@
     },
     {
      "stage": "ball_tracks",
-     "file": "artifacts/runs/repro/03_ball_track/ball_tracks.json",
-     "sha256": "9aa06a51e02935faddcf4f1b3f9bdd733bbe5d386eaf7c4d55cd0992ab05b8e9",
+     "file": "artifacts/runs/task_030_run/03_ball_track/ball_tracks.json",
+     "sha256": "009ef79d0a205648cd9d93047ebeafc1c2e34c6b462425fb6bd02b0a4520bf81",
      "model_key": null,
      "variant": null,
      "revision": null,
@@ -7309,8 +7585,8 @@
     },
     {
      "stage": "shot_candidates",
-     "file": "artifacts/runs/repro/04_candidates/candidates.json",
-     "sha256": "d80c1d1fdfe6bbb4ac446230ed63faba2d521edb84c5f6c628c265647cb791c8",
+     "file": "artifacts/runs/task_030_run/06_candidates/candidates.json",
+     "sha256": "a12dcb4398f4f0f3ff7931784037c9ae2efa4a38f5d5014c53870dba654b863a",
      "model_key": null,
      "variant": null,
      "revision": null,
@@ -7319,8 +7595,8 @@
     },
     {
      "stage": "shot_rules",
-     "file": "artifacts/runs/repro/05_shots/shots.json",
-     "sha256": "29e81e932933516b98aeecdc76fa6ed58536429442447c6e755a440e6a6e6443",
+     "file": "artifacts/runs/demo_run/07_shots/shots.json",
+     "sha256": "378a03b46c9d3d93847d69611ce76640a7caeb6df594f491ce3268462855fce2",
      "model_key": null,
      "variant": null,
      "revision": null,
@@ -7332,7 +7608,52 @@
     "start_sec": 158.023,
     "end_sec": 165.023
    },
-   "review_reason": null
+   "review_reason": null,
+   "shooter": {
+    "track_id": 595,
+    "team_id": "team_b",
+    "jersey_number": null,
+    "player_name": null,
+    "method": "ball_ascent_holder (D042)",
+    "attribution_score": null,
+    "team_score": null,
+    "jersey_score": null,
+    "score_is_calibrated_probability": false,
+    "evidence_frames": [
+     {
+      "decode_index": 5526,
+      "source_time_sec": 162.448333,
+      "player_box_xyxy": [
+       1096,
+       395,
+       1178,
+       699
+      ]
+     }
+    ],
+    "provenance": [
+     {
+      "stage": "shooter_attribution",
+      "file": "artifacts/runs/demo_run/08_shooters/shooters.json",
+      "sha256": "d6b43339612b93201bd60d0e9bcea1fd2de04b9a291706c8f89cc9a45dbe1b33",
+      "model_key": null,
+      "variant": null,
+      "revision": null,
+      "weights_sha256": null,
+      "device": null
+     },
+     {
+      "stage": "player_identities",
+      "file": "artifacts/runs/demo_run/05_player_identities/tracked_points.json",
+      "sha256": "b84671b5a34d43961e0faeccb4c8b7dd931ef47f8d44b7ed578a55ae8b3d4d64",
+      "model_key": null,
+      "variant": null,
+      "revision": null,
+      "weights_sha256": null,
+      "device": null
+     }
+    ]
+   }
   }
  ]
 }

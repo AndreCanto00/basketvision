@@ -1,6 +1,6 @@
 # Evaluation
 
-Generated 2026-10-13T20:33:42+00:00. Predictions `artifacts/runs/repro/06_events/events.json`, ground truth `data/annotations/ground_truth.json`, tolerance 3 s. Baseline: no pass/fail threshold.
+Generated 2026-12-26T18:03:56+00:00. Predictions `artifacts/runs/demo_run/09_events/events.json`, ground truth `data/annotations/ground_truth.json`, tolerance 3 s. Baseline: no pass/fail threshold.
 
 **Sample size: 4 annotated made shot(s) in 1 evaluated segment(s).** With so few events every ratio below is an anecdote, not an estimate.
 

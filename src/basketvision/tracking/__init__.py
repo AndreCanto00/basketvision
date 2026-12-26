@@ -1,1 +1,1 @@
-"""Temporal propagation of manually initialized geometry (TASK 011+)."""
+"""Temporal propagation of manually initialized geometry."""

@@ -5,8 +5,10 @@ build-backend = "uv_build"
 [project]
 name = "basketvision"
 version = "0.1.0"
-description = "Local proof of concept for auditable basketball event detection."
+description = "Finds made shots in basketball video, offline and with auditable rules."
 readme = "README.md"
+license = "MIT"
+license-files = ["LICENSE"]
 requires-python = ">=3.11"
 dependencies = [
     "certifi>=2024.8.30",
@@ -15,10 +17,10 @@ dependencies = [
     "pillow>=11.3,<13",
     "pydantic>=2.11,<3",
     "pyyaml>=6.0.2,<7",
+    "reid==0.1.0",
     "rfdetr==1.14.1",
     "scipy>=1.13,<2",
     "streamlit>=1.50,<2",
-    "reid==0.1.0",
     "supervision>=0.34.2,<0.35",
     "trackers==2.7.1",
 ]

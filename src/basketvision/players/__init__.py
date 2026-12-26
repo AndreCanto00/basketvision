@@ -1,1 +1,1 @@
-"""Teams/players extension: player detection probe and later stages."""
+"""Player teams, numbers, identities and shot attribution."""

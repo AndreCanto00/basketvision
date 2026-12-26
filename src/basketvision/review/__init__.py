@@ -1,1 +1,1 @@
-"""Human review of predicted events (TASK 019)."""
+"""Human review of predicted events."""

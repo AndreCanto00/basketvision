@@ -1,7 +1,9 @@
 # BasketVision
 
-BasketVision finds the made shots in an amateur basketball video and exports them as clips and a highlights
-montage. It runs offline on a Mac, and every decision comes with a written reason you can check.
+BasketVision finds the made shots in an amateur basketball video, identifies the shooter when the evidence is
+clear, and exports clips and a highlights montage. It runs offline on a Mac, and every decision comes with a written reason you can check.
+
+[![CI](https://github.com/AndreCanto00/basketvision/actions/workflows/ci.yml/badge.svg)](https://github.com/AndreCanto00/basketvision/actions/workflows/ci.yml)
 
 [Watch the demo on acantore.com](https://acantore.com/#work) · [Usage](docs/USAGE.md) ·
 [Architecture](ARCHITECTURE.md) · [Decisions](DECISIONS.md)
@@ -20,6 +22,11 @@ Measured on one 2:55 recording, compared with manual annotations:
 **This is a pilot, not an accuracy estimate.** It is one game with nine shots, and some thresholds were set on
 the same video. The next step would be a second game the system has never seen.
 [Full report](docs/PILOT_REPORT.md)
+
+![Ball path relative to the rim for the nine shots of the pilot game](docs/images/shots.svg)
+
+The nine shots as the rules see them: observed ball positions relative to the rim. The open circle is the first
+position, and breaks are moments when the ball was not detected.
 
 ## How it works
 
@@ -48,6 +55,16 @@ flowchart LR
   than EasyOCR and about 135 times slower, so it was dropped.
 - **Runs can be reproduced.** Each stage checks its inputs by SHA-256, and an interrupted run resumes.
 
+## Where to look
+
+| To see | Open |
+|---|---|
+| The rules that decide a shot | [`events/shot_rules.py`](src/basketvision/events/shot_rules.py) |
+| Player tracking with colour, ReID and number | [`players/identity_tracker.py`](src/basketvision/players/identity_tracker.py) |
+| Stage order and resume | [`pipeline.py`](src/basketvision/pipeline.py) |
+| A comparison that changed the design | [Trackers and ReID](docs/history/tasks/032-trackers-reid.md) |
+| Real output with evidence | [`events_report.md`](docs/examples/events_report.md) |
+
 ## Try it
 
 You need macOS on Apple Silicon, [`uv`](https://docs.astral.sh/uv/) and FFmpeg.
@@ -65,8 +82,8 @@ explains each step. [Example outputs](docs/examples/) from the pilot are include
 
 - The rim must be marked by hand: 40 keyframes for the pilot video.
 - The ball is found in about 60% of frames.
-- A full run with shooters takes about 50 minutes for 2:55 of video on an M4 Pro. More than half is a check of
-  the rim position.
+- It is slow: about 50 minutes for 2:55 of video on an M4 Pro, before ReID was added. More than half is a check
+  of the rim position.
 - The player list is confirmed by a person, and a player who is not in it cannot be identified.
 
 ## How it was built

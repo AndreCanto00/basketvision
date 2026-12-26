@@ -8,7 +8,7 @@ from pydantic import ValidationError
 from basketvision.annotation.roster import RosterManifest
 from basketvision.events.schema import EventsManifest
 
-EXAMPLE = Path(__file__).parents[2] / "docs" / "examples" / "events.json"
+EXAMPLE = Path(__file__).parents[2] / "tests" / "fixtures" / "events_1_0.json"
 
 
 def _shooter(**values) -> dict:
