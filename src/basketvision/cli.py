@@ -55,6 +55,13 @@ def _models_list_command(args: argparse.Namespace) -> int:
             f"{marker} {key}\t{entry.adapter}:{entry.variant}@{entry.revision}\t"
             f"{approval}\tweights={entry.license.weights}\tcache={status}"
         )
+    for key, encoder in sorted(config.encoders.items()):
+        approval = "approved" if encoder.approved else "NOT-APPROVED"
+        status = cache_status(config.cache_dir, key, encoder)
+        print(
+            f"  {key}\tencoder:{encoder.variant}@{encoder.revision}\t"
+            f"{approval}\tweights={encoder.license.weights}\tcache={status}"
+        )
     return 0
 
 
@@ -62,6 +69,13 @@ def _models_fetch_command(args: argparse.Namespace) -> int:
     from basketvision.models.cache import fetch_weights
 
     config = load_models_config(args.config)
+    if args.model in config.encoders:
+        encoder = config.encoder(args.model)
+        path = fetch_weights(
+            config.cache_dir, args.model, encoder, accept_license=args.accept_license
+        )
+        print(path)
+        return 0
     key, entry = config.entry(args.model)
     if entry.adapter == "roboflow_inference":
         from basketvision.models.roboflow_fetch import fetch_roboflow_package

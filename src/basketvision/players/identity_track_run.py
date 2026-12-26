@@ -52,6 +52,7 @@ from basketvision.players.numbers import (
     make_reader,
 )
 from basketvision.players.probe import ALL_FRAMES, intersection_over_smaller
+from basketvision.players.reid import join_appearance, make_encoder
 from basketvision.players.tracking import (
     cumulative_offsets,
     load_player_tracking_config,
@@ -117,10 +118,13 @@ def run_identity_features(
     by_record = {r["decode_index"]: r for r in records}
     points = [by_index[r["decode_index"]] for r in records]
     reader = make_reader(reading.recognizer)
+    encoder = None if config.reid is None else make_encoder(config.reid)
     estimator = CameraMotionEstimator(roi, tracking.camera.downscale)
     features = config.features
     appearance = tracking.appearance
     histograms: list[np.ndarray] = []
+    embeddings: list[np.ndarray] = []
+    embedded = 0
     frames: dict[int, dict[str, Any]] = {}
     shifts: dict[int, tuple[tuple[float, float] | None, float | None]] = {}
     reads = 0
@@ -153,6 +157,12 @@ def run_identity_features(
             ]
             if len(inside) == 1:
                 owners[inside[0]].append(number)
+        first_embedding = embedded
+        if encoder is not None and kept:
+            embeddings.append(
+                encoder.embed(frame, [d["bbox_xyxy"] for d in kept]).astype(np.float16)
+            )
+            embedded += len(kept)
         rows = []
         for i, detection in enumerate(kept):
             histogram = torso_histogram(
@@ -164,6 +174,7 @@ def run_identity_features(
                 "detection_confidence": detection["detection_confidence"],
                 "suppressed_classes": detection["suppressed_classes"],
                 "appearance_row": None,
+                "embedding_row": None if encoder is None else first_embedding + i,
                 "number": None,
             }
             if histogram is not None:
@@ -213,6 +224,8 @@ def run_identity_features(
                 -1, int(np.prod(appearance.bins))
             ),
         )
+        if embeddings:
+            np.save(staging / "embeddings.npy", np.concatenate(embeddings))
         payload = {
             "schema_version": "1.0",
             "created_at_utc": datetime.now(UTC).isoformat(timespec="seconds"),
@@ -302,6 +315,18 @@ def run_identity_tracking(
     if features["inputs"]["source_video"]["id"] != info["id"]:
         raise IdentityTrackingError("The features belong to a different video.")
     histograms = np.load(Path(features_dir) / "appearances.npy")
+    embeddings = None
+    if config.reid is not None:
+        used = (features["config"].get("reid") or {}).get("encoder")
+        if used != config.reid.encoder:
+            raise IdentityTrackingError(
+                f"The features have embeddings of '{used}', the configuration asks "
+                f"for '{config.reid.encoder}': run identity-features again, or remove "
+                "the `reid` block to track with the jersey colour alone."
+            )
+        embeddings_file = Path(features_dir) / "embeddings.npy"
+        if embeddings_file.exists():  # absent when the video has no player box
+            embeddings = np.load(embeddings_file).astype(np.float32)
     enrolment_path = Path(enrolment_dir) / "enrolment.json"
     enrolment = json.loads(enrolment_path.read_text(encoding="utf-8"))
     players = load_player_list(player_list_path, source_video)
@@ -322,8 +347,8 @@ def run_identity_tracking(
     ]
     candidates = candidate_numbers(all_reads, config, team_of_jersey, listed)
     allowed = {t: listed[t] | candidates.get(t, set()) for t in listed}
-    tracker = _track(frames, histograms, config, tracking, allowed, team_of_jersey,
-                     centroids, team_of_cluster)  # fmt: skip
+    tracker = _track(frames, histograms, embeddings, config, tracking, allowed,
+                     team_of_jersey, centroids, team_of_cluster)  # fmt: skip
     # New players: candidates confirmed by enough tracks of a first pass.
     confirmed_by: Counter[tuple[str, str]] = Counter(
         identity
@@ -337,7 +362,7 @@ def run_identity_tracking(
     added = {t: n for t, n in added.items() if n}
     if added != candidates:
         allowed = {t: listed[t] | added.get(t, set()) for t in listed}
-        tracker = _track(frames, histograms, config, tracking, allowed,
+        tracker = _track(frames, histograms, embeddings, config, tracking, allowed,
                          team_of_jersey, centroids, team_of_cluster)  # fmt: skip
     clear_reads = tracker.clear_reads
     say(f"tracked {len(frames)} frames")
@@ -545,6 +570,7 @@ def run_identity_tracking(
 def _track(
     frames: list[dict[str, Any]],
     histograms: np.ndarray,
+    embeddings: np.ndarray | None,
     config: Any,
     tracking: Any,
     allowed: dict[str, set[str]],
@@ -584,6 +610,12 @@ def _track(
             )
             for d, a in zip(detections, appearances, strict=True)
         ]
+        if embeddings is not None:
+            bins = histograms.shape[1]
+            appearances = [
+                join_appearance(a, embeddings[d["embedding_row"]], bins)
+                for d, a in zip(detections, appearances, strict=True)
+            ]
         tracker.update_with_identities(
             [np.array(d["bbox_xyxy"], dtype=float) - shift for d in detections],
             [d["detection_confidence"] for d in detections],

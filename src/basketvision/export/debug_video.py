@@ -9,7 +9,10 @@ showing what each stage decided:
   other ``static`` tracks in purple (rejected false positives);
 * candidate window (TASK 013) and rule decision with reasons (TASK 014),
   including ``not_a_shot`` candidates that never became events;
-* event (TASK 015) with status, score and a highlighted ``ANCHOR`` moment.
+* event (TASK 015) with status, score and a highlighted ``ANCHOR`` moment;
+* with the player stages: every tracked player in the team colour with the
+  jersey number when known (``~`` when carried between readings, ``?`` when
+  unknown), referees in grey, and the shooter highlighted up to the anchor.
 
 The input chain is taken from ``events.json`` ``run.inputs`` and verified by
 SHA-256; the video is a review aid (nominal frame rate, real source time
@@ -48,6 +51,9 @@ DECISION_COLOURS = {
     "uncertain": (255, 210, 60),
     "not_a_shot": (170, 170, 170),
 }
+TEAMS = {"team_a": (230, 60, 60), "team_b": (60, 120, 255)}
+REFEREE = (150, 150, 150)
+SHOOTER = (255, 255, 255)
 TRAIL = 25
 ANCHOR_HALF_SEC = 0.15
 
@@ -70,6 +76,7 @@ def chains(events: EventsManifest) -> list[dict[str, Any]]:
         by_name.setdefault(Path(item.path).name, []).append(
             {"path": item.path, "sha256": item.sha256}
         )
+    players = _players(by_name.get("shooters.json", []))
     result = []
     for shots_ref in by_name.get("shots.json", []):
         shots = _verified_json(shots_ref["path"], shots_ref["sha256"])
@@ -81,6 +88,7 @@ def chains(events: EventsManifest) -> list[dict[str, Any]]:
         result.append(
             {
                 "segment": shots["segment"],
+                "players": players,
                 "shots": shots,
                 "candidates": candidates,
                 "hoop": _verified_json(
@@ -94,6 +102,34 @@ def chains(events: EventsManifest) -> list[dict[str, Any]]:
     if not result:
         raise DebugVideoError("events.json lists no shots.json input.")
     return result
+
+
+def _players(shooter_refs: list[dict[str, Any]]) -> dict[int, list[dict[str, Any]]]:
+    """Tracked people per decode index, from the points the shooters were
+    chosen from; empty when the run has no player stages."""
+    by_index: dict[int, list[dict[str, Any]]] = {}
+    for ref in shooter_refs:
+        inputs = _verified_json(ref["path"], ref["sha256"])["inputs"]
+        tracked = _verified_json(
+            inputs["tracked_points_path"], inputs["tracked_points_sha256"]
+        )
+        fields = tracked["point_fields"]
+        for track in tracked["tracks"]:
+            for values in track["points"]:
+                point = dict(zip(fields, values, strict=True))
+                by_index.setdefault(point["decode_index"], []).append(
+                    {**point, "track_id": track["track_id"]}
+                )
+    return by_index
+
+
+def player_tag(player: dict[str, Any]) -> str:
+    """``A 2``, ``~A 2`` (carried), ``A ?`` (number unknown) or ``REF``."""
+    if player["team_id"] == "referee":
+        return "REF"
+    team = player["team_id"].removeprefix("team_").upper()
+    carried = "~" if player["status"] == "carried" else ""
+    return f"{carried}{team} {player['number'] or '?'}"
 
 
 def _font(size: int) -> ImageFont.ImageFont:
@@ -135,6 +171,17 @@ def frame_annotations(
                 "ball_box": frame["box"],
                 "ball_status": frame["status"],
                 "static_boxes": static_by_position.get(position, []),
+                # People without a team (staff, public, unclear) are not drawn.
+                "players": [
+                    p
+                    for p in chain.get("players", {}).get(frame["decode_index"], [])
+                    if p["team_id"] is not None
+                ],
+                "shooter_track": event.shooter.track_id
+                if event is not None
+                and event.shooter is not None
+                and t <= event.anchor_sec
+                else None,
                 "shot": shot,
                 "event": event,
                 "at_anchor": event is not None
@@ -160,6 +207,20 @@ def draw_frame(
     canvas = base.copy()
     draw = ImageDraw.Draw(canvas)
     small, font = _font(13), _font(16)
+    for player in item["players"]:
+        box = _box(player["box_xyxy"], scale)
+        colour = TEAMS.get(player["team_id"], REFEREE)
+        tag = player_tag(player)
+        if player["track_id"] == item["shooter_track"]:
+            draw.rectangle(
+                (box[0] - 4, box[1] - 4, box[2] + 4, box[3] + 4),
+                outline=SHOOTER, width=3,
+            )  # fmt: skip
+            tag = f"SHOOTER {tag}"
+        draw.rectangle(box, outline=colour, width=2)
+        width = draw.textlength(tag, font=small) + 6
+        draw.rectangle((box[0], box[1] - 17, box[0] + width, box[1]), fill=colour)
+        draw.text((box[0] + 3, box[1] - 16), tag, fill=(255, 255, 255), font=small)
     if item["hoop_box"] is not None:
         box = _box(item["hoop_box"], scale)
         draw.rectangle(box, outline=HOOP, width=2)
@@ -207,6 +268,14 @@ def draw_frame(
         text = (
             f"{event.id} {event.status.value.upper()}  anchor {event.anchor_sec:.2f} s"
         )
+        if event.shooter is not None:
+            team = event.shooter.team_id
+            number = event.shooter.jersey_number or "?"
+            text += (
+                "   shooter unknown"
+                if team is None
+                else f"   shooter {team.removeprefix('team_').upper()} {number}"
+            )
         if item["at_anchor"]:
             text += f"  <<< ANCHOR ({event.anchor_type.value})"
         lines.append((text, DECISION_COLOURS[event.status.value]))
@@ -309,6 +378,8 @@ def render_debug_videos(
                 "ball_observed": "orange box and trail",
                 "ball_interpolated": "yellow box (INTERP) and trail",
                 "static_tracks": "purple boxes (rejected false positives)",
+                "players": "team colour and number; ~ carried, ? unknown, REF referee",
+                "shooter": "white double box until the anchor",
                 "header": "source time, candidate rule decision, event and ANCHOR",
             },
             "videos": videos,

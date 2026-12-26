@@ -38,7 +38,7 @@ Normative source: `docs/history/BasketVision_AI_MVP_Spec.md` version 1.0 (2026-1
 | 031 — Whole-video run, report and gate | Completed; GATE: waiting for the user's decision | 2026-10-15 | 363 tests pass; `docs/PILOT_REPORT.md`; full run `task_030_run` (≈ 50 min, player stages ≈ 7 min); in-sample: crops team 229 / 10 wrong / 18 abstained of 257, number 50 / 5 / 38 of 93; shooters team 7 / 0 / 2, number 4 / 0 / 5; recommends A: a second game out of sample, player list from the roster |
 | 029 — Shooter attribution | Completed; approved by the user | 2026-10-14 | 360 tests pass; on the 9 annotated shots (in-sample): team 7 correct / 0 wrong / 2 null, number 4 / 0 / 5; two D040 fixes (tentative tracks, take time); `artifacts/runs/task_029_shooters/` |
 | 027 — Player identity on the whole video (revised, D038) | Completed; gate passed (D040, D041) | 2026-10-14 | 354 tests pass; reference run `task_027_tracked_identities_v2` (3 consecutive checks, carry ≤ 1 s): team 230 / 9 wrong, number 56 / 5 wrong of 93, shooter in 4 of 8 test shots; earlier: list confirmed (A 0, 2, 3, 6, 11 / B 00, 4, 22, 34, 64); fragments: team 209 / 257 correct, number 59 / 5 wrong of 93, shooter in 4 of 8 test shots; number in the tracking loop (D040): team 230 / 9 wrong, number 59 / 6 wrong, shooter in 6 of 8 |
-| 032 — New trackers and ReID | Measured; adoption open | 2026-12-26 | `docs/history/tasks/032-trackers-reid.md`; colour gate + ReID cost: crop numbers 57 right / 4 wrong (was 50 / 5), shooters unchanged; environment upgraded (D044) |
+| 032 — New trackers and ReID | Completed; ReID adopted (D045) | 2026-12-26 | `docs/history/tasks/032-trackers-reid.md`; colour gate + ReID cost: crop numbers 57 right / 4 wrong (was 50 / 5), shooters unchanged; environment upgraded (D044) |
 
 ## Current checkpoint
 
@@ -61,7 +61,9 @@ attribution, `docs/history/tasks/029-shooter-attribution.md`) done:
 `artifacts/runs/task_030_run/` (approved). TASK 031
 (`docs/PILOT_REPORT.md`) is the extension's decision report:
 it recommends a second game, out of sample, with the player list from the
-roster; **mandatory human gate**, nothing starts before the user decides.
+roster; **mandatory human gate**, nothing starts before the user decides. The user has
+no second game and asked to show the whole flow on this one: TASK 032 puts ReID
+in the pipeline (D045) and players and shooter in the debug video.
 
 ## Future tasks
 

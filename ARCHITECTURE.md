@@ -8,7 +8,7 @@ basketvision run --out RUN            (basketvision.pipeline.run_pipeline)
   02_ball_detect   tracking.segment_detect      detector adapter (registry) + camera motion
   03_ball_track    tracking.ball_track_run      tracks, gaps, static false positives
   04_identity_features  players.identity_track_run  colour + numbers per detection *
-  05_player_identities  players.identity_track_run  number-in-the-loop tracking (D040) *
+  05_player_identities  players.identity_track_run  tracking with colour, ReID and number (D040, D045) *
   06_candidates    events.shot_candidates_run   windows with the ball near the rim
   07_shots         events.shot_rules_run        made / missed / uncertain / not a shot
   08_shooters      players.shooter_run          holder of the ball's ascent (D042) *
@@ -346,6 +346,8 @@ appearance tracker with number and team gates and re-linking by number) and
 for colour, number readings and camera offsets of every detection;
 `players track-identities`: tracking, new players confirmed by tracks, and
 the crop and shooter checks of `identity_assign`; `tracked_points.json`).
+D045 adds `players/reid.py`: an embedding per detection from the encoder pinned
+in `configs/models.yaml`, used as the appearance cost behind the colour gate.
 TASK 029 adds `players/shooter.py` (pure: ball ascent, holding frames,
 decision, track identity at a time) and `players/shooter_run.py`
 (`players attribute-shooters`: shots + ball tracks + tracked points →

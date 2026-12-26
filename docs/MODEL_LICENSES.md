@@ -8,7 +8,7 @@ Engineering records of source, version and terms, not legal advice.
 | RF-DETR Medium (COCO) | ball | kept for comparisons (D012, D030) |
 | EasyOCR `english_g2` | jersey numbers | default (D038, D039) |
 | SmolVLM jersey reader | jersey numbers | measured, not adopted (D041) |
-| OSNet x1.0 SportsMOT | player appearance (ReID) | measured, adoption open (D044) |
+| OSNet x1.0 SportsMOT | player appearance (ReID) | default, together with the jersey colour (D045) |
 
 The first inventory, with the candidates that were not used, is in
 [`docs/history/model-inventory-task-007.md`](history/model-inventory-task-007.md).
@@ -127,7 +127,7 @@ user's key on 2026-10-14) unless marked otherwise.
 | Access | `ROBOFLOW_API_KEY` from the Keychain, passed to the download process only, as for the detector |
 | Plan if approved | Fetch v3 (smallest, the notebook's), verify hashes and size, record provenance; measure on the 200 reviewed number crops of TASK 028 exactly like EasyOCR (single readings, closed set, false readings on illegible crops), offline. v7 only if v3 is weak and the disk allows |
 
-## ReID encoder OSNet x1.0 SportsMOT — D044 (2026-12-26, TASK 032)
+## ReID encoder OSNet x1.0 SportsMOT — D044, D045 (2026-12-26, TASK 032)
 
 | Field | Value |
 |---|---|

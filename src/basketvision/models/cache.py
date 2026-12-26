@@ -19,7 +19,7 @@ from typing import BinaryIO
 
 import certifi
 
-from basketvision.config import ModelEntry
+from basketvision.config import EncoderEntry, ModelEntry
 from basketvision.errors import BasketVisionError
 from basketvision.utils.files import atomic_write_text, sha256_file
 
@@ -33,11 +33,13 @@ class ModelCacheError(BasketVisionError):
     """Raised when weights are missing, unapproved, or fail verification."""
 
 
-def weights_path(cache_dir: Path, model_key: str, entry: ModelEntry) -> Path:
+def weights_path(
+    cache_dir: Path, model_key: str, entry: ModelEntry | EncoderEntry
+) -> Path:
     return cache_dir / model_key / entry.revision / entry.weights.filename
 
 
-def _require_approved(model_key: str, entry: ModelEntry) -> None:
+def _require_approved(model_key: str, entry: ModelEntry | EncoderEntry) -> None:
     if not entry.approved:
         raise ModelCacheError(
             f"Model '{model_key}' is not approved for use; record the license "
@@ -45,7 +47,9 @@ def _require_approved(model_key: str, entry: ModelEntry) -> None:
         )
 
 
-def verify_weights(cache_dir: Path, model_key: str, entry: ModelEntry) -> Path:
+def verify_weights(
+    cache_dir: Path, model_key: str, entry: ModelEntry | EncoderEntry
+) -> Path:
     """Return the cached weights path after checking its pinned SHA-256."""
     _require_approved(model_key, entry)
     path = weights_path(cache_dir, model_key, entry)
@@ -86,7 +90,7 @@ def _default_opener(url: str) -> BinaryIO:
 def fetch_weights(
     cache_dir: Path,
     model_key: str,
-    entry: ModelEntry,
+    entry: ModelEntry | EncoderEntry,
     *,
     accept_license: bool,
     opener: Opener = _default_opener,
@@ -178,7 +182,9 @@ def fetch_weights(
     return destination
 
 
-def cache_status(cache_dir: Path, model_key: str, entry: ModelEntry) -> str:
+def cache_status(
+    cache_dir: Path, model_key: str, entry: ModelEntry | EncoderEntry
+) -> str:
     """Cheap status for listings: does not hash the file."""
     path = weights_path(cache_dir, model_key, entry)
     if not path.is_file():

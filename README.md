@@ -33,7 +33,7 @@ flowchart LR
   C --> R[Written rules:<br/>made, missed, uncertain]
   R --> E[events.json<br/>with evidence]
   E --> X[Clips, montage<br/>and review app]
-  P[Players: team colour<br/>and jersey number] --> S[Shooter] --> E
+  P[Players: team colour, ReID<br/>and jersey number] --> S[Shooter] --> E
 ```
 
 ## Design choices
@@ -41,6 +41,8 @@ flowchart LR
 - **Rules instead of a trained shot classifier.** With nine labelled shots, a classifier could not be trained or
   judged. Rules give a reason for every decision.
 - **Uncertain is an answer.** When the ball is lost at the rim, the shot is marked uncertain instead of guessed.
+- **Colour and ReID do different jobs.** Jersey colour separates the teams, a ReID model separates teammates for a
+  few seconds, and the jersey number says who the player is.
 - **Camera motion is removed first.** The camera pans, so the ball is tracked relative to the court.
 - **Models are compared before they are adopted.** A fine-tuned vision-language model read jersey numbers worse
   than EasyOCR and about 135 times slower, so it was dropped.
@@ -53,7 +55,7 @@ You need macOS on Apple Silicon, [`uv`](https://docs.astral.sh/uv/) and FFmpeg.
 ```bash
 git clone https://github.com/AndreCanto00/basketvision.git && cd basketvision
 uv sync --locked
-uv run pytest -q     # 363 tests, about one minute
+uv run pytest -q     # 372 tests, about one minute
 ```
 
 To process a game you need your own video, a few rim keyframes and the model weights. [Usage](docs/USAGE.md)
@@ -81,6 +83,7 @@ The code is under the [MIT license](LICENSE). Models and videos have their own t
 |---|---|
 | RF-DETR code and RF-DETR Medium weights | Apache-2.0 |
 | Basketball RF-DETR v13 weights | CC BY 4.0, obtained under the Roboflow Public Plan: internal, non-commercial use |
+| OSNet ReID weights (SportsMOT, published by Roboflow) | No license stated for the weights |
 | Pilot video | Recorded from a public YouTube video. It belongs to its owner and is not in this repository |
 
 Attribution: "basketball-player-detection-3" by Roboflow (roboflow-jvuqo), Roboflow Universe, CC BY 4.0,

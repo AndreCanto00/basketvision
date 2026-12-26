@@ -28,6 +28,16 @@ STAGES = [
 ]  # fmt: skip
 
 
+class ConstantEncoder:
+    """ReID encoder giving every box the same embedding."""
+
+    def __init__(self, config) -> None:
+        pass
+
+    def embed(self, frame, boxes):
+        return np.tile([1.0, 0.0], (len(boxes), 1))
+
+
 def _ball_x(index: int) -> int:
     return 20 + (index * 50) % 250  # 250 px/s, below the rim: no shot
 
@@ -249,6 +259,7 @@ def test_run_with_player_stages(project, tmp_path: Path, monkeypatch) -> None:
         "fake_pipeline", lambda path, metadata, entry: PlayersDetector(metadata)
     )
     monkeypatch.setattr(track_run, "make_reader", SevenReader)
+    monkeypatch.setattr(track_run, "make_encoder", ConstantEncoder)
     models = json.loads((configs / "models.yaml").read_text())
     models["models"]["fake"]["inference"]["classes"] = ["ball", "player", "number"]
     (configs / "models.yaml").write_text(json.dumps(models))

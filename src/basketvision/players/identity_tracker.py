@@ -45,6 +45,7 @@ from basketvision.players.appearance_tracker import (
     _Track,
 )
 from basketvision.players.numbers import resolve
+from basketvision.players.reid import ReidConfig, gated_distance
 
 Identity = tuple[str, str]  # (team_id, number)
 
@@ -112,6 +113,9 @@ class IdentityTrackingConfig(StrictConfig):
     association: AssociationConfig
     colour_team: ColourTeamConfig
     new_players: NewPlayersConfig
+    # Appearance embeddings among same-coloured players (D045); without this
+    # block the association uses the jersey colour alone (D040).
+    reid: ReidConfig | None = None
 
 
 def load_identity_tracking_config(path: str | Path) -> IdentityTrackingConfig:
@@ -312,6 +316,17 @@ class IdentityTracker(AppearanceTracker):
         if state is not None and state.current is not None:
             return self.identity_config.association.identified_lost_buffer_frames
         return self.config.lost_buffer_frames
+
+    def _appearance_cost(
+        self, a: np.ndarray | None, b: np.ndarray | None
+    ) -> float | None:
+        reid = self.identity_config.reid
+        if reid is None or a is None or b is None:
+            return super()._appearance_cost(a, b)
+        return gated_distance(
+            a, b, int(np.prod(self.config.bins)),
+            self.config.max_appearance_distance, reid.max_distance,
+        )  # fmt: skip
 
     def _team(self, track: _IdentityTrack) -> str | None:
         if track.state is not None and track.state.current is not None:

@@ -262,6 +262,10 @@ Implemented by TASK 008 and validated by `basketvision.config.ModelsConfig`
     accepted device. `confident_detection_confidence` must not be below the
     floor; `input_shape` is the model input `[height, width]`.
 
+- `encoders.<key>` (optional, D045): appearance encoders with the same approval,
+  license and weights fields, plus `variant` (architecture) and
+  `device_priority`.
+
 Switching models means editing `active_detector` (or passing `--model`); no
 code change is required.
 
@@ -756,7 +760,8 @@ no_team / referee, `fragments_cut` = tracks with a detected switch, plus
 `new_number_candidates`, `clear_readings`, `tracks` and `identity_events`.
 Its input `features.json` (schema 1.0, `players identity-features`) holds
 per frame the kept detections (box, class, confidence, suppressed classes,
-`appearance_row` into `appearances.npy`, `number` reading or null) and the
+`appearance_row` into `appearances.npy`, `embedding_row` into
+`embeddings.npy` or null (D045), `number` reading or null) and the
 camera offset.
 
 `tracked_points.json` (schema 1.0, `players track-identities`): per track

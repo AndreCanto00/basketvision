@@ -21,6 +21,16 @@ WEIGHTS = b"fake-probe-weights"
 REPO_CONFIG = Path(__file__).resolve().parents[2] / "configs" / "player_probe.yaml"
 
 
+class ConstantEncoder:
+    """ReID encoder giving every box the same embedding."""
+
+    def __init__(self, config) -> None:
+        pass
+
+    def embed(self, frame, boxes):
+        return np.tile([1.0, 0.0], (len(boxes), 1))
+
+
 class FakePlayerDetector(DetectorAdapter):
     """Two players, a referee and a number on the first player (crop pixels)."""
 
@@ -409,6 +419,7 @@ def _track_identities(project, tmp_path: Path, probe: Path, tracking: Path,
     import basketvision.players.identity_track_run as track_run
 
     monkeypatch.setattr(track_run, "make_reader", FakeReader)
+    monkeypatch.setattr(track_run, "make_encoder", ConstantEncoder)
     config = tmp_path / "identity_tracking.yaml"
     config.write_text(
         (REPO_CONFIG.parent / "identity_tracking.yaml")
@@ -430,6 +441,9 @@ def _track_identities(project, tmp_path: Path, probe: Path, tracking: Path,
     assert len(payload["frames"]) == FRAMES
     # Only the first player holds the number box: one reading per frame.
     assert payload["number_boxes_read"] == FRAMES
+    detections = [d for f in payload["frames"] for d in f["detections"]]
+    assert [d["embedding_row"] for d in detections] == list(range(len(detections)))
+    assert np.load(features / "embeddings.npy").shape == (len(detections), 2)
     out = tmp_path / "tracked_identities"
     argv = [
         "players", "track-identities", "--features", str(features),

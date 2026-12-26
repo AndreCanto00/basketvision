@@ -207,9 +207,7 @@ def _ground_truth_ui(
 ) -> None:
     st.divider()
     st.header("Annotazione ground truth")
-    st.caption(
-        "TASK 006 · tutti i timestamp sono secondi relativi all'MP4 sorgente"
-    )
+    st.caption("TASK 006 · tutti i timestamp sono secondi relativi all'MP4 sorgente")
     st.warning(
         "Annota soltanto ciò che è visibile nel video: non usare il tabellone "
         "come prova. Lascia vuoti rilascio o attraversamento se non osservati."
@@ -375,8 +373,7 @@ def _ground_truth_ui(
         missed_with_crossing_ids = [
             item.event_id
             for item in segment_annotations
-            if item.label is EventLabel.MISSED
-            and item.rim_crossing_sec is not None
+            if item.label is EventLabel.MISSED and item.rim_crossing_sec is not None
         ]
         if missed_with_crossing_ids:
             st.warning(
@@ -396,11 +393,7 @@ def _ground_truth_ui(
         key="gt_selected_event",
     )
     existing_event = next(
-        (
-            item
-            for item in segment_annotations
-            if item.event_id == selected_event
-        ),
+        (item for item in segment_annotations if item.event_id == selected_event),
         None,
     )
     default_event_id = _next_event_id(
@@ -447,8 +440,7 @@ def _ground_truth_ui(
             "(obbligatorio se il passaggio nel canestro è vuoto)",
             value=(
                 ""
-                if existing_event is None
-                or existing_event.rim_crossing_sec is not None
+                if existing_event is None or existing_event.rim_crossing_sec is not None
                 else f"{existing_event.anchor_sec - active_segment.start_sec:.3f}"
             ),
             help=(
@@ -485,8 +477,10 @@ def _ground_truth_ui(
             value=existing_event.reviewed if existing_event else False,
         )
         st.markdown("**Tiratore** (estensione squadre e giocatori)")
-        draft = None if drafts is None or existing_event is None else drafts.draft(
-            existing_event.event_id
+        draft = (
+            None
+            if drafts is None or existing_event is None
+            else drafts.draft(existing_event.event_id)
         )
         if draft is not None:
             times = ", ".join(f"{t:.2f}" for t in draft.evidence_times_sec)
@@ -854,10 +848,10 @@ def main() -> None:
                         "durata_s": round(item.end_sec - item.start_sec, 3),
                     }
                     for item in manifest.segments
-            ],
-            hide_index=True,
-            width="stretch",
-        )
+                ],
+                hide_index=True,
+                width="stretch",
+            )
         else:
             st.info("Nessun segmento salvato.")
 

@@ -40,7 +40,7 @@ provided locally:
 
 ## Models
 
-Both detectors run offline once cached; each download is verified against
+The detectors and the ReID encoder run offline once cached; each download is verified against
 the SHA-256 pinned in `configs/models.yaml` and records a `provenance.json`.
 
 ```bash
@@ -52,6 +52,9 @@ uv run basketvision models fetch rfdetr_medium_coco --accept-license
 # environment (here read from the macOS Keychain; it is never written to disk).
 ROBOFLOW_API_KEY=$(security find-generic-password -s basketvision-roboflow -w) \
   uv run basketvision models fetch basketball_rfdetr_v13 --accept-license
+
+# ReID encoder for the player stages, 9 MB (weights license not stated).
+uv run basketvision models fetch osnet_x1_0_sportsmot --accept-license
 
 uv run basketvision models list
 ```
@@ -103,7 +106,7 @@ artifacts/runs/my_run/
   01_hoop_track/     hoop_track.json, report, timeline, overlay video
   02_ball_detect/    segment_detections.json (every frame, raw boxes)
   03_ball_track/     ball_tracks.json, report, overlay video
-  04_identity_features/  colour + number reading per detection (with players)
+  04_identity_features/  colour, ReID and number reading per detection (with players)
   05_player_identities/  identities.json, tracked_points.json (with players)
   06_candidates/     candidates.json, one clip per candidate
   07_shots/          shots.json (decision + reasons per candidate)
@@ -112,7 +115,7 @@ artifacts/runs/my_run/
   10_evaluation/     evaluation.json, evaluation.md (with a ground truth)
   11_clips/          made/, review/ (uncertain), debug_missed/
   12_montage/        highlights.mp4
-  13_debug/          debug_segment_01.mp4 (every frame annotated)
+  13_debug/          debug_segment_01.mp4: ball, hoop, rules, players and shooter on every frame
   pipeline.json      stages run or reused, inputs, outputs
 ```
 
@@ -170,8 +173,8 @@ Example outputs (text only, no video) from the pilot run are in
 | `players enrol --probe … --tracks …` | `player_identity.yaml` | fragment features, team clusters, player-list proposal from 0-30 s (TASK 027) |
 | `players sample-identity-crops --probe …` | — | player crops of 30-175 s and an empty `identity_crop_labels.json` (TASK 027) |
 | `players identify --enrolment … --tracks …` | `player_identity.yaml` | team + number identities, crop and shooter checks, overlay video (TASK 027) |
-| `players identity-features --probe …` | `identity_tracking.yaml` | colour, number reading and camera offset of every detection (D040) |
-| `players track-identities --features … --enrolment …` | `identity_tracking.yaml` | tracking with the number in the loop, crop and shooter checks, `tracked_points.json`, overlay video (D040) |
+| `players identity-features --probe …` | `identity_tracking.yaml` | colour, ReID embedding, number reading and camera offset of every detection (D040, D045) |
+| `players track-identities --features … --enrolment …` | `identity_tracking.yaml` | tracking with colour, ReID and the number in the loop, crop and shooter checks, `tracked_points.json`, overlay video (D040) |
 | `players attribute-shooters --shots … --ball-tracks … --identities …` | `shooter_attribution.yaml` | shooter of each classified shot, evidence sheet, check against annotated shooters (TASK 029) |
 
 Other commands: `video inspect | frames | extract`, `models list | fetch |

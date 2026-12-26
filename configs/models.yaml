@@ -88,3 +88,27 @@ models:
                 "player-in-possession", "player-layup-dunk", "player-shot-block",
                 "referee", "number"]
 
+# Appearance encoders (ReID) of the identity tracker, same acquisition rules.
+encoders:
+  osnet_x1_0_sportsmot:
+    variant: osnet_x1_0
+    revision: "2026-10-12"  # Last-Modified date of the published file
+    package: reid==0.1.0
+    approved: true
+    approval:
+      decision: D045
+      date: "2026-12-26"
+    license:
+      code: Apache-2.0
+      weights: not stated
+      commercial_use: unknown
+      notes: >-
+        Published by Roboflow for `trackers` without a separate weights license.
+        Trained on SportsMOT; check the dataset terms before commercial use.
+    weights:
+      filename: weights.safetensors
+      url: https://storage.googleapis.com/com-roboflow-marketing/trackers/trackers_reid_finetuned_encoders/reid_sportsmot_osnet_x1_0/weights.safetensors
+      md5: 6a4a7dde75674194a98a851926c06246  # bucket hash
+      sha256: cf7db07ffdc8de6bc98ad26dc40e7df844776688430cd395cb15ae1a5543aa23
+      size_bytes: 8823720
+    device_priority: [mps, cpu]

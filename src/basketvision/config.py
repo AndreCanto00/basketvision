@@ -99,11 +99,31 @@ class ModelEntry(StrictConfig):
         return self
 
 
+class EncoderEntry(StrictConfig):
+    """An appearance encoder: same acquisition rules as a detector, no classes."""
+
+    variant: str = Field(min_length=1)  # architecture name in the `reid` package
+    revision: str = Field(min_length=1)
+    package: str | None = None
+    approved: bool
+    approval: ApprovalRecord | None = None
+    license: LicenseRecord
+    weights: WeightsSource
+    device_priority: list[Device] = Field(min_length=1)
+
+    @model_validator(mode="after")
+    def approval_requires_record(self) -> EncoderEntry:
+        if self.approved and self.approval is None:
+            raise ValueError("approved encoders must reference an approval decision")
+        return self
+
+
 class ModelsConfig(StrictConfig):
     schema_version: Literal["1.0"]
     active_detector: str
     cache_dir: Path
     models: dict[str, ModelEntry] = Field(min_length=1)
+    encoders: dict[str, EncoderEntry] = Field(default_factory=dict)
 
     @model_validator(mode="after")
     def active_detector_exists(self) -> ModelsConfig:
@@ -111,10 +131,21 @@ class ModelsConfig(StrictConfig):
             raise ValueError(
                 f"active_detector '{self.active_detector}' is not defined in models"
             )
-        for key in self.models:
+        if shared := self.models.keys() & self.encoders.keys():
+            raise ValueError(f"keys used twice: {sorted(shared)}")
+        for key in (*self.models, *self.encoders):
             if not Path(key).name == key or key in {".", ".."}:
                 raise ValueError(f"model key '{key}' is not a safe directory name")
         return self
+
+    def encoder(self, key: str) -> EncoderEntry:
+        try:
+            return self.encoders[key]
+        except KeyError as exc:
+            known = ", ".join(sorted(self.encoders)) or "none"
+            raise ConfigError(
+                f"Encoder '{key}' is not defined in the configuration (known: {known})."
+            ) from exc
 
     def entry(self, model_key: str | None = None) -> tuple[str, ModelEntry]:
         key = model_key or self.active_detector

@@ -102,11 +102,18 @@ class AppearanceTracker:
         """Frames a lost track stays matchable (subclasses may extend it)."""
         return self.config.lost_buffer_frames
 
+    def _appearance_cost(
+        self, a: np.ndarray | None, b: np.ndarray | None
+    ) -> float | None:
+        """Appearance term of the cost, or None when the two cannot match."""
+        distance = appearance_distance(a, b)
+        return None if distance > self.config.max_appearance_distance else distance
+
     def _cost(self, track: _Track, index: int, weak: bool) -> float:
         config = self.config
         box, appearance = self._boxes[index], self._appearances[index]
-        app = appearance_distance(track.appearance, appearance)
-        if app > config.max_appearance_distance:
+        app = self._appearance_cost(track.appearance, appearance)
+        if app is None:
             return INFEASIBLE
         predicted = track.predicted(self.frame, config.max_prediction_frames)
         overlap = iou(predicted, box)

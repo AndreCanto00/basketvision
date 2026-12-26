@@ -936,3 +936,21 @@
      distance instead of the colour distance in the association cost.
 - **Consequences:** The pipeline still runs the D040 tracker with colour only.
   Measurements: `docs/history/tasks/032-trackers-reid.md`.
+
+## D045 — ReID in the pipeline, together with the jersey colour
+
+- **Status:** Accepted by the user on 2026-12-26 ("integriamo la pipeline"),
+  knowing that no second game is available to confirm it
+- **Context:** TASK 032: the colour separates teams better, ReID separates
+  teammates better. Together they give more numbers right on the identity crops
+  (57 / 4 wrong, was 50 / 5) with the same teams and shooters.
+- **Decision:** `configs/identity_tracking.yaml` has a `reid` block, on by
+  default. The colour gate of D037 still forbids links between different
+  jerseys; among the rest the ReID distance replaces the colour distance in the
+  cost. `max_distance` 0.3425 is the published SportsMOT value, kept although
+  0.2 scored slightly better here, to avoid tuning on this video.
+  `identity-features` writes `embeddings.npy`; the encoder is pinned in the new
+  `encoders` section of `configs/models.yaml` and fetched with `models fetch`.
+- **Consequences:** Features written before need `identity-features` again.
+  Removing the block gives the D040 tracker. The weights have no stated license,
+  so commercial use needs a check first. All results stay in-sample.

@@ -37,6 +37,14 @@ association:
     min_votes: 10             # a track's colour team after 10 confident votes...
     min_share: 0.9            # ...agreeing at 90%
 
+reid:
+  # Appearance embeddings (D045). The jersey colour still decides who cannot
+  # match (tracking_config, max_appearance_distance); among the others the
+  # ReID distance is the appearance cost. Remove this block for colour alone.
+  models_config: configs/models.yaml
+  encoder: osnet_x1_0_sportsmot
+  max_distance: 0.3425        # published SportsMOT value, not tuned on this video
+
 colour_team:
   max_distance_ratio: 0.8     # per box: nearest / second-nearest team cluster
 
