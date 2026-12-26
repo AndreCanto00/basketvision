@@ -27,3 +27,6 @@ artifacts/exports/
 # Videos never go in Git (rights belong to their owners)
 *.mp4
 *.mov
+
+# Machine-specific agent notes
+CLAUDE.local.md

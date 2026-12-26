@@ -88,4 +88,4 @@ decodes and encodes the video. The whole recording is one segment held partly in
 memory, so a full game would need processing in chunks, which is not implemented.
 
 The `D` numbers refer to the [decision log](DECISIONS.md). The notes written
-during development are in [`docs/history/`](docs/history/architecture-notes.md).
+during development are in [`docs/history/`](docs/history/README.md).

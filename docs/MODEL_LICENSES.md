@@ -10,9 +10,6 @@ Engineering records of source, version and terms, not legal advice.
 | SmolVLM jersey reader | jersey numbers | measured, not adopted (D041) |
 | OSNet x1.0 SportsMOT | player appearance (ReID) | default, together with the jersey colour (D045) |
 
-The first inventory, with the candidates that were not used, is in
-[`docs/history/model-inventory-task-007.md`](history/model-inventory-task-007.md).
-
 ## RF-DETR Medium (COCO) — D012 (2026-10-12, TASK 008)
 
 | Field | Value |

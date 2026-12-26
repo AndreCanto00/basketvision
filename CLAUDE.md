@@ -54,31 +54,8 @@ uv run streamlit run apps/identity_crops_app.py       # team + number labels of 
 BASKETVISION_EVENTS_PATH=<events.json> uv run streamlit run apps/review_app.py
 ```
 
-## Data and state (local, gitignored)
-
-- `data/raw/game.mp4` — 2:55, 2204×1484, ≈ 33 fps VFR (5,910 frames); game picture
-  inside `x 115–2089, y 109–1220`.
-- `data/annotations/segments.json` — one pilot segment `segment_01`, 0–175.18 s.
-- `data/annotations/hoop_rois.json` — 40 rim keyframes (user-approved).
-- `data/annotations/ground_truth.json` — 9 shots (4 made, 5 missed), whole seconds,
-  review complete. Backups in `data/annotations/backup_20261013_before_whole_video/`.
-- `data/annotations/roster.json` — Squadra A (`team_a`, white/red) and Squadra B
-  (`team_b`, dark blue/yellow), no players (the user has no roster, D035).
-- `ground_truth.json` is schema 1.1: shooter team and number reviewed for all 9
-  shots. `team_crop_labels.json` + `team_crop_labels/` — 300 crops, reviewed and
-  complete. `shooter_drafts.json` — Claude's drafts (kept for audit, not ground
-  truth). `number_crop_labels.json` + `number_crop_labels/` — 200
-  jersey-number crops, reviewed and complete (TASK 028). `player_list.json` —
-  the confirmed player list (TASK 027). `identity_crop_labels.json` +
-  `identity_crop_labels/` — 300 crops of 30-175 s, reviewed and complete.
-- `models/cache/` — `rfdetr_medium_coco`, `basketball_rfdetr_v13` (default) and
-  `easyocr_english_g2` (hard link of `~/.EasyOCR/model/english_g2.pth`, D038),
-  plus `osnet_x1_0_sportsmot` (ReID, D045), verified by SHA-256; refetch all but EasyOCR with
-  `basketvision models fetch <key> --accept-license`.
-- Reference results: `artifacts/runs/task_021_*` and `artifacts/exports/task_021_*`;
-  with ReID, the current default: `artifacts/runs/demo_run/`;
-  with shooters, colour only: `artifacts/runs/task_030_run/` (`run --enrolment
-  artifacts/runs/task_027_enrolment --player-list data/annotations/player_list.json`).
+Local data, labels and reference runs are described in `CLAUDE.local.md`, which is
+not in Git.
 
 ## Pitfalls seen in this repository
 
